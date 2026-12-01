@@ -88,7 +88,6 @@
   };
   const nfsePisCofinsRetentionWithValue = new Set(["1", "3", "4", "5", "6", "7", "8", "9"]);
   const spCBenefVersion = "20260626";
-  const spCBenefDeactivatedCodeDate = new Date("2026-07-01T00:00:00-03:00");
   const cBenefRequiredByCst = {
     20: "reducao da base de calculo",
     30: "isencao ou nao tributacao com substituicao tributaria",
@@ -695,9 +694,14 @@
     const issuerUf = getIssuerUf(doc, parties, invoice);
     const isSaoPaulo = issuerUf === "SP";
     const hasAnyBenefit = items.some((item) => item.cBenef && item.cBenef !== "-");
+    const referenceDate = FiscalEngine.parseFiscalDate(invoice.issuedAt);
 
     if (isSaoPaulo || hasAnyBenefit) {
       addIssue(issues, "info", "Tabela cBenef SP", `Validacao local baseada na tabela SEFAZ-SP CST x cBenef versao ${spCBenefVersion}.`);
+    }
+
+    if (!referenceDate && hasAnyBenefit) {
+      addIssue(issues, "info", "Vigencia de cBenef nao verificada", "Nao foi possivel ler a data de emissao do documento, portanto as regras de cBenef com vigencia por data nao foram aplicadas.");
     }
 
     items.forEach((item) => {
@@ -720,11 +724,11 @@
         addIssue(issues, "warn", `Item ${item.index}: cBenef em CST 00`, "A SEFAZ-SP orienta que cBenef nao seja utilizado em saidas tributadas CST 00 para credito outorgado; confira a regra de escrituracao aplicavel.");
       }
 
-      if (normalizeCBenef(cBenef) === "SEM CBENEF" && new Date() >= spCBenefDeactivatedCodeDate) {
-        addIssue(issues, "error", `Item ${item.index}: SEM CBENEF desativado`, "A SEFAZ-SP indicou desativacao do codigo SEM CBENEF a partir de 01/07/2026.");
+      if (normalizeCBenef(cBenef) === "SEM CBENEF" && FiscalEngine.isSemCbenefDeactivatedAt(referenceDate)) {
+        addIssue(issues, "error", `Item ${item.index}: SEM CBENEF desativado`, `A SEFAZ-SP indicou desativacao do codigo SEM CBENEF a partir de 01/07/2026, e o documento foi emitido em ${formatDate(invoice.issuedAt)}.`);
       }
 
-      if (isSaoPaulo && normalizeCBenef(cBenef) !== "SEM CBENEF" && !isValidSpCBenef(cBenef)) {
+      if (isSaoPaulo && normalizeCBenef(cBenef) !== "SEM CBENEF" && !isValidSpCBenef(cBenef, referenceDate)) {
         addIssue(issues, "warn", `Item ${item.index}: cBenef fora do padrao SP`, `Codigo informado: ${cBenef}. Para SP, o padrao esperado e SP seguido de 6 digitos, ou codigo especial vigente na tabela.`);
       }
     });
@@ -743,10 +747,10 @@
     return normalized === "-" ? "" : normalized;
   }
 
-  function isValidSpCBenef(value) {
+  function isValidSpCBenef(value, referenceDate) {
     const code = normalizeCBenef(value);
     if (!code) return true;
-    if (code === "SEM CBENEF") return new Date() < spCBenefDeactivatedCodeDate;
+    if (code === "SEM CBENEF") return !FiscalEngine.isSemCbenefDeactivatedAt(referenceDate);
     return /^SP\d{6}$/.test(code);
   }
 

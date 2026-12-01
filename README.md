@@ -37,3 +37,14 @@ Diferencas residuais de ate R$ 0,01 sao tratadas como aceitaveis na interface.
 A aplicacao executa validacoes locais inspiradas nas regras da NF-e, mas nao substitui a validacao oficial contra os arquivos XSD nem as regras do ambiente autorizador da SEFAZ. Quando houver duvida de schema, confira os XSD e as Notas Tecnicas vigentes do Portal Nacional da NF-e.
 
 Entre os alertas locais estao caracteres invalidos para XML 1.0, entidades XML nao escapadas, possivel texto com codificacao corrompida e caracteres fora do perfil esperado do campo. A checagem separa erro de XML, alerta de codificacao, alerta de tamanho e alerta de simbolos em campos como natureza da operacao, emitente, destinatario, produto, transporte e informacoes complementares.
+
+## Testes
+
+O projeto nao tem dependencias. Com Node 20 ou superior instalado:
+
+```bash
+npm test
+```
+
+O runner (`node --test tests`) descobre todos os arquivos `tests/*.test.js`.
+Os mesmos testes rodam no GitHub Actions a cada push e pull request.

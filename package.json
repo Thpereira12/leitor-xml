@@ -1,0 +1,12 @@
+{
+  "name": "leitor-xml-fiscal",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Aplicacao estatica para analisar XML de NF-e e NFS-e direto no navegador.",
+  "scripts": {
+    "test": "node --test tests"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}

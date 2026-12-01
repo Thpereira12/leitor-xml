@@ -50,6 +50,34 @@
     }
   }
 
+  const SP_CBENEF_DEACTIVATION_DATE = new Date("2026-07-01T00:00:00-03:00");
+
+  function parseFiscalDate(value) {
+    const text = String(value === null || value === undefined ? "" : value).trim();
+    if (!text || text === "-") return null;
+
+    // Exige data ISO no inicio (dhEmi e dEmi seguem esse formato) e valida o
+    // calendario antes de converter: o V8 aceita 2026-02-30 e rola para marco,
+    // o que daria vigencia silenciosamente errada e variaria entre motores.
+    const parts = text.match(/^(\d{4})-(\d{2})-(\d{2})/);
+    if (!parts) return null;
+    const year = Number(parts[1]);
+    const month = Number(parts[2]);
+    const day = Number(parts[3]);
+    const probe = new Date(Date.UTC(year, month - 1, day));
+    if (probe.getUTCFullYear() !== year || probe.getUTCMonth() !== month - 1 || probe.getUTCDate() !== day) return null;
+
+    const normalized = text.length === 10 ? `${text}T00:00:00-03:00` : text;
+    const parsed = new Date(normalized);
+    return Number.isNaN(parsed.getTime()) ? null : parsed;
+  }
+
+  function isSemCbenefDeactivatedAt(issuedAt) {
+    const reference = issuedAt instanceof Date ? issuedAt : parseFiscalDate(issuedAt);
+    if (!reference) return false;
+    return reference >= SP_CBENEF_DEACTIVATION_DATE;
+  }
+
   function divRound(numerator, denominator) {
     if (denominator === 0n) return 0n;
     const negative = (numerator < 0n) !== (denominator < 0n);
@@ -209,5 +237,5 @@
     return `A composicao mais provavel da base propria utiliza: ${included}. ${mvaText} ${deductionText} O resultado ${result.status === "success" ? "reproduz os valores do XML" : result.status === "rounding" ? "apresenta pequena diferenca compativel com arredondamento" : "nao reproduz integralmente os valores do XML"}.`;
   }
 
-  return { Decimal, compareFiscalValues, analyzeIcmsBaseComposition, calculateOwnIcms, analyzeIcmsStBaseComposition, calculateIcmsSt, calculateMvaAdjusted, inferMva, reverseCalculateOwnIcmsFromSt, generateIcmsStExplanation };
+  return { Decimal, compareFiscalValues, analyzeIcmsBaseComposition, calculateOwnIcms, analyzeIcmsStBaseComposition, calculateIcmsSt, calculateMvaAdjusted, inferMva, reverseCalculateOwnIcmsFromSt, generateIcmsStExplanation, parseFiscalDate, isSemCbenefDeactivatedAt, SP_CBENEF_DEACTIVATION_DATE };
 });
