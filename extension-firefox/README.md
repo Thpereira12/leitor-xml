@@ -7,18 +7,31 @@ Esta pasta contem a variante do Firefox. A pasta `extension` continua sendo a va
 1. Abra `about:debugging` no Firefox.
 2. Clique em `Este Firefox`.
 3. Clique em `Carregar extensao temporaria`.
-4. Selecione o arquivo `manifest.json` desta pasta ou o pacote `leitor-xml-firefox.xpi` na raiz do projeto.
+4. Selecione o arquivo `manifest.json` desta pasta.
 
 A instalacao temporaria e removida quando o Firefox e fechado.
+
+## Gerar o pacote XPI
+
+O pacote `leitor-xml-firefox.xpi` nao e versionado: ele e gerado a partir desta pasta quando necessario.
+
+No PowerShell, na raiz do projeto:
+
+```powershell
+Compress-Archive -Path extension-firefox\* -DestinationPath leitor-xml-firefox.zip -Force; Move-Item leitor-xml-firefox.zip leitor-xml-firefox.xpi -Force
+```
+
+O importante e que `manifest.json` fique na raiz do pacote, e nao dentro de uma subpasta.
 
 ## Instalar permanentemente
 
 O Firefox estavel exige que extensoes sejam assinadas pela Mozilla.
 
-1. Envie o pacote `leitor-xml-firefox.xpi` ao portal addons.mozilla.org.
-2. Escolha distribuicao publica ou distribuicao propria.
-3. Baixe o arquivo XPI assinado pela Mozilla.
-4. Abra o XPI assinado no Firefox e confirme a instalacao.
+1. Gere o pacote `leitor-xml-firefox.xpi` conforme a secao anterior.
+2. Envie o pacote ao portal addons.mozilla.org.
+3. Escolha distribuicao publica ou distribuicao propria.
+4. Baixe o arquivo XPI assinado pela Mozilla.
+5. Abra o XPI assinado no Firefox e confirme a instalacao.
 
 ## Privacidade
 

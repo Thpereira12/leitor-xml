@@ -1,0 +1,20 @@
+# Pacotes gerados das extensoes (build artifacts)
+extension.zip
+leitor-xml-firefox.xpi
+*.zip
+*.xpi
+
+# Dependencias
+node_modules/
+
+# Arquivos de sistema e editor
+Thumbs.db
+desktop.ini
+.DS_Store
+*.swp
+.vscode/
+.idea/
+
+# Logs e temporarios
+*.log
+tmp/
