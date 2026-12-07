@@ -51,6 +51,17 @@
     downloadXmlBtn: document.getElementById("downloadXmlBtn"),
     reportText: document.getElementById("reportText"),
     copyReportBtn: document.getElementById("copyReportBtn"),
+    ibsCbsRegime: document.getElementById("ibsCbsRegime"),
+    ibsCbsRegimeStatus: document.getElementById("ibsCbsRegimeStatus"),
+    ibsCbsRegimeHint: document.getElementById("ibsCbsRegimeHint"),
+    ibsCbsTotalsGrid: document.getElementById("ibsCbsTotalsGrid"),
+    ibsCbsTotalsStatus: document.getElementById("ibsCbsTotalsStatus"),
+    ibsCbsChecks: document.getElementById("ibsCbsChecks"),
+    ibsCbsSummaryGrid: document.getElementById("ibsCbsSummaryGrid"),
+    ibsCbsSummaryStatus: document.getElementById("ibsCbsSummaryStatus"),
+    ibsCbsTableWrap: document.getElementById("ibsCbsTableWrap"),
+    ibsCbsItems: document.getElementById("ibsCbsItems"),
+    ibsCbsItemsStatus: document.getElementById("ibsCbsItemsStatus"),
   };
 
   const money = new Intl.NumberFormat("pt-BR", { style: "currency", currency: "BRL" });
@@ -88,6 +99,37 @@
   };
   const nfsePisCofinsRetentionWithValue = new Set(["1", "3", "4", "5", "6", "7", "8", "9"]);
   const spCBenefVersion = "20260626";
+  const ibsCbsTotalKeys = [
+    ["base", "vBCIBSCBS"],
+    ["ibsUf", "vIBSUF"],
+    ["ibsMun", "vIBSMun"],
+    ["ibs", "vIBS"],
+    ["cbs", "vCBS"],
+    ["is", "vIS"],
+    ["dif", "vDif (IBS+CBS)"],
+    ["devTrib", "vDevTrib"],
+    ["credPres", "vCredPres"],
+    ["credPresCondSus", "vCredPresCondSus"],
+    ["mono", "Monofasia (IBS+CBS)"],
+    ["nfTot", "vNFTot"],
+  ];
+  const operationPlaceIndicators = {
+    0: "Nao se aplica",
+    1: "Operacao presencial",
+    2: "Nao presencial, pela Internet",
+    3: "Nao presencial, teleatendimento",
+    4: "NFC-e com entrega a domicilio",
+    5: "Presencial, fora do estabelecimento",
+    9: "Nao presencial, outros",
+  };
+  const governmentEntityTypes = {
+    1: "Uniao",
+    2: "Estado",
+    3: "Distrito Federal",
+    4: "Municipio",
+    5: "Consorcio publico",
+    6: "Comite Gestor do IBS",
+  };
   const cBenefRequiredByCst = {
     20: "reducao da base de calculo",
     30: "isencao ou nao tributacao com substituicao tributaria",
@@ -194,10 +236,11 @@
     const imports = items.flatMap((item) => item.imports);
     const stItems = items.filter((item) => item.icmsST.hasST);
     const totalChecks = buildTotalChecks(totals, items);
-    const validations = validateAnalysis({ doc, rawXml, rawIssues, invoice, parties, totals, items, totalChecks });
-    const report = buildReport({ invoice, parties, totals, items, taxSummary, imports, stItems, validations, totalChecks });
+    const ibsCbs = buildIbsCbsAnalysis(invoice, items, readIbsCbsTotals(first(infNFe, "total")));
+    const validations = validateAnalysis({ doc, rawXml, rawIssues, invoice, parties, totals, items, totalChecks, ibsCbs });
+    const report = buildReport({ invoice, parties, totals, items, taxSummary, imports, stItems, validations, totalChecks, ibsCbs });
 
-    return { doc, formattedXml, invoice, parties, totals, items, taxSummary, imports, stItems, totalChecks, validations, report };
+    return { doc, formattedXml, invoice, parties, totals, items, taxSummary, imports, stItems, totalChecks, ibsCbs, validations, report };
   }
 
   function buildNfseAnalysis(doc, rawXml, formattedXml, rawIssues) {
@@ -215,10 +258,166 @@
     const imports = [];
     const stItems = [];
     const totalChecks = buildNfseTotalChecks(totals);
-    const validations = validateAnalysis({ doc, rawXml, rawIssues, invoice, parties, totals, items, totalChecks });
-    const report = buildReport({ invoice, parties, totals, items, taxSummary, imports, stItems, validations, totalChecks });
+    const ibsCbs = buildNfseIbsCbsAnalysis(doc, invoice, items);
+    const validations = validateAnalysis({ doc, rawXml, rawIssues, invoice, parties, totals, items, totalChecks, ibsCbs });
+    const report = buildReport({ invoice, parties, totals, items, taxSummary, imports, stItems, validations, totalChecks, ibsCbs });
 
-    return { doc, formattedXml, invoice, parties, totals, items, taxSummary, imports, stItems, totalChecks, validations, report };
+    return { doc, formattedXml, invoice, parties, totals, items, taxSummary, imports, stItems, totalChecks, ibsCbs, validations, report };
+  }
+
+  /**
+   * NFS-e nacional (NT SE/CGNFS-e n. 005). O emitente declara CST, cClassTrib e
+   * percentuais na DPS; os valores sao calculados pela Sefin Nacional e voltam
+   * em NFSe/infNFSe/IBSCBS. O leitor normaliza os dois lados no mesmo formato da
+   * NF-e para reaproveitar a aba, a memoria de calculo e o relatorio.
+   */
+  function buildNfseIbsCbsAnalysis(doc, invoice, items) {
+    const declared = first(doc, "IBSCBS");
+    const calculated = findNfseCalculatedIbsCbs(doc);
+    if (!declared && !calculated) return { present: false, totals: emptyIbsCbsTotals(), summary: [], checks: [], items: [], isItems: [], rates: IbsCbsEngine.rateRulesForYear(invoice.year), allItems: [], waived: 0, source: "nfse" };
+
+    const trib = declared ? first(declared, "gIBSCBS") : null;
+    const values = calculated ? first(calculated, "valores") : null;
+    const totalsNode = calculated ? first(calculated, "totCIBS") : null;
+    const ibsTot = totalsNode ? first(totalsNode, "gIBS") : null;
+    const cbsTot = totalsNode ? first(totalsNode, "gCBS") : null;
+    const ufNode = values ? first(values, "uf") : null;
+    const munNode = values ? first(values, "mun") : null;
+    const fedNode = values ? first(values, "fed") : null;
+    const deferral = trib ? first(trib, "gDif") : null;
+
+    const base = values ? valueOf(values, "vBC") : 0;
+    const component = (node, nominalName, redName, effectiveName, value, deferralRate) => ({
+      present: Boolean(node),
+      rateNumber: node ? valueOf(node, nominalName) : 0,
+      rateRaw: node ? textOf(node, nominalName) || "0" : "0",
+      redRateNumber: node ? valueOf(node, redName) : 0,
+      redRateRaw: node ? textOf(node, redName) || "0" : "0",
+      effectiveRateNumber: node ? valueOf(node, effectiveName) : 0,
+      effectiveRateRaw: node ? textOf(node, effectiveName) || "0" : "0",
+      hasEffectiveRate: Boolean(node && textOf(node, effectiveName)),
+      difRate: deferralRate,
+      dif: 0,
+      difRaw: "0",
+      devTrib: 0,
+      devTribRaw: "0",
+      value,
+      valueRaw: String(value),
+    });
+
+    const ibsUfValue = ibsTot ? valueOf(first(ibsTot, "gIBSUFTot") || ibsTot, "vIBSUF") : 0;
+    const ibsMunValue = ibsTot ? valueOf(first(ibsTot, "gIBSMunTot") || ibsTot, "vIBSMun") : 0;
+    const cbsValue = cbsTot ? valueOf(cbsTot, "vCBS") : 0;
+
+    const group = {
+      ...emptyIbsCbs(),
+      present: true,
+      cst: trib ? textOf(trib, "CST") : "",
+      cClassTrib: trib ? textOf(trib, "cClassTrib") : "",
+      base,
+      baseRaw: values ? textOf(values, "vBC") || "0" : "0",
+      ibsUf: component(ufNode, "pIBSUF", "pRedAliqUF", "pAliqEfetUF", ibsUfValue, deferral ? valueOf(deferral, "pDifUF") : 0),
+      ibsMun: component(munNode, "pIBSMun", "pRedAliqMun", "pAliqEfetMun", ibsMunValue, deferral ? valueOf(deferral, "pDifMun") : 0),
+      cbs: component(fedNode, "pCBS", "pRedAliqCBS", "pAliqEfetCBS", cbsValue, deferral ? valueOf(deferral, "pDifCBS") : 0),
+      ibs: ibsTot ? valueOf(ibsTot, "vIBSTot") : round2(ibsUfValue + ibsMunValue),
+      tribRegular: readNfseTribRegular(trib, totalsNode),
+      credPres: readNfseCredPres(ibsTot, cbsTot),
+    };
+    group.effIbsTotalRate = round4(group.ibsUf.effectiveRateNumber + group.ibsMun.effectiveRateNumber);
+    group.effCbsRate = group.cbs.effectiveRateNumber;
+    group.analysis = IbsCbsEngine.analyzeItem({
+      base: group.baseRaw,
+      ibsUf: toEngineComponent(group.ibsUf),
+      ibsMun: toEngineComponent(group.ibsMun),
+      cbs: toEngineComponent(group.cbs),
+      ibs: String(group.ibs),
+    });
+
+    const syntheticItem = {
+      index: items.length ? items[0].index : "1",
+      description: items.length ? items[0].description : "Servico prestado",
+      ncm: "-",
+      cfop: "-",
+      productValue: base,
+      itemTotal: totalsNode ? valueOf(totalsNode, "vTotNF") : 0,
+      hasItemTotal: Boolean(totalsNode && textOf(totalsNode, "vTotNF")),
+      is: { present: false, value: 0 },
+      ibsCbs: group,
+    };
+
+    const totals = {
+      ...emptyIbsCbsTotals(),
+      present: Boolean(calculated),
+      base,
+      ibsUf: ibsUfValue,
+      ibsMun: ibsMunValue,
+      ibs: group.ibs,
+      cbs: cbsValue,
+      dif: ibsTot ? round2(valueOf(first(ibsTot, "gIBSUFTot") || ibsTot, "vDifUF") + valueOf(first(ibsTot, "gIBSMunTot") || ibsTot, "vDifMun") + (cbsTot ? valueOf(cbsTot, "vDifCBS") : 0)) : 0,
+      credPres: group.credPres.value,
+      hasNFTot: Boolean(totalsNode && textOf(totalsNode, "vTotNF")),
+      nfTot: totalsNode ? valueOf(totalsNode, "vTotNF") : 0,
+    };
+
+    return {
+      present: true,
+      source: "nfse",
+      totals,
+      summary: IbsCbsEngine.summarize([syntheticItem]),
+      checks: IbsCbsEngine.buildChecks(totals, [syntheticItem]),
+      rates: IbsCbsEngine.rateRulesForYear(invoice.year),
+      items: [syntheticItem],
+      allItems: [syntheticItem],
+      isItems: [],
+      waived: 0,
+    };
+  }
+
+  function findNfseCalculatedIbsCbs(doc) {
+    // Na DPS o grupo IBSCBS e declaratorio; o calculado fica no IBSCBS que tem
+    // o grupo totCIBS, fora dos limites da DPS.
+    return all(doc, "IBSCBS").find((node) => first(node, "totCIBS")) || null;
+  }
+
+  function readNfseTribRegular(trib, totalsNode) {
+    const declaredRegular = trib ? first(trib, "gTribRegular") : null;
+    const calculatedRegular = totalsNode ? first(totalsNode, "gTribRegular") : null;
+    if (!declaredRegular && !calculatedRegular) return { present: false, ibsUf: 0, ibsMun: 0, cbs: 0 };
+    return {
+      present: true,
+      cst: declaredRegular ? textOf(declaredRegular, "CSTReg") : "",
+      cClassTrib: declaredRegular ? textOf(declaredRegular, "cClassTribReg") : "",
+      rateIbsUf: calculatedRegular ? valueOf(calculatedRegular, "pAliqEfeRegIBSUF") : 0,
+      ibsUf: calculatedRegular ? valueOf(calculatedRegular, "vTribRegIBSUF") : 0,
+      rateIbsMun: calculatedRegular ? valueOf(calculatedRegular, "pAliqEfeRegIBSMun") : 0,
+      ibsMun: calculatedRegular ? valueOf(calculatedRegular, "vTribRegIBSMun") : 0,
+      rateCbs: calculatedRegular ? valueOf(calculatedRegular, "pAliqEfeRegCBS") : 0,
+      cbs: calculatedRegular ? valueOf(calculatedRegular, "vTribRegCBS") : 0,
+    };
+  }
+
+  function readNfseCredPres(ibsTot, cbsTot) {
+    const ibs = ibsTot ? first(ibsTot, "gIBSCredPres") : null;
+    const cbs = cbsTot ? first(cbsTot, "gCBSCredPres") : null;
+    if (!ibs && !cbs) return { present: false, value: 0, condSus: 0, zfm: { present: false } };
+    const ibsValue = ibs ? valueOf(ibs, "vCredPresIBS") : 0;
+    const cbsValue = cbs ? valueOf(cbs, "vCredPresCBS") : 0;
+    return {
+      present: true,
+      base: 0,
+      code: "-",
+      ibsRate: ibs ? valueOf(ibs, "pCredPresIBS") : 0,
+      ibsValue,
+      cbsRate: cbs ? valueOf(cbs, "pCredPresCBS") : 0,
+      cbsValue,
+      value: round2(ibsValue + cbsValue),
+      condSus: 0,
+      zfm: { present: false },
+    };
+  }
+
+  function emptyIbsCbsTotals() {
+    return { present: false, base: 0, ibsUf: 0, ibsMun: 0, ibs: 0, cbs: 0, dif: 0, devTrib: 0, credPres: 0, credPresCondSus: 0, mono: 0, monoPresent: false, estornoCred: 0, isPresent: false, is: 0, hasNFTot: false, nfTot: 0 };
   }
 
   function readInvoice(doc, infNFe, ide) {
@@ -236,6 +435,38 @@
       protocol: childText(prot, "nProt") || "-",
       authorization: childText(prot, "xMotivo") || "Sem protocolo no XML",
       statusCode: childText(prot, "cStat") || "-",
+      year: issueYear(childText(ide, "dhEmi") || childText(ide, "dEmi")),
+      municipioIcms: childText(ide, "cMunFG") || "-",
+      municipioIbs: childText(ide, "cMunFGIBS") || "-",
+      indFinal: childText(ide, "indFinal") || "-",
+      indPres: childText(ide, "indPres") || "-",
+      indIntermed: childText(ide, "indIntermed") || "-",
+      operationPlace: childText(ide, "cIndOp") || "-",
+      debitPurpose: childText(ide, "tpNFDebito") || "",
+      creditPurpose: childText(ide, "tpNFCredito") || "",
+      governmentPurchase: readGovernmentPurchase(ide),
+      advancePayments: all(child(ide, "gPagAntecipado") || ide, "refNFe").map((node) => (node.textContent || "").trim()).filter(Boolean),
+    };
+  }
+
+  function issueYear(value) {
+    const parsed = FiscalEngine.parseFiscalDate(value);
+    if (!parsed) return 0;
+    // O ano fiscal segue o horario de Brasilia, nao o UTC: uma emissao as 22h de
+    // 31/12 seria lida como o ano seguinte se usassemos getUTCFullYear.
+    return Number(new Date(parsed.getTime() - 3 * 60 * 60 * 1000).getUTCFullYear());
+  }
+
+  function readGovernmentPurchase(ide) {
+    const group = child(ide, "gCompraGov");
+    if (!group) return { present: false, reducer: 0, reducerRaw: "0" };
+    return {
+      present: true,
+      entityType: childText(group, "tpEnteGov") || "-",
+      reducer: valueOf(group, "pRedutor"),
+      reducerRaw: textOf(group, "pRedutor") || "0",
+      operationType: childText(group, "tpOperGov") || "-",
+      references: all(group, "refDFeAnt").map((node) => (node.textContent || "").trim()).filter(Boolean),
     };
   }
 
@@ -320,7 +551,11 @@
     const cofins = readTaxGroup(imposto, "COFINS", ["COFINSAliq", "COFINSQtde", "COFINSNT", "COFINSOutr"], "vCOFINS", "pCOFINS");
     const ii = readII(imposto);
     const imports = readImports(prod, ii, itemNumber);
+    const is = readImpostoSeletivo(imposto);
+    const ibsCbs = readIbsCbs(imposto);
     const taxes = [icms, ipi, pis, cofins, ii].filter(Boolean);
+    if (is.present) taxes.push(is.asTax);
+    if (ibsCbs.present) taxes.push(...ibsCbs.asTaxes);
     const vProd = valueOf(prod, "vProd");
     const qCom = valueOf(prod, "qCom");
     const vUnCom = valueOf(prod, "vUnCom");
@@ -372,9 +607,378 @@
       pis,
       cofins,
       ii,
+      is,
+      ibsCbs,
+      productValue: vProd,
+      itemTotal: textOf(det, "vItem") === "" ? round2(vProd + is.value + ibsCbs.ibs + ibsCbs.cbs.value) : valueOf(det, "vItem"),
+      hasItemTotal: textOf(det, "vItem") !== "",
       imports,
       issues,
       searchText: "",
+    };
+  }
+
+  // ---------------------------------------------------------------------------
+  // Reforma Tributaria do Consumo: grupos UB (item) da NT 2025.002-RTC.
+  // A leitura e por localName, entao tolera prefixo e namespace, e tolera as
+  // duas redacoes do grupo monofasico que convivem na mesma NT.
+  // ---------------------------------------------------------------------------
+
+  function readImpostoSeletivo(imposto) {
+    const group = first(imposto, "IS");
+    if (!group) return { present: false, value: 0, base: 0, rate: 0 };
+    const value = valueOf(group, "vIS");
+    const base = valueOf(group, "vBCIS");
+    const rate = valueOf(group, "pIS");
+    return {
+      present: true,
+      cst: textOf(group, "CSTIS"),
+      cClassTrib: textOf(group, "cClassTribIS"),
+      base,
+      baseRaw: textOf(group, "vBCIS") || "0",
+      rate,
+      rateRaw: textOf(group, "pIS") || "0",
+      specificRate: valueOf(group, "adRemIS"),
+      unit: textOf(group, "uTrib") || "-",
+      quantity: valueOf(group, "qTrib"),
+      value,
+      valueRaw: textOf(group, "vIS") || "0",
+      asTax: {
+        tax: "IS",
+        group: "IS",
+        cst: textOf(group, "CSTIS") || "-",
+        cstRaw: textOf(group, "CSTIS"),
+        cstSource: "tag",
+        missingCst: !textOf(group, "CSTIS"),
+        requiresCst: true,
+        base,
+        baseRaw: textOf(group, "vBCIS") || "0",
+        rate,
+        rateRaw: textOf(group, "pIS") || "0",
+        value,
+        valueRaw: textOf(group, "vIS") || "0",
+      },
+    };
+  }
+
+  function readIbsCbs(imposto) {
+    const group = first(imposto, "IBSCBS");
+    const empty = emptyIbsCbs();
+    if (!group) return empty;
+    const core = first(group, "gIBSCBS");
+    const mono = readIbsCbsMono(first(group, "gIBSCBSMono"));
+    const ibsUf = readIbsCbsComponent(core && first(core, "gIBSUF"), "pIBSUF", "vIBSUF");
+    const ibsMun = readIbsCbsComponent(core && first(core, "gIBSMun"), "pIBSMun", "vIBSMun");
+    const cbs = readIbsCbsComponent(core && first(core, "gCBS"), "pCBS", "vCBS");
+    const ibs = core && textOf(core, "vIBS") !== "" ? valueOf(core, "vIBS") : round2(ibsUf.value + ibsMun.value);
+    const credPres = readCredPres(group);
+
+    return {
+      present: true,
+      cst: textOf(group, "CST"),
+      cClassTrib: textOf(group, "cClassTrib"),
+      donation: textOf(group, "indDoacao"),
+      base: core ? valueOf(core, "vBC") : 0,
+      baseRaw: core ? textOf(core, "vBC") || "0" : "0",
+      ibsUf,
+      ibsMun,
+      cbs,
+      ibs,
+      ibsRaw: core ? textOf(core, "vIBS") || "0" : "0",
+      effIbsTotalRate: round4(ibsUf.effectiveRateNumber + ibsMun.effectiveRateNumber),
+      effCbsRate: cbs.effectiveRateNumber,
+      tribRegular: readTribRegular(core),
+      compraGov: readCompraGov(core),
+      alcZfm: readAlcZfm(core && first(core, "gCBS")),
+      mono,
+      credPres,
+      transfCred: readPairGroup(group, "gTransfCred"),
+      ajusteCompet: readPairGroup(group, "gAjusteCompet"),
+      estornoCred: readEstornoCred(group),
+      analysis: null,
+      asTaxes: [
+        {
+          tax: "IBS",
+          group: mono.present ? "gIBSCBSMono" : "gIBSCBS",
+          cst: textOf(group, "CST") || "-",
+          cstRaw: textOf(group, "CST"),
+          cstSource: "tag",
+          missingCst: !textOf(group, "CST"),
+          requiresCst: true,
+          base: core ? valueOf(core, "vBC") : 0,
+          baseRaw: core ? textOf(core, "vBC") || "0" : "0",
+          rate: round4(ibsUf.effectiveRateNumber + ibsMun.effectiveRateNumber),
+          rateRaw: String(round4(ibsUf.effectiveRateNumber + ibsMun.effectiveRateNumber)),
+          value: mono.present ? mono.ibsTotal : ibs,
+          valueRaw: core ? textOf(core, "vIBS") || "0" : "0",
+        },
+        {
+          tax: "CBS",
+          group: mono.present ? "gIBSCBSMono" : "gCBS",
+          cst: textOf(group, "CST") || "-",
+          cstRaw: textOf(group, "CST"),
+          cstSource: "tag",
+          missingCst: !textOf(group, "CST"),
+          requiresCst: true,
+          base: core ? valueOf(core, "vBC") : 0,
+          baseRaw: core ? textOf(core, "vBC") || "0" : "0",
+          rate: cbs.effectiveRateNumber,
+          rateRaw: cbs.effectiveRateRaw,
+          value: mono.present ? mono.cbsTotal : cbs.value,
+          valueRaw: cbs.valueRaw,
+        },
+      ],
+    };
+  }
+
+  function emptyIbsCbs() {
+    const blank = { present: false, rateNumber: 0, rateRaw: "0", redRateNumber: 0, effectiveRateNumber: 0, effectiveRateRaw: "0", hasEffectiveRate: false, dif: 0, devTrib: 0, value: 0, valueRaw: "0" };
+    return {
+      present: false,
+      cst: "",
+      cClassTrib: "",
+      base: 0,
+      ibs: 0,
+      ibsUf: blank,
+      ibsMun: blank,
+      cbs: { ...blank },
+      effIbsTotalRate: 0,
+      effCbsRate: 0,
+      tribRegular: { present: false },
+      compraGov: { present: false },
+      mono: { present: false, ibsTotal: 0, cbsTotal: 0 },
+      credPres: { present: false, value: 0, condSus: 0 },
+      analysis: null,
+      asTaxes: [],
+    };
+  }
+
+  function readIbsCbsComponent(node, rateName, valueName) {
+    if (!node) {
+      return { present: false, rateNumber: 0, rateRaw: "0", redRateNumber: 0, redRateRaw: "0", effectiveRateNumber: 0, effectiveRateRaw: "0", hasEffectiveRate: false, dif: 0, difRaw: "0", devTrib: 0, devTribRaw: "0", value: 0, valueRaw: "0" };
+    }
+    const reduction = first(node, "gRed");
+    const deferral = first(node, "gDif");
+    const refund = first(node, "gDevTrib");
+    const rateRaw = textOf(node, rateName) || "0";
+    const effectiveRaw = reduction ? textOf(reduction, "pAliqEfet") || "0" : "";
+    return {
+      present: true,
+      rateNumber: parseCurrency(rateRaw),
+      rateRaw,
+      redRateNumber: reduction ? valueOf(reduction, "pRedAliq") : 0,
+      redRateRaw: reduction ? textOf(reduction, "pRedAliq") || "0" : "0",
+      effectiveRateNumber: effectiveRaw ? parseCurrency(effectiveRaw) : parseCurrency(rateRaw),
+      effectiveRateRaw: effectiveRaw || rateRaw,
+      hasEffectiveRate: Boolean(effectiveRaw),
+      difRate: deferral ? valueOf(deferral, "pDif") : 0,
+      dif: deferral ? valueOf(deferral, "vDif") : 0,
+      difRaw: deferral ? textOf(deferral, "vDif") || "0" : "0",
+      devTribRate: refund ? valueOf(refund, "pDevTrib") : 0,
+      devTrib: refund ? valueOf(refund, "vDevTrib") : 0,
+      devTribRaw: refund ? textOf(refund, "vDevTrib") || "0" : "0",
+      value: valueOf(node, valueName),
+      valueRaw: textOf(node, valueName) || "0",
+    };
+  }
+
+  function readTribRegular(core) {
+    const node = core && first(core, "gTribRegular");
+    if (!node) return { present: false, ibsUf: 0, ibsMun: 0, cbs: 0 };
+    return {
+      present: true,
+      cst: textOf(node, "CSTReg"),
+      cClassTrib: textOf(node, "cClassTribReg"),
+      rateIbsUf: valueOf(node, "pAliqEfetRegIBSUF"),
+      ibsUf: valueOf(node, "vTribRegIBSUF"),
+      rateIbsMun: valueOf(node, "pAliqEfetRegIBSMun"),
+      ibsMun: valueOf(node, "vTribRegIBSMun"),
+      rateCbs: valueOf(node, "pAliqEfetRegCBS"),
+      cbs: valueOf(node, "vTribRegCBS"),
+    };
+  }
+
+  function readCompraGov(core) {
+    const node = core && first(core, "gTribCompraGov");
+    if (!node) return { present: false };
+    return {
+      present: true,
+      rateIbsUf: valueOf(node, "pAliqIBSUF"),
+      ibsUf: valueOf(node, "vTribIBSUF"),
+      rateIbsMun: valueOf(node, "pAliqIBSMun"),
+      ibsMun: valueOf(node, "vTribIBSMun"),
+      rateCbs: valueOf(node, "pAliqCBS"),
+      cbs: valueOf(node, "vTribCBS"),
+    };
+  }
+
+  function readAlcZfm(cbsNode) {
+    const node = cbsNode && first(cbsNode, "gALCZFMCBS");
+    if (!node) return { present: false };
+    return {
+      present: true,
+      type: textOf(node, "tpALCZFMCBS") || "-",
+      process: textOf(node, "nProcSuframa") || "-",
+      rate: valueOf(node, "pAliqEfetRegCBS"),
+      value: valueOf(node, "vTribRegCBS"),
+    };
+  }
+
+  /**
+   * Monofasia (CST 620). A NT 2025.002 v1.51 traz duas redacoes do grupo: uma
+   * com adRemIBS/adRemCBS direto sob gIBSCBSMono e outra com os subgrupos
+   * gIBSMonoAdRem/gIBSMonoAdValorem. O leitor soma o que encontrar nas duas.
+   */
+  function readIbsCbsMono(node) {
+    if (!node) return { present: false, ibsTotal: 0, cbsTotal: 0, entries: [] };
+    const entries = [];
+    const collect = (groupName, label) => {
+      all(node, groupName).forEach((group) => {
+        entries.push({
+          group: label,
+          quantity: valueOf(group, "qBCMono") || valueOf(group, "qBCMonoReten") || valueOf(group, "vBCMono") || valueOf(group, "vBCMonoReten"),
+          ibsRate: valueOf(group, "adRemIBS") || valueOf(group, "adRemIBSReten") || valueOf(group, "adRemIBSRet") || valueOf(group, "pAliqMonoUF"),
+          cbsRate: valueOf(group, "adRemCBS") || valueOf(group, "adRemCBSReten") || valueOf(group, "adRemCBSRet") || valueOf(group, "pAliqMonoCBS"),
+          ibs: sumValues(group, ["vIBSMono", "vIBSMonoReten", "vIBSMonoRet", "vIBSMonoDif", "vIBSDiferenca"]),
+          cbs: sumValues(group, ["vCBSMono", "vCBSMonoReten", "vCBSMonoRet", "vCBSMonoDif", "vCBSDiferenca"]),
+        });
+      });
+    };
+    collect("gMonoPadrao", "Monofasia padrao");
+    collect("gMonoReten", "Sujeita a retencao");
+    collect("gMonoRet", "Retida anteriormente");
+    collect("gMonoDif", "Diferimento monofasico");
+    collect("gpBioDiferenca", "Diferenca de biocombustivel");
+
+    const declaredIbs = textOf(node, "vTotIBSMonoItem");
+    const declaredCbs = textOf(node, "vTotCBSMonoItem");
+    return {
+      present: true,
+      entries,
+      ibsTotal: declaredIbs !== "" ? parseCurrency(declaredIbs) : round2(entries.reduce((total, entry) => total + entry.ibs, 0)),
+      cbsTotal: declaredCbs !== "" ? parseCurrency(declaredCbs) : round2(entries.reduce((total, entry) => total + entry.cbs, 0)),
+      declared: declaredIbs !== "" || declaredCbs !== "",
+    };
+  }
+
+  function readCredPres(group) {
+    const node = first(group, "gCredPresOper");
+    const zfm = first(group, "gCredPresIBSZFM");
+    if (!node && !zfm) return { present: false, value: 0, condSus: 0, zfm: { present: false } };
+    const ibs = node && first(node, "gIBSCredPres");
+    const cbs = node && first(node, "gCBSCredPres");
+    const valueOfGroup = (target) => (target ? valueOf(target, "vCredPres") : 0);
+    const condSusOf = (target) => (target ? valueOf(target, "vCredPresCondSus") : 0);
+    return {
+      present: true,
+      base: node ? valueOf(node, "vBCCredPres") : 0,
+      code: node ? textOf(node, "cCredPres") || "-" : "-",
+      ibsRate: ibs ? valueOf(ibs, "pCredPres") : 0,
+      ibsValue: valueOfGroup(ibs),
+      cbsRate: cbs ? valueOf(cbs, "pCredPres") : 0,
+      cbsValue: valueOfGroup(cbs),
+      value: round2(valueOfGroup(ibs) + valueOfGroup(cbs)),
+      condSus: round2(condSusOf(ibs) + condSusOf(cbs)),
+      zfm: zfm
+        ? {
+            present: true,
+            period: textOf(zfm, "competApur") || "-",
+            type: textOf(zfm, "tpCredPresIBSZFM") || "-",
+            value: valueOf(zfm, "vCredPresIBSZFM"),
+          }
+        : { present: false },
+    };
+  }
+
+  function readPairGroup(group, name) {
+    const node = first(group, name);
+    if (!node) return { present: false, ibs: 0, cbs: 0 };
+    return { present: true, period: textOf(node, "competApur") || "", ibs: valueOf(node, "vIBS"), cbs: valueOf(node, "vCBS") };
+  }
+
+  function readEstornoCred(group) {
+    const node = first(group, "gEstornoCred");
+    if (!node) return { present: false, ibs: 0, cbs: 0 };
+    return { present: true, ibs: valueOf(node, "vIBSEstCred"), cbs: valueOf(node, "vCBSEstCred") };
+  }
+
+  function readIbsCbsTotals(total) {
+    const group = total && first(total, "IBSCBSTot");
+    const isGroup = total && first(total, "ISTot");
+    const nfTotRaw = total ? textOf(total, "vNFTot") : "";
+    const ibs = group && first(group, "gIBS");
+    const ibsUf = ibs && first(ibs, "gIBSUF");
+    const ibsMun = ibs && first(ibs, "gIBSMun");
+    const cbs = group && first(group, "gCBS");
+    const mono = group && first(group, "gMono");
+    const estorno = group && first(group, "gEstornoCred");
+    const monoTotal = mono ? sumValues(mono, ["vIBSMono", "vCBSMono", "vIBSMonoReten", "vCBSMonoReten", "vIBSMonoRet", "vCBSMonoRet"]) : 0;
+    return {
+      present: Boolean(group),
+      base: group ? valueOf(group, "vBCIBSCBS") : 0,
+      ibsUf: ibsUf ? valueOf(ibsUf, "vIBSUF") : 0,
+      ibsMun: ibsMun ? valueOf(ibsMun, "vIBSMun") : 0,
+      ibs: ibs ? valueOf(ibs, "vIBS") : 0,
+      cbs: cbs ? valueOf(cbs, "vCBS") : 0,
+      dif: round2((ibsUf ? valueOf(ibsUf, "vDif") : 0) + (ibsMun ? valueOf(ibsMun, "vDif") : 0) + (cbs ? valueOf(cbs, "vDif") : 0)),
+      devTrib: round2((ibsUf ? valueOf(ibsUf, "vDevTrib") : 0) + (ibsMun ? valueOf(ibsMun, "vDevTrib") : 0) + (cbs ? valueOf(cbs, "vDevTrib") : 0)),
+      credPres: round2((ibs ? valueOf(ibs, "vCredPres") : 0) + (cbs ? valueOf(cbs, "vCredPres") : 0)),
+      credPresCondSus: round2((ibs ? valueOf(ibs, "vCredPresCondSus") : 0) + (cbs ? valueOf(cbs, "vCredPresCondSus") : 0)),
+      mono: round2(monoTotal),
+      monoPresent: Boolean(mono),
+      estornoCred: estorno ? round2(valueOf(estorno, "vIBSEstCred") + valueOf(estorno, "vCBSEstCred")) : 0,
+      isPresent: Boolean(isGroup),
+      is: isGroup ? valueOf(isGroup, "vIS") : 0,
+      hasNFTot: nfTotRaw !== "",
+      nfTot: total ? valueOf(total, "vNFTot") : 0,
+    };
+  }
+
+  /**
+   * Monta o bloco de analise da aba IBS/CBS: memoria de calculo por item,
+   * agrupamento por CST, conferencias dos totais e ocorrencias.
+   */
+  function buildIbsCbsAnalysis(invoice, items, totals) {
+    const reducer = invoice.governmentPurchase && invoice.governmentPurchase.present ? invoice.governmentPurchase.reducerRaw : "0";
+    items.forEach((item) => {
+      if (!item.ibsCbs.present || item.ibsCbs.mono.present) return;
+      item.ibsCbs.analysis = IbsCbsEngine.analyzeItem({
+        base: item.ibsCbs.baseRaw,
+        govReducer: reducer,
+        ibsUf: toEngineComponent(item.ibsCbs.ibsUf),
+        ibsMun: toEngineComponent(item.ibsCbs.ibsMun),
+        cbs: toEngineComponent(item.ibsCbs.cbs),
+        ibs: item.ibsCbs.ibsRaw !== "0" ? item.ibsCbs.ibsRaw : String(item.ibsCbs.ibs),
+        credPres: String(item.ibsCbs.credPres.value || 0),
+        deduzCredPres: false,
+      });
+    });
+    const summary = IbsCbsEngine.summarize(items);
+    const checks = IbsCbsEngine.buildChecks(totals, items);
+    const rates = IbsCbsEngine.rateRulesForYear(invoice.year);
+    const withGroup = items.filter((item) => item.ibsCbs.present);
+    return {
+      present: Boolean(withGroup.length || totals.present || totals.isPresent),
+      totals,
+      summary,
+      checks,
+      rates,
+      items: withGroup,
+      allItems: items,
+      isItems: items.filter((item) => item.is.present),
+      waived: round2(summary.reduce((total, entry) => total + entry.waived, 0)),
+    };
+  }
+
+  function toEngineComponent(component) {
+    return {
+      rate: component.rateRaw,
+      redRate: component.redRateRaw || "0",
+      effRate: component.effectiveRateRaw,
+      hasEffectiveRate: component.hasEffectiveRate,
+      dif: component.difRaw || "0",
+      devTrib: component.devTribRaw || "0",
+      value: component.valueRaw,
     };
   }
 
@@ -649,7 +1253,7 @@
   }
 
   function validateAnalysis(context) {
-    const { doc, rawXml, rawIssues, invoice, parties, totals, items, totalChecks } = context;
+    const { doc, rawXml, rawIssues, invoice, parties, totals, items, totalChecks, ibsCbs } = context;
     const issues = [...baseValidationNotice(), ...rawIssues];
     validateSchemaHints(issues, doc, invoice);
     if (invoice.documentType === "nfse") {
@@ -672,6 +1276,9 @@
     totalChecks.filter((check) => !check.ok).forEach((check) => addIssue(issues, "warn", `Divergencia em ${check.label}`, `Informado ${formatMoney(check.actual)}; calculado ${formatMoney(check.expected)}; diferenca ${formatMoney(check.diff)}.`));
     validateTaxClassifications(issues, items);
     validateProductFiscalFields(issues, invoice, items);
+    if (ibsCbs) {
+      IbsCbsEngine.validate({ invoice, items: ibsCbs.allItems || [], totals: ibsCbs.totals, checks: ibsCbs.checks }).forEach((issue) => issues.push(issue));
+    }
     items.forEach((item) => item.issues.forEach((issue) => addIssue(issues, "warn", `Item ${item.index}: ${issue}`, item.description)));
     validateTextFields(issues, doc);
     if (rawXml.includes("<nfeProc") && invoice.protocol === "-") addIssue(issues, "warn", "Protocolo nao identificado", "O XML parece autorizado, mas nao encontrei nProt.");
@@ -893,6 +1500,7 @@
     renderValidations(analysis.validations);
     renderTotals(analysis);
     renderTaxes(analysis);
+    renderIbsCbs(analysis);
     renderItems(analysis);
     renderST(analysis);
     renderImports(analysis);
@@ -952,6 +1560,243 @@
     `;
   }
 
+  function renderIbsCbs(analysis) {
+    const data = analysis.ibsCbs;
+    if (!data || !data.present) {
+      fields.ibsCbsRegimeStatus.className = "status-badge neutral";
+      fields.ibsCbsRegimeStatus.textContent = "Sem IBS/CBS no XML";
+      fields.ibsCbsRegime.innerHTML = emptyState("Este XML nao traz os grupos da Reforma Tributaria (IBSCBS, IS ou IBSCBSTot).");
+      fields.ibsCbsRegimeHint.textContent = analysis.invoice.year && analysis.invoice.year >= 2026
+        ? `A nota foi emitida em ${analysis.invoice.year}, quando a NT 2025.002 ja preve os grupos. Confira se o emissor foi atualizado.`
+        : "Os grupos passam a ser exigidos a partir de 2026 pela NT 2025.002-RTC.";
+      fields.ibsCbsTotalsStatus.textContent = "Sem XML";
+      fields.ibsCbsTotalsGrid.innerHTML = "";
+      fields.ibsCbsChecks.innerHTML = "";
+      fields.ibsCbsSummaryStatus.textContent = "Sem agrupamentos";
+      fields.ibsCbsSummaryGrid.innerHTML = "";
+      fields.ibsCbsTableWrap.innerHTML = "";
+      fields.ibsCbsItemsStatus.textContent = "Sem itens";
+      fields.ibsCbsItems.innerHTML = "";
+      return;
+    }
+
+    renderIbsCbsRegime(analysis, data);
+    renderIbsCbsTotals(analysis, data);
+    renderIbsCbsSummary(data);
+    renderIbsCbsItems(data);
+  }
+
+  function renderIbsCbsRegime(analysis, data) {
+    const invoice = analysis.invoice;
+    const transition = invoice.year >= 2027 && invoice.year <= 2032;
+    fields.ibsCbsRegimeStatus.className = `status-badge ${transition ? "warn" : "ok"}`;
+    fields.ibsCbsRegimeStatus.textContent = transition ? "Transicao: ICMS/ISS e IBS/CBS na mesma nota" : "Regime identificado";
+
+    const rateCell = (label, value) => `<article><span>${escapeHtml(label)}</span><strong>${value === 0 || value ? formatPercentPrecise(String(value)) : "-"}</strong></article>`;
+    const sample = data.items.length ? data.items[0].ibsCbs : null;
+    const cells = [
+      `<article><span>Emissao</span><strong>${escapeHtml(formatDate(invoice.issuedAt))}</strong></article>`,
+      rateCell("pIBSUF", sample ? sample.ibsUf.rateRaw : null),
+      rateCell("pIBSMun", sample ? sample.ibsMun.rateRaw : null),
+      rateCell("pCBS", sample ? sample.cbs.rateRaw : null),
+    ];
+    if (invoice.documentType !== "nfse") {
+      cells.push(
+        `<article><span>cMunFGIBS</span><strong>${escapeHtml(invoice.municipioIbs || "-")}</strong></article>`,
+        `<article><span>cMunFG (ICMS)</span><strong>${escapeHtml(invoice.municipioIcms || "-")}</strong></article>`,
+        `<article><span>indFinal</span><strong>${escapeHtml(invoice.indFinal || "-")}</strong></article>`,
+        `<article><span>indPres</span><strong>${escapeHtml(describeIndPres(invoice.indPres))}</strong></article>`,
+        `<article><span>cIndOp</span><strong>${escapeHtml(invoice.operationPlace || "-")}</strong></article>`,
+        `<article><span>Finalidade</span><strong>${escapeHtml(invoice.purpose || "-")}</strong></article>`
+      );
+      if (invoice.governmentPurchase && invoice.governmentPurchase.present) {
+        cells.push(
+          `<article><span>Compra governamental</span><strong>${escapeHtml(governmentEntityTypes[invoice.governmentPurchase.entityType] || invoice.governmentPurchase.entityType)}</strong></article>`,
+          `<article><span>pRedutor</span><strong>${formatPercentPrecise(invoice.governmentPurchase.reducerRaw)}</strong></article>`
+        );
+      }
+    }
+    fields.ibsCbsRegime.innerHTML = cells.join("");
+
+    const rates = data.rates;
+    const legal = rates && rates.known
+      ? `Para emissao em ${rates.year} a LC 214/2025 preve IBS UF ${rates.ibsUf}% e IBS Municipal ${rates.ibsMun}%${rates.cbs ? ` e CBS ${rates.cbs}%` : ", com a CBS na aliquota de referencia a ser publicada"} (${rates.source}).`
+      : "A aliquota de referencia do ano da emissao ainda nao foi publicada, entao o leitor nao confere os percentuais contra a lei - apenas reproduz o calculo com o que o XML informa.";
+    const coexistence = transition
+      ? " Neste periodo o sistema antigo e o novo convivem: o total do documento com IBS/CBS/IS (vNFTot) e o total da nota do ICMS (vNF) medem coisas diferentes."
+      : "";
+    fields.ibsCbsRegimeHint.textContent = `${legal}${coexistence}`;
+  }
+
+  function describeIndPres(value) {
+    if (!value || value === "-") return "-";
+    const label = operationPlaceIndicators[value];
+    return label ? `${value} - ${label}` : value;
+  }
+
+  function renderIbsCbsTotals(analysis, data) {
+    const divergent = data.checks.filter((check) => !check.ok);
+    fields.ibsCbsTotalsStatus.textContent = divergent.length ? `${divergent.length} divergencia(s)` : "Totais conferidos";
+    const totals = data.totals;
+    fields.ibsCbsTotalsGrid.innerHTML = ibsCbsTotalKeys
+      .filter(([key]) => key !== "mono" || totals.monoPresent)
+      .map(([key, label]) => metric(label, formatMoney(totals[key] || 0), ["base", "nfTot"].includes(key)))
+      .concat(analysis.invoice.documentType === "nfse" ? [] : [metric("vNF (ICMSTot)", formatMoney(analysis.totals.vNF), false)])
+      .join("");
+    fields.ibsCbsChecks.innerHTML = data.checks.map((check) => `
+      <article class="stack-item">
+        <span class="severity ${check.ok ? "ok" : "error"}">${check.ok ? "OK" : "Rejeicao"}</span>
+        <div class="stack-content"><strong>${escapeHtml(check.label)} (RV ${escapeHtml(check.rule)})</strong><p>Informado ${formatMoney(check.actual)} | Calculado ${formatMoney(check.expected)} | Dif. ${formatMoney(check.diff)}</p></div>
+      </article>
+    `).join("") || emptyState("Sem totais de IBS/CBS para conferir.");
+  }
+
+  function renderIbsCbsSummary(data) {
+    fields.ibsCbsSummaryStatus.textContent = data.summary.length
+      ? `${data.summary.length} agrupamento(s)${data.waived ? ` | valor reduzido identificado ${formatMoney(data.waived)}` : ""}`
+      : "Sem agrupamentos";
+    fields.ibsCbsSummaryGrid.innerHTML = data.summary
+      .map((entry) => metric(`CST ${entry.cst} | ${entry.label}`, formatMoney(entry.total), entry.waived > 0))
+      .join("") || emptyState("Nenhum item com IBS/CBS.");
+    fields.ibsCbsTableWrap.innerHTML = data.summary.length
+      ? `
+      <table>
+        <thead><tr><th>CST</th><th>cClassTrib</th><th>Descricao</th><th>Aliq. efetiva IBS</th><th>Aliq. efetiva CBS</th><th>Base</th><th>IBS</th><th>CBS</th><th>Tributacao regular</th><th>Itens</th></tr></thead>
+        <tbody>${data.summary.map((entry) => `
+          <tr>
+            <td>${escapeHtml(entry.cst || "-")}</td>
+            <td>${escapeHtml(entry.cClassTrib || "-")}</td>
+            <td>${escapeHtml(entry.label)}</td>
+            <td class="number">${escapeHtml(formatRateList(entry.effIbsRates))}</td>
+            <td class="number">${escapeHtml(formatRateList(entry.effCbsRates))}</td>
+            <td class="money">${formatMoney(entry.base)}</td>
+            <td class="money">${formatMoney(entry.ibs)}</td>
+            <td class="money">${formatMoney(entry.cbs)}</td>
+            <td class="money">${entry.hasRegular ? `${formatMoney(entry.regularTotal)} <small>(reduz ${formatMoney(entry.waived)})</small>` : "-"}</td>
+            <td class="number">${entry.itemCount}</td>
+          </tr>`).join("")}</tbody>
+      </table>`
+      : "";
+  }
+
+  function renderIbsCbsItems(data) {
+    fields.ibsCbsItemsStatus.textContent = `${data.items.length} item(ns) com IBS/CBS${data.isItems.length ? ` | ${data.isItems.length} com IS` : ""}`;
+    fields.ibsCbsItems.innerHTML = data.items.map(renderIbsCbsItemCard).join("") || emptyState("Nenhum item com IBS/CBS.");
+  }
+
+  function renderIbsCbsItemCard(item) {
+    const group = item.ibsCbs;
+    const info = IbsCbsEngine.cstInfo(group.cst);
+    const statusMap = {
+      success: ["ok", "Calculo reproduzido com sucesso"],
+      rounding: ["warn", "Diferenca compativel com arredondamento"],
+      divergent: ["error", "Calculo divergente dos valores do XML"],
+    };
+    const status = group.analysis ? statusMap[group.analysis.status] : null;
+    const regular = IbsCbsEngine.regularValuesOf(group);
+    const pills = [
+      `<span class="pill ${info ? "ok" : "warn"}">CST-IBS ${escapeHtml(group.cst || "-")}</span>`,
+      `<span class="pill info">cClassTrib ${escapeHtml(group.cClassTrib || "-")}</span>`,
+      info && info.benefit ? `<span class="pill warn">${escapeHtml(info.label)}</span>` : "",
+      group.mono.present ? '<span class="pill warn">Monofasia</span>' : "",
+      group.tribRegular.present ? '<span class="pill info">gTribRegular</span>' : "",
+      group.credPres.present ? '<span class="pill info">Credito presumido</span>' : "",
+      item.is && item.is.present ? `<span class="pill error">IS ${formatMoney(item.is.value)}</span>` : "",
+    ].filter(Boolean).join("");
+
+    return `
+      <details class="item-card">
+        <summary class="item-summary">
+          <div class="item-title">
+            <strong>${escapeHtml(String(item.index))}. ${escapeHtml(item.description)}</strong>
+            <div class="item-meta">${pills}</div>
+          </div>
+          <div class="item-total">${formatMoney(round2(group.ibs + group.cbs.value + (item.is ? item.is.value : 0)))}</div>
+        </summary>
+        <div class="item-body">
+          <section class="fiscal-memory">
+            <div class="fiscal-memory-header">
+              <h4>IBS/CBS - Memoria de calculo</h4>
+              ${status ? `<span class="severity ${status[0]}">${escapeHtml(status[1])}</span>` : '<span class="severity info">Monofasia: valores informados por unidade</span>'}
+            </div>
+            <h5>Dados do XML</h5>
+            <div class="mini-grid fiscal-values">
+              <div><span>Base IBS/CBS (vBC)</span><strong>${formatMoney(group.base)}</strong></div>
+              <div><span>pIBSUF</span><strong>${formatPercentPrecise(group.ibsUf.rateRaw)}</strong></div>
+              <div><span>pIBSMun</span><strong>${formatPercentPrecise(group.ibsMun.rateRaw)}</strong></div>
+              <div><span>pCBS</span><strong>${formatPercentPrecise(group.cbs.rateRaw)}</strong></div>
+              <div><span>pRedAliq IBS</span><strong>${formatPercentPrecise(group.ibsUf.redRateRaw || "0")}</strong></div>
+              <div><span>pAliqEfet IBS UF</span><strong>${formatPercentPrecise(group.ibsUf.effectiveRateRaw)}</strong></div>
+              <div><span>pAliqEfet IBS Mun</span><strong>${formatPercentPrecise(group.ibsMun.effectiveRateRaw)}</strong></div>
+              <div><span>pAliqEfet CBS</span><strong>${formatPercentPrecise(group.cbs.effectiveRateRaw)}</strong></div>
+              <div><span>Diferimento</span><strong>${formatMoney(group.ibsUf.dif + group.ibsMun.dif + group.cbs.dif)}</strong></div>
+              <div><span>Devolucao de tributos</span><strong>${formatMoney(group.ibsUf.devTrib + group.ibsMun.devTrib + group.cbs.devTrib)}</strong></div>
+              <div><span>vIBS informado</span><strong>${formatMoney(group.ibs)}</strong></div>
+              <div><span>vCBS informado</span><strong>${formatMoney(group.cbs.value)}</strong></div>
+            </div>
+            ${group.analysis ? renderIbsCbsCalcLines(group.analysis) : renderMonoLines(group.mono)}
+            ${regular ? `
+              <h5>Tributacao regular (comparativo)</h5>
+              <div class="mini-grid fiscal-values">
+                <div><span>IBS sem beneficio</span><strong>${formatMoney(regular.ibs)}</strong></div>
+                <div><span>CBS sem beneficio</span><strong>${formatMoney(regular.cbs)}</strong></div>
+                <div><span>Valor reduzido</span><strong>${formatMoney(round2(regular.ibs + regular.cbs - group.ibs - group.cbs.value))}</strong></div>
+                <div><span>Origem</span><strong>${regular.source === "gTribRegular" ? "gTribRegular do XML" : "Recomposto por pRedAliq"}</strong></div>
+              </div>` : ""}
+            ${item.is && item.is.present ? `
+              <h5>Imposto Seletivo</h5>
+              <div class="mini-grid fiscal-values">
+                <div><span>CSTIS / cClassTribIS</span><strong>${escapeHtml(item.is.cst || "-")} / ${escapeHtml(item.is.cClassTrib || "-")}</strong></div>
+                <div><span>vBCIS</span><strong>${formatMoney(item.is.base)}</strong></div>
+                <div><span>pIS</span><strong>${formatPercentPrecise(item.is.rateRaw)}</strong></div>
+                <div><span>vIS</span><strong>${formatMoney(item.is.value)}</strong></div>
+              </div>
+              <p class="hint">O IS integra a base do IBS e da CBS: vProd ${formatMoney(item.productValue)} + vIS ${formatMoney(item.is.value)} = ${formatMoney(round2(item.productValue + item.is.value))}.</p>` : ""}
+            ${group.credPres.present ? `
+              <h5>Credito presumido</h5>
+              <div class="mini-grid fiscal-values">
+                <div><span>cCredPres</span><strong>${escapeHtml(group.credPres.code)}</strong></div>
+                <div><span>Base</span><strong>${formatMoney(group.credPres.base)}</strong></div>
+                <div><span>Credito do IBS</span><strong>${formatMoney(group.credPres.ibsValue)}</strong></div>
+                <div><span>Credito da CBS</span><strong>${formatMoney(group.credPres.cbsValue)}</strong></div>
+                <div><span>Em condicao suspensiva</span><strong>${formatMoney(group.credPres.condSus)}</strong></div>
+              </div>` : ""}
+            ${item.hasItemTotal ? `<p class="hint">vItem (VB01): ${formatMoney(item.itemTotal)} - participacao do item no total do documento, ja com IBS, CBS e IS por fora.</p>` : ""}
+          </section>
+        </div>
+      </details>
+    `;
+  }
+
+  function renderIbsCbsCalcLines(analysis) {
+    return `
+      <h5>Reconstrucao a partir do proprio XML</h5>
+      <ul class="calculation-list">
+        ${analysis.lines.map((line) => `
+          <li class="calc-line ${line.ok ? "" : "is-divergent"}">
+            <span>${escapeHtml(line.label)}<small>${escapeHtml(line.formula)}</small></span>
+            <strong>${escapeHtml(line.expected)}${line.ok ? "" : ` <small>XML: ${escapeHtml(line.actual)} | dif. ${escapeHtml(line.diff)}</small>`}</strong>
+          </li>`).join("")}
+      </ul>
+      <p class="fiscal-explanation">${escapeHtml(analysis.explanation)}</p>
+    `;
+  }
+
+  function renderMonoLines(mono) {
+    if (!mono.present) return "";
+    return `
+      <h5>Monofasia (gIBSCBSMono)</h5>
+      <ul class="calculation-list">
+        ${mono.entries.map((entry) => `
+          <li class="calc-line">
+            <span>${escapeHtml(entry.group)}<small>quantidade/base ${number.format(entry.quantity || 0)} | adRem IBS ${number.format(entry.ibsRate || 0)} | adRem CBS ${number.format(entry.cbsRate || 0)}</small></span>
+            <strong>IBS ${formatMoney(entry.ibs)} | CBS ${formatMoney(entry.cbs)}</strong>
+          </li>`).join("") || "<li class=\"calc-line\"><span>Sem subgrupos reconhecidos</span><strong>-</strong></li>"}
+      </ul>
+      <p class="fiscal-explanation">Na monofasia o tributo vem por unidade de medida (aliquota ad rem) ou por aliquota especifica, e nao por aplicacao direta da aliquota sobre a base. O leitor soma o que o XML declara, sem recompor o calculo.</p>
+    `;
+  }
+
   function renderItems(analysis) {
     fields.itemsSummary.textContent = `${analysis.items.length} item(ns)`;
     fields.itemsList.innerHTML = analysis.items.map(renderItemCard).join("") || emptyState("Nenhum item encontrado.");
@@ -968,10 +1813,14 @@
       </div>
     `).join("");
     const issuePills = item.issues.map((issue) => `<span class="pill warn">${escapeHtml(issue)}</span>`).join("");
-    item.searchText = [item.index, item.code, item.description, item.ncm, item.cfop, item.cest, item.cBenef, item.icms && item.icms.cst, item.taxes.map((tax) => `${tax.tax} ${tax.cst} ${formatRate(tax.rate)}`).join(" ")].join(" ").toLowerCase();
+    item.searchText = [item.index, item.code, item.description, item.ncm, item.cfop, item.cest, item.cBenef, item.icms && item.icms.cst, item.ibsCbs && item.ibsCbs.cst, item.ibsCbs && item.ibsCbs.cClassTrib, item.is && item.is.cst, item.taxes.map((tax) => `${tax.tax} ${tax.cst} ${formatRate(tax.rate)}`).join(" ")].join(" ").toLowerCase();
     const cBenefPill = item.cBenef ? `<span class="pill info">cBenef ${escapeHtml(item.cBenef)}</span>` : "";
+    const ibsCbsPills = item.ibsCbs && item.ibsCbs.present
+      ? `<span class="pill info">CST-IBS ${escapeHtml(item.ibsCbs.cst || "-")}</span><span class="pill info">cClassTrib ${escapeHtml(item.ibsCbs.cClassTrib || "-")}</span>`
+      : "";
+    const isPill = item.is && item.is.present ? `<span class="pill error">IS ${formatMoney(item.is.value)}</span>` : "";
     return `
-      <details class="item-card" data-search="${escapeHtml(item.searchText)}" data-taxes="${escapeHtml(item.taxes.map((tax) => tax.tax).join(","))}" data-status="${item.issues.length ? "issues" : ""} ${item.icmsST.hasST ? "st" : ""} ${item.imports.length ? "import" : ""}">
+      <details class="item-card" data-search="${escapeHtml(item.searchText)}" data-taxes="${escapeHtml(item.taxes.map((tax) => tax.tax).join(","))}" data-status="${item.issues.length ? "issues" : ""} ${item.icmsST.hasST ? "st" : ""} ${item.imports.length ? "import" : ""} ${item.ibsCbs && item.ibsCbs.present ? "ibscbs" : ""} ${item.ibsCbs && item.ibsCbs.present && IbsCbsEngine.cstInfo(item.ibsCbs.cst) && IbsCbsEngine.cstInfo(item.ibsCbs.cst).benefit ? "benefit" : ""} ${item.ibsCbs && item.ibsCbs.mono.present ? "mono" : ""}">
         <summary class="item-summary">
           <div class="item-title">
             <strong>${escapeHtml(item.index)}. ${escapeHtml(item.description)}</strong>
@@ -980,6 +1829,8 @@
               <span class="pill info">CFOP ${escapeHtml(item.cfop)}</span>
               <span class="pill ${item.icms && item.icms.missingCst ? "warn" : item.icmsST.hasST ? "warn" : "ok"}">CST ${escapeHtml(item.icms ? item.icms.cst : "-")}</span>
               ${cBenefPill}
+              ${ibsCbsPills}
+              ${isPill}
               ${issuePills}
             </div>
           </div>
@@ -1166,6 +2017,18 @@
     fields.totalsGrid.innerHTML = "";
     fields.totalChecks.innerHTML = "";
     fields.itemsList.innerHTML = "";
+    fields.ibsCbsRegime.innerHTML = "";
+    fields.ibsCbsRegimeHint.textContent = "";
+    fields.ibsCbsRegimeStatus.className = "status-badge neutral";
+    fields.ibsCbsRegimeStatus.textContent = "Sem XML";
+    fields.ibsCbsTotalsGrid.innerHTML = "";
+    fields.ibsCbsTotalsStatus.textContent = "Sem XML";
+    fields.ibsCbsChecks.innerHTML = "";
+    fields.ibsCbsSummaryGrid.innerHTML = "";
+    fields.ibsCbsSummaryStatus.textContent = "Sem agrupamentos";
+    fields.ibsCbsTableWrap.innerHTML = "";
+    fields.ibsCbsItems.innerHTML = "";
+    fields.ibsCbsItemsStatus.textContent = "Sem itens";
     fields.stList.innerHTML = "";
     fields.importList.innerHTML = "";
     fields.issuerDetails.innerHTML = "";
@@ -1175,7 +2038,7 @@
   }
 
   function buildReport(data) {
-    const { invoice, parties, totals, items, taxSummary, imports, stItems, validations, totalChecks } = data;
+    const { invoice, parties, totals, items, taxSummary, imports, stItems, validations, totalChecks, ibsCbs } = data;
     const counts = countSeverities(validations);
     return [
       `RELATORIO DE ANALISE FISCAL`,
@@ -1199,10 +2062,63 @@
       ``,
       `Impostos:`,
       ...taxSummary.map((tax) => `- ${tax.tax} CST ${tax.cst}: aliquota ${tax.rateLabel} | base ${formatMoney(tax.base)} | valor ${formatMoney(tax.value)} | itens ${tax.itemCount}`),
+      ...buildIbsCbsReport(invoice, totals, ibsCbs),
       ``,
       `Alertas principais:`,
       ...validations.filter((issue) => issue.severity !== "info").slice(0, 20).map((issue) => `- [${issue.severity.toUpperCase()}] ${issue.title}: ${issue.detail}`),
     ].join("\n");
+  }
+
+  function buildIbsCbsReport(invoice, totals, ibsCbs) {
+    if (!ibsCbs || !ibsCbs.present) return [];
+    const data = ibsCbs.totals;
+    const sample = ibsCbs.items.length ? ibsCbs.items[0].ibsCbs : null;
+    const lines = [
+      ``,
+      `IBS / CBS / IS:`,
+      `- Regime: emissao ${formatDate(invoice.issuedAt)}${sample ? ` | pIBSUF ${formatPercentPrecise(sample.ibsUf.rateRaw)} | pIBSMun ${formatPercentPrecise(sample.ibsMun.rateRaw)} | pCBS ${formatPercentPrecise(sample.cbs.rateRaw)}` : ""}`,
+    ];
+    if (invoice.documentType !== "nfse") {
+      lines.push(`- Municipio de consumo (cMunFGIBS): ${invoice.municipioIbs} | cIndOp: ${invoice.operationPlace} | indFinal: ${invoice.indFinal} | indPres: ${invoice.indPres}`);
+      if (invoice.governmentPurchase && invoice.governmentPurchase.present) {
+        lines.push(`- Compra governamental: ente ${invoice.governmentPurchase.entityType} | pRedutor ${formatPercentPrecise(invoice.governmentPurchase.reducerRaw)}`);
+      }
+    }
+    lines.push(
+      `- Base IBS/CBS (vBCIBSCBS): ${formatMoney(data.base)}`,
+      `- IBS UF: ${formatMoney(data.ibsUf)} | IBS Mun: ${formatMoney(data.ibsMun)} | IBS total: ${formatMoney(data.ibs)}`,
+      `- CBS: ${formatMoney(data.cbs)} | Imposto Seletivo: ${formatMoney(data.is)}`,
+      `- Diferimento: ${formatMoney(data.dif)} | Devolucao de tributos: ${formatMoney(data.devTrib)}`,
+      `- Credito presumido: ${formatMoney(data.credPres)} | Em condicao suspensiva: ${formatMoney(data.credPresCondSus)}`
+    );
+    if (data.monoPresent) lines.push(`- Monofasia (IBS + CBS): ${formatMoney(data.mono)}`);
+    if (data.hasNFTot) lines.push(`- Total do DF-e com IBS/CBS/IS (vNFTot): ${formatMoney(data.nfTot)}`);
+    if (invoice.documentType !== "nfse") lines.push(`- Total do sistema anterior (ICMSTot/vNF): ${formatMoney(totals.vNF)}`);
+
+    if (ibsCbs.checks.length) {
+      lines.push(``, `Conferencias IBS/CBS:`);
+      ibsCbs.checks.forEach((check) => {
+        lines.push(`- ${check.label} (RV ${check.rule}): ${check.ok ? "OK" : "DIVERGENCIA"} | informado ${formatMoney(check.actual)} | calculado ${formatMoney(check.expected)} | dif ${formatMoney(check.diff)}`);
+      });
+    }
+
+    if (ibsCbs.summary.length) {
+      lines.push(``, `IBS/CBS por CST:`);
+      ibsCbs.summary.forEach((entry) => {
+        lines.push(`- CST ${entry.cst} / ${entry.cClassTrib} (${entry.label}): base ${formatMoney(entry.base)} | IBS ${formatMoney(entry.ibs)} | CBS ${formatMoney(entry.cbs)} | ${entry.itemCount} item(ns)`);
+        if (entry.hasRegular) {
+          lines.push(`    tributacao regular: IBS ${formatMoney(entry.regularIbs)} | CBS ${formatMoney(entry.regularCbs)} | valor reduzido ${formatMoney(entry.waived)}`);
+        }
+      });
+    }
+
+    if (ibsCbs.isItems.length) {
+      lines.push(``, `Imposto Seletivo por item:`);
+      ibsCbs.isItems.forEach((item) => {
+        lines.push(`- Item ${item.index}: CSTIS ${item.is.cst || "-"} / ${item.is.cClassTrib || "-"} | base ${formatMoney(item.is.base)} | pIS ${formatPercentPrecise(item.is.rateRaw)} | vIS ${formatMoney(item.is.value)}`);
+      });
+    }
+    return lines;
   }
 
   function compareTotal(label, actual, expected) {

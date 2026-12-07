@@ -972,3 +972,36 @@ tr.tax-warning td {
     grid-column: auto;
   }
 }
+
+/* Reforma Tributaria do Consumo: painel de regime da aba IBS/CBS. */
+.regime-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 10px;
+  padding: 0 14px 14px;
+}
+
+.regime-grid article {
+  display: grid;
+  gap: 4px;
+  min-width: 0;
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--surface);
+}
+
+.regime-grid span {
+  font-size: 11px;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.regime-grid strong { font-size: 14px; }
+
+#ibscbs.tab-panel.active { display: grid; gap: 18px; }
+
+.calc-line { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; border-bottom: 1px dashed var(--line); padding-bottom: 6px; }
+.calc-line small { display: block; color: var(--muted); }
+.calc-line.is-divergent strong { color: var(--danger); }

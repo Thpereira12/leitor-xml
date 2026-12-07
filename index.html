@@ -91,6 +91,9 @@
             <option value="issues">Com alerta</option>
             <option value="st">Com ICMS ST</option>
             <option value="import">Com importacao</option>
+            <option value="ibscbs">Com IBS/CBS</option>
+            <option value="benefit">Com beneficio de IBS/CBS</option>
+            <option value="mono">Com monofasia</option>
           </select>
           <button id="exportReportBtn" type="button" class="secondary">Exportar relatorio</button>
         </section>
@@ -101,6 +104,7 @@
           <button class="tab" type="button" data-tab="validations">Validacoes</button>
           <button class="tab" type="button" data-tab="totals">Totais</button>
           <button class="tab" type="button" data-tab="taxes">Impostos</button>
+          <button class="tab" type="button" data-tab="ibscbs">IBS/CBS</button>
           <button class="tab" type="button" data-tab="items">Itens</button>
           <button class="tab" type="button" data-tab="st">ICMS ST / MVA</button>
           <button class="tab" type="button" data-tab="import">Importacao</button>
@@ -156,6 +160,44 @@
             </div>
             <div id="taxSummaryGrid" class="tax-summary-grid"></div>
             <div id="taxTableWrap" class="table-wrap"></div>
+          </div>
+        </section>
+
+        <section id="ibscbs" class="tab-panel">
+          <div class="panel-card">
+            <div class="panel-header">
+              <h3>Regime da Reforma Tributaria</h3>
+              <span id="ibsCbsRegimeStatus">Sem XML</span>
+            </div>
+            <div id="ibsCbsRegime" class="regime-grid"></div>
+            <p id="ibsCbsRegimeHint" class="hint"></p>
+          </div>
+
+          <div class="panel-card">
+            <div class="panel-header">
+              <h3>Totais IBS / CBS / IS</h3>
+              <span id="ibsCbsTotalsStatus">Sem XML</span>
+            </div>
+            <div id="ibsCbsTotalsGrid" class="metrics-grid"></div>
+            <div id="ibsCbsChecks" class="check-list"></div>
+          </div>
+
+          <div class="panel-card">
+            <div class="panel-header">
+              <h3>IBS/CBS por CST e cClassTrib</h3>
+              <span id="ibsCbsSummaryStatus">Sem agrupamentos</span>
+            </div>
+            <p class="hint">O leitor embute apenas a tabela de CST (3 digitos). O cClassTrib e validado por formato e coerencia com o CST, sem afirmar existencia: a tabela oficial muda com frequencia.</p>
+            <div id="ibsCbsSummaryGrid" class="tax-summary-grid"></div>
+            <div id="ibsCbsTableWrap" class="table-wrap"></div>
+          </div>
+
+          <div class="panel-card">
+            <div class="panel-header">
+              <h3>Memoria de calculo por item</h3>
+              <span id="ibsCbsItemsStatus">Sem itens</span>
+            </div>
+            <div id="ibsCbsItems" class="items-list"></div>
           </div>
         </section>
 
@@ -228,6 +270,7 @@
     </main>
 
     <script src="fiscal-engine.js"></script>
+    <script src="ibs-cbs-engine.js"></script>
     <script src="app.js"></script>
   </body>
 </html>
