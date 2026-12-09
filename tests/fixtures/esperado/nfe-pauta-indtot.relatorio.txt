@@ -1,0 +1,31 @@
+RELATORIO DE ANALISE FISCAL
+
+Documento: NF-e | Numero: 101 | Serie: 1 | Modelo: 55
+Chave: 35261200000000000000550010000001011000001010
+Emissao: 01/12/2026, 10:00:00
+Natureza: VENDA
+Operacao: Saida | Finalidade: Normal
+Protocolo: 1 | Status: Sem protocolo no XML
+
+Emitente: EMITENTE TESTE | 00000000000000 | IE 1
+Destinatario: DEST TESTE | 11111111111111 | IE -
+
+Totais: vProd R$ 100,00 | vNF R$ 119,50 | vICMS R$ 17,40 | vST R$ 19,50 | vIPI R$ 0,00
+Itens: 2 | ICMS ST: 1 | Importacao: 0
+Validacoes: 1 erro(s), 1 alerta(s), 4 informativo(s)
+
+Conferencias:
+- vProd: OK | informado R$ 100,00 | calculado R$ 100,00 | dif R$ 0,00 | 1 item(ns) com indTot=0 fora da soma
+- vFrete: OK | informado R$ 0,00 | calculado R$ 0,00 | dif R$ 0,00
+- vDesc: OK | informado R$ 0,00 | calculado R$ 0,00 | dif R$ 0,00
+- vIPI: OK | informado R$ 0,00 | calculado R$ 0,00 | dif R$ 0,00
+- vII: OK | informado R$ 0,00 | calculado R$ 0,00 | dif R$ 0,00
+- vNF calculado: OK | informado R$ 119,50 | calculado R$ 119,50 | dif R$ 0,00
+
+Impostos:
+- ICMS CST 00: aliquota 18,00% | base R$ 30,00 | valor R$ 5,40 | itens 1
+- ICMS CST 10: aliquota 12,00% | base R$ 100,00 | valor R$ 12,00 | itens 1
+
+Alertas principais:
+- [ERROR] Digito da chave nao confere: Digito calculado 7, informado 0.
+- [WARN] Item 2: cBenef em CST 00: A SEFAZ-SP orienta que cBenef nao seja utilizado em saidas tributadas CST 00 para credito outorgado; confira a regra de escrituracao aplicavel.

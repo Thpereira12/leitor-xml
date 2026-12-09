@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CompNfse xmlns="http://www.abrasf.org.br/nfse.xsd"><Nfse versao="2.04"><InfNfse Id="N1">
+<Numero>555</Numero><CodigoVerificacao>ABC123</CodigoVerificacao><DataEmissao>2026-11-10T09:00:00</DataEmissao>
+<ValoresNfse><BaseCalculo>100.00</BaseCalculo><Aliquota>2.00</Aliquota><ValorIss>2.00</ValorIss><ValorLiquidoNfse>10.00</ValorLiquidoNfse></ValoresNfse>
+<PrestadorServico><IdentificacaoPrestador><CpfCnpj><Cnpj>00000000000000</Cnpj></CpfCnpj><InscricaoMunicipal>123</InscricaoMunicipal></IdentificacaoPrestador><RazaoSocial>PRESTADOR TESTE</RazaoSocial></PrestadorServico>
+<DeclaracaoPrestacaoServico><InfDeclaracaoPrestacaoServico>
+<Servico><Valores><ValorServicos>100.00</ValorServicos><OutrasRetencoes>1.00</OutrasRetencoes><ValorIss>2.00</ValorIss><Aliquota>2.00</Aliquota></Valores><ItemListaServico>01.07</ItemListaServico><Discriminacao>SUPORTE TECNICO</Discriminacao></Servico>
+<Tomador><IdentificacaoTomador><CpfCnpj><Cnpj>11111111111111</Cnpj></CpfCnpj></IdentificacaoTomador><RazaoSocial>TOMADOR TESTE</RazaoSocial></Tomador>
+</InfDeclaracaoPrestacaoServico></DeclaracaoPrestacaoServico>
+</InfNfse></Nfse></CompNfse>

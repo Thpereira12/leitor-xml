@@ -1,0 +1,69 @@
+RELATORIO DE ANALISE FISCAL
+
+Documento: NF-e | Numero: 123 | Serie: 1 | Modelo: 55
+Chave: 35270712345678000199550010000001231234567890
+Emissao: 10/02/2027, 09:15:00
+Natureza: VENDA DE MERCADORIA COM IBS/CBS
+Operacao: Saida | Finalidade: Normal
+Protocolo: - | Status: Sem protocolo no XML
+
+Emitente: INDUSTRIA EXEMPLO LTDA | 12345678000199 | IE 111111111111
+Destinatario: COMERCIO EXEMPLO LTDA | 98765432000188 | IE 222222222222
+
+Totais: vProd R$ 2.100,00 | vNF R$ 2.100,00 | vICMS R$ 342,00 | vST R$ 0,00 | vIPI R$ 0,00
+Itens: 4 | ICMS ST: 0 | Importacao: 0
+Validacoes: 1 erro(s), 2 alerta(s), 7 informativo(s)
+
+Conferencias:
+- vProd: OK | informado R$ 2.100,00 | calculado R$ 2.100,00 | dif R$ 0,00
+- vFrete: OK | informado R$ 0,00 | calculado R$ 0,00 | dif R$ 0,00
+- vDesc: OK | informado R$ 0,00 | calculado R$ 0,00 | dif R$ 0,00
+- vIPI: OK | informado R$ 0,00 | calculado R$ 0,00 | dif R$ 0,00
+- vII: OK | informado R$ 0,00 | calculado R$ 0,00 | dif R$ 0,00
+- vNF calculado: OK | informado R$ 2.100,00 | calculado R$ 2.100,00 | dif R$ 0,00
+
+Impostos:
+- CBS CST 000: aliquota 8,80% | base R$ 1.440,00 | valor R$ 126,72 | itens 2
+- CBS CST 200: aliquota 3,52% | base R$ 500,00 | valor R$ 17,60 | itens 1
+- CBS CST 400: aliquota 0,00% | base R$ 200,00 | valor R$ 0,00 | itens 1
+- IBS CST 000: aliquota 0,10% | base R$ 1.440,00 | valor R$ 1,44 | itens 2
+- IBS CST 200: aliquota 0,04% | base R$ 500,00 | valor R$ 0,20 | itens 1
+- IBS CST 400: aliquota 0,00% | base R$ 200,00 | valor R$ 0,00 | itens 1
+- ICMS CST 00: aliquota 18,00% | base R$ 1.900,00 | valor R$ 342,00 | itens 3
+- ICMS CST 40: aliquota 0,00% | base R$ 0,00 | valor R$ 0,00 | itens 1
+- IS CST 000: aliquota 10,00% | base R$ 400,00 | valor R$ 40,00 | itens 1
+
+IBS / CBS / IS:
+- Regime: emissao 10/02/2027, 09:15:00 | pIBSUF 0,05% | pIBSMun 0,05% | pCBS 8,80%
+- Municipio de consumo (cMunFGIBS): 3509502 | cIndOp: 010101 | indFinal: 1 | indPres: 1
+- Base IBS/CBS (vBCIBSCBS): R$ 2.140,00
+- IBS UF: R$ 0,82 | IBS Mun: R$ 0,82 | IBS total: R$ 1,64
+- CBS: R$ 144,32 | Imposto Seletivo: R$ 40,00
+- Diferimento: R$ 0,00 | Devolucao de tributos: R$ 0,00
+- Credito presumido: R$ 0,00 | Em condicao suspensiva: R$ 0,00
+- Total do DF-e com IBS/CBS/IS (vNFTot): R$ 2.285,96
+- Total do sistema anterior (ICMSTot/vNF): R$ 2.100,00
+
+Conferencias IBS/CBS:
+- vBCIBSCBS (RV W35-10): OK | informado R$ 2.140,00 | calculado R$ 2.140,00 | dif R$ 0,00
+- vIBSUF total (RV W41-10): OK | informado R$ 0,82 | calculado R$ 0,82 | dif R$ 0,00
+- vIBSMun total (RV W46-10): OK | informado R$ 0,82 | calculado R$ 0,82 | dif R$ 0,00
+- vIBS total (RV W47-10): OK | informado R$ 1,64 | calculado R$ 1,64 | dif R$ 0,00
+- vCBS total (RV W56-10): OK | informado R$ 144,32 | calculado R$ 144,32 | dif R$ 0,00
+- vIS total (RV W33-10): OK | informado R$ 40,00 | calculado R$ 40,00 | dif R$ 0,00
+- vNFTot (RV W60-10): OK | informado R$ 2.285,96 | calculado R$ 2.285,96 | dif R$ 0,00
+
+IBS/CBS por CST:
+- CST 000 / 000001 (Tributacao integral): base R$ 1.440,00 | IBS R$ 1,44 | CBS R$ 126,72 | 2 item(ns)
+- CST 200 / 200034 (Aliquota zero ou reduzida): base R$ 500,00 | IBS R$ 0,20 | CBS R$ 17,60 | 1 item(ns)
+    tributacao regular: IBS R$ 0,50 | CBS R$ 44,00 | valor reduzido R$ 26,70
+- CST 400 / 400001 (Isencao): base R$ 200,00 | IBS R$ 0,00 | CBS R$ 0,00 | 1 item(ns)
+    tributacao regular: IBS R$ 0,20 | CBS R$ 17,60 | valor reduzido R$ 17,80
+
+Imposto Seletivo por item:
+- Item 3: CSTIS 000 / 000001 | base R$ 400,00 | pIS 10,00% | vIS R$ 40,00
+
+Alertas principais:
+- [ERROR] Digito da chave nao confere: Digito calculado 6, informado 0.
+- [WARN] Item 4: cBenef ausente: CST 40 indica isencao. Para emitente de SP, confira o preenchimento do codigo de beneficio fiscal no item ITEM ISENTO COM TRIBUTACAO REGULAR INFORMADA.
+- [WARN] Protocolo nao identificado: O XML parece autorizado, mas nao encontrei nProt.

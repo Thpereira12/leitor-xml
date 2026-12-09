@@ -8,13 +8,20 @@ on:
 jobs:
   test:
     runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        # 20 = minimo do package.json; 22 = LTS atual (o runner mudou a partir do 21)
+        node-version: ["20", "22"]
     steps:
       - uses: actions/checkout@v4
 
       - uses: actions/setup-node@v4
         with:
-          node-version: "20"
+          node-version: ${{ matrix.node-version }}
 
-      # O projeto nao tem dependencias; nao ha npm ci a executar.
+      # Unica dependencia e de desenvolvimento (@xmldom/xmldom, parser XML dos testes).
+      - name: Instalar dependencias
+        run: npm ci
+
       - name: Rodar testes
         run: npm test

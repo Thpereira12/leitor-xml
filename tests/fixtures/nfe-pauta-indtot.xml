@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<nfeProc xmlns="http://www.portalfiscal.inf.br/nfe" versao="4.00"><NFe><infNFe Id="NFe35261200000000000000550010000001011000001010" versao="4.00">
+<ide><cUF>35</cUF><natOp>VENDA</natOp><mod>55</mod><serie>1</serie><nNF>101</nNF><dhEmi>2026-12-01T10:00:00-03:00</dhEmi><tpNF>1</tpNF><finNFe>1</finNFe></ide>
+<emit><CNPJ>00000000000000</CNPJ><xNome>EMITENTE TESTE</xNome><enderEmit><UF>SP</UF></enderEmit><IE>1</IE><CRT>3</CRT></emit>
+<dest><CNPJ>11111111111111</CNPJ><xNome>DEST TESTE</xNome><enderDest><UF>SP</UF></enderDest></dest>
+<det nItem="1"><prod><cProd>A</cProd><xProd>PRODUTO PAUTA</xProd><NCM>22021000</NCM><CEST>0300700</CEST><cBenef>SP000000</cBenef><CFOP>5405</CFOP><uCom>UN</uCom><qCom>1</qCom><vUnCom>100.00</vUnCom><vProd>100.00</vProd><indTot>1</indTot></prod>
+<imposto><ICMS><ICMS10><orig>0</orig><CST>10</CST><modBC>3</modBC><vBC>100.00</vBC><pICMS>12.00</pICMS><vICMS>12.00</vICMS><modBCST>5</modBCST><vBCST>175.00</vBCST><pICMSST>18.00</pICMSST><vICMSST>19.50</vICMSST></ICMS10></ICMS></imposto></det>
+<det nItem="2"><prod><cProd>B</cProd><xProd>ITEM FORA DO TOTAL</xProd><NCM>22021000</NCM><cBenef>SP000000</cBenef><CFOP>5102</CFOP><uCom>UN</uCom><qCom>1</qCom><vUnCom>30.00</vUnCom><vProd>30.00</vProd><indTot>0</indTot></prod>
+<imposto><ICMS><ICMS00><orig>0</orig><CST>00</CST><modBC>3</modBC><vBC>30.00</vBC><pICMS>18.00</pICMS><vICMS>5.40</vICMS></ICMS00></ICMS></imposto></det>
+<total><ICMSTot><vBC>130.00</vBC><vICMS>17.40</vICMS><vICMSDeson>0</vICMSDeson><vFCP>0</vFCP><vBCST>175.00</vBCST><vST>19.50</vST><vFCPST>0</vFCPST><vFCPSTRet>0</vFCPSTRet><vProd>100.00</vProd><vFrete>0</vFrete><vSeg>0</vSeg><vDesc>0</vDesc><vII>0</vII><vIPI>0</vIPI><vIPIDevol>0</vIPIDevol><vPIS>0</vPIS><vCOFINS>0</vCOFINS><vOutro>0</vOutro><vNF>119.50</vNF></ICMSTot></total>
+</infNFe></NFe><protNFe><infProt><nProt>1</nProt></infProt></protNFe></nfeProc>

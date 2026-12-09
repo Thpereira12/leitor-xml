@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<NFSe xmlns="http://www.sped.fazenda.gov.br/nfse" versao="1.00"><infNFSe Id="NFS35000000000000000000000000000000000000000000000001">
+<nNFSe>77</nNFSe><dhProc>2026-11-20T10:00:00-03:00</dhProc>
+<emit><CNPJ>00000000000000</CNPJ><xNome>PRESTADOR NACIONAL</xNome></emit>
+<valores><vBC>100.00</vBC><pAliqAplic>2.00</pAliqAplic><vISSQN>9.00</vISSQN><vLiq>100.00</vLiq></valores>
+<DPS versao="1.00"><infDPS Id="DPS1"><dhEmi>2026-11-20T10:00:00-03:00</dhEmi>
+<prest><CNPJ>00000000000000</CNPJ></prest><toma><CNPJ>11111111111111</CNPJ><xNome>TOMADOR</xNome></toma>
+<serv><cServ><cTribNac>010701</cTribNac><xDescServ>SUPORTE</xDescServ></cServ></serv>
+<valores><vServPrest><vServ>100.00</vServ></vServPrest><trib><tribMun><tribISSQN>1</tribISSQN><pAliq>2.00</pAliq></tribMun></trib></valores>
+</infDPS></DPS></infNFSe></NFSe>

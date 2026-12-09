@@ -4,9 +4,12 @@
   "private": true,
   "description": "Aplicacao estatica para analisar XML de NF-e e NFS-e direto no navegador.",
   "scripts": {
-    "test": "node --test tests"
+    "test": "node --test tests/*.test.js"
   },
   "engines": {
     "node": ">=20"
+  },
+  "devDependencies": {
+    "@xmldom/xmldom": "^0.9.12"
   }
 }

@@ -1,0 +1,27 @@
+RELATORIO DE ANALISE FISCAL
+
+Documento: NFS-e | Numero: 555 | Serie: - | Modelo: NFS-e
+Chave: ABC123
+Emissao: 10/11/2026, 09:00:00
+Natureza: SUPORTE TECNICO
+Operacao: Servico | Finalidade: -
+Protocolo: ABC123 | Status: Codigo de verificacao ABC123
+
+Emitente: PRESTADOR TESTE | 00000000000000 | IE 123
+Destinatario: TOMADOR TESTE | 11111111111111 | IE -
+
+Totais: vProd R$ 100,00 | vNF R$ 10,00 | vICMS R$ 2,00 | vST R$ 0,00 | vIPI R$ 0,00
+Itens: 1 | ICMS ST: 0 | Importacao: 0
+Validacoes: 0 erro(s), 2 alerta(s), 4 informativo(s)
+
+Conferencias:
+- Valor servicos: OK | informado R$ 100,00 | calculado R$ 100,00 | dif R$ 0,00
+- Valor liquido NFS-e: NAO CONFERIDO | informado R$ 10,00 | motivo: Ha retencoes declaradas; a composicao do liquido varia por leiaute e nao foi comprovada para este documento
+- ISS calculado: NAO CONFERIDO | informado R$ 2,00 | motivo: Formula do ISS nao comprovada para este leiaute municipal (a aliquota pode vir como fracao ou percentual)
+
+Impostos:
+- ISS CST N/A: aliquota 2,00% | base R$ 100,00 | valor R$ 2,00 | itens 1
+
+Alertas principais:
+- [WARN] Item 1: NCM invalido: NCM Servico deve possuir 8 digitos numericos.
+- [WARN] Item 1: CFOP invalido: CFOP 01.07 deve possuir 4 digitos numericos.

@@ -1,0 +1,31 @@
+RELATORIO DE ANALISE FISCAL
+
+Documento: NFS-e | Numero: - | Serie: - | Modelo: NFS-e
+Chave: -
+Emissao: -
+Natureza: Prestacao de servico
+Operacao: Servico | Finalidade: -
+Protocolo: - | Status: Sem codigo de verificacao no XML
+
+Emitente: - | - | IE -
+Destinatario: - | - | IE -
+
+Totais: vProd R$ 100,00 | vNF R$ 100,00 | vICMS R$ 9,00 | vST R$ 0,00 | vIPI R$ 0,00
+Itens: 1 | ICMS ST: 0 | Importacao: 0
+Validacoes: 1 erro(s), 5 alerta(s), 2 informativo(s)
+
+Conferencias:
+- Valor servicos: OK | informado R$ 100,00 | calculado R$ 100,00 | dif R$ 0,00
+- Valor liquido NFS-e: OK | informado R$ 100,00 | calculado R$ 100,00 | dif R$ 0,00
+- ISS calculado: DIVERGENCIA | informado R$ 9,00 | calculado R$ 2,00 | dif R$ 7,00
+
+Impostos:
+- ISS CST N/A: aliquota 9,00% | base R$ 100,00 | valor R$ 9,00 | itens 1
+
+Alertas principais:
+- [WARN] Numero da NFS-e ausente: Nao encontrei Numero/NumeroNfse no XML de servico.
+- [WARN] Grupo de servico ausente: Nao encontrei a tag Servico; a leitura tributaria da NFS-e pode ficar incompleta.
+- [ERROR] Documento do emitente ausente: CNPJ/CPF do emitente nao encontrado.
+- [WARN] Documento do destinatario ausente: CNPJ/CPF/idEstrangeiro do destinatario nao encontrado.
+- [WARN] Divergencia em ISS calculado: Informado R$ 9,00; calculado R$ 2,00; diferenca R$ 7,00.
+- [WARN] Item 1: NCM invalido: NCM Servico deve possuir 8 digitos numericos.

@@ -52,13 +52,35 @@ A aplicacao executa validacoes locais inspiradas nas regras da NF-e, mas nao sub
 
 Entre os alertas locais estao caracteres invalidos para XML 1.0, entidades XML nao escapadas, possivel texto com codificacao corrompida e caracteres fora do perfil esperado do campo. A checagem separa erro de XML, alerta de codificacao, alerta de tamanho e alerta de simbolos em campos como natureza da operacao, emitente, destinatario, produto, transporte e informacoes complementares.
 
+## Arquitetura
+
+| Arquivo | Papel |
+|---|---|
+| `fiscal-engine.js` | Aritmetica decimal exata, ICMS/ICMS-ST e conferencias de totais |
+| `ibs-cbs-engine.js` | Regras do IBS, da CBS e do Imposto Seletivo |
+| `xml-analyzer.js` | Nucleo sem interface: parse, modelo da nota, validacoes, ocorrencias e relatorio |
+| `app.js` | Interface (abas, filtros, exportacao) |
+
+O nucleo roda no navegador (`DOMParser` nativo) e no Node (`@xmldom/xmldom`):
+
+```js
+const { analyzeXml } = require("./xml-analyzer.js");
+const result = analyzeXml(xmlText);
+// { ok: true, analysis } ou { ok: false, kind: "empty" | "malformed" | "unsupported", message }
+```
+
+Cada ocorrencia em `analysis.validations` segue o formato
+`{ ruleId, severity, title, detail, item, xmlPath, actual, expected }`.
+
 ## Testes
 
-O projeto nao tem dependencias. Com Node 20 ou superior instalado:
+A aplicacao nao tem dependencias em producao. Para os testes, com Node 20 ou superior:
 
 ```bash
+npm install
 npm test
 ```
 
-O runner (`node --test tests`) descobre todos os arquivos `tests/*.test.js`.
-Os mesmos testes rodam no GitHub Actions a cada push e pull request.
+O runner (`node --test tests/*.test.js`) executa todos os arquivos `tests/*.test.js`.
+Os XMLs de `tests/fixtures` tem relatorios de referencia em `tests/fixtures/esperado`; para atualiza-los de proposito, rode `UPDATE_GOLDEN=1 npm test` e revise o diff.
+Os mesmos testes rodam no GitHub Actions (Node 20 e 22) a cada push e pull request.
