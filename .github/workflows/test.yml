@@ -19,6 +19,9 @@ jobs:
         with:
           node-version: ${{ matrix.node-version }}
 
-      # O projeto nao tem dependencias; nao ha npm ci a executar.
+      # Unica dependencia e de desenvolvimento (@xmldom/xmldom, parser XML dos testes).
+      - name: Instalar dependencias
+        run: npm ci
+
       - name: Rodar testes
         run: npm test

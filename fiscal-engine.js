@@ -16,7 +16,10 @@
     constructor(units) { this.units = units; }
     static from(value) {
       if (value instanceof Decimal) return value;
-      let text = value === null || value === undefined || value === "" ? "0" : String(value).trim();
+      // Numeros JS viram texto com 12 casas para evitar notacao exponencial (1e-7).
+      let text = value === null || value === undefined || value === "" ? "0"
+        : typeof value === "number" ? (Number.isFinite(value) ? value.toFixed(SCALE_DIGITS) : "0")
+        : String(value).trim();
       if (text.includes(",")) text = text.replace(/\./g, "").replace(",", ".");
       const match = text.match(/^(-?)(\d+)(?:\.(\d+))?$/);
       if (!match) return new Decimal(0n);
