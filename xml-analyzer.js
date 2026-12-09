@@ -1651,10 +1651,16 @@
     return { 1: "Normal", 2: "Complementar", 3: "Ajuste", 4: "Devolucao" }[value] || "-";
   }
 
+  // Exibe a data/hora como escrita no documento (data civil da emissao), sem
+  // converter para o fuso de quem abre o arquivo. Aceita "AAAA-MM-DD" e
+  // "AAAA-MM-DDThh:mm[:ss][offset]"; outros formatos voltam como vieram.
   function formatDate(value) {
     if (!value || value === "-") return "-";
-    const date = new Date(value);
-    return Number.isNaN(date.getTime()) ? value : date.toLocaleString("pt-BR");
+    const text = String(value).trim();
+    const match = text.match(/^(\d{4})-(\d{2})-(\d{2})(?:[T ](\d{2}):(\d{2})(?::(\d{2}))?)?/);
+    if (!match) return text;
+    const date = `${match[3]}/${match[2]}/${match[1]}`;
+    return match[4] === undefined ? date : `${date}, ${match[4]}:${match[5]}:${match[6] || "00"}`;
   }
 
   function formatMoney(value) {

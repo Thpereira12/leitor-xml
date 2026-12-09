@@ -82,3 +82,10 @@ test("NF-e IBS/CBS 2027: ocorrencias de item apontam o item", () => {
   assert.ok(itemIssues.length > 0);
   for (const issue of itemIssues) assert.ok(issue.item, issue.ruleId);
 });
+
+test("data de emissao exibida como escrita no XML, independente do fuso", () => {
+  assert.equal(analyzer.formatDate("2026-12-01T10:00:00-03:00"), "01/12/2026, 10:00:00");
+  assert.equal(analyzer.formatDate("2026-12-01T10:00:00-04:00"), "01/12/2026, 10:00:00");
+  assert.equal(analyzer.formatDate("2026-12-01"), "01/12/2026");
+  assert.equal(analyzer.formatDate("-"), "-");
+});
