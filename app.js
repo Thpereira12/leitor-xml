@@ -526,12 +526,25 @@
       acc[key] = 0;
       return acc;
     }, {});
-    const serviceValue = firstValue(doc, ["ValorServicos", "ValorServico", "ValorTotalServicos"]);
-    const base = firstValue(doc, ["BaseCalculo", "BaseCalculoIss", "ValorBaseCalculo"]);
-    const discount = sumValues(doc, ["DescontoIncondicionado", "DescontoCondicionado"]);
-    const iss = firstValue(doc, ["ValorIss", "ValorISS", "ValorIssRetido"]);
+    const layout = first(doc, "infNFSe") || first(doc, "infDPS") ? "nacional" : "municipal";
+    const serviceValue = firstValue(doc, ["ValorServicos", "ValorServico", "ValorTotalServicos", "vServ"]);
+    const base = firstValue(doc, ["BaseCalculo", "BaseCalculoIss", "ValorBaseCalculo", "vBC"]);
+    const discount = sumValues(doc, ["DescontoIncondicionado", "DescontoCondicionado", "vDescIncond", "vDescCond"]);
+    const issTags = ["ValorIss", "ValorISS", "ValorIssRetido", "vISSQN"];
+    const iss = firstValue(doc, issTags);
+    const netTags = ["ValorLiquidoNfse", "ValorLiquido", "ValorTotal", "vLiq"];
+    const issRateRaw = layout === "nacional" ? firstText(doc, ["pAliqAplic", "pAliq"]) : firstText(doc, ["Aliquota", "AliquotaIss"]);
+    const retentions = sumValues(doc, ["OutrasRetencoes", "ValorInss", "ValorIr", "ValorCsll", "ValorPis", "ValorCofins", "ValorIssRetido", "vTotalRet", "vRetCP", "vRetIRRF", "vRetCSLL"]);
+    totals.nfseMeta = {
+      layout,
+      hasNet: firstText(doc, netTags) !== "",
+      hasIss: firstText(doc, issTags) !== "",
+      issRateRaw,
+      hasIssRate: issRateRaw !== "",
+      retentions,
+    };
     totals.vProd = serviceValue;
-    totals.vNF = firstValue(doc, ["ValorLiquidoNfse", "ValorLiquido", "ValorTotal"]) || serviceValue;
+    totals.vNF = firstValue(doc, netTags) || serviceValue;
     totals.vBC = base || serviceValue;
     totals.vDesc = discount;
     totals.vICMS = iss;
@@ -1195,6 +1208,7 @@
       stReduction: icms.st.reductionRaw,
       mva: icms.st.mvaRaw,
       hasMva: icms.st.hasMva,
+      stMode: mode,
     });
     return {
       hasST: true,
@@ -1205,7 +1219,7 @@
       baseBeforeReduction: analysis.calculatedValues.baseAfterMva.value,
       mvaUsed: analysis.mva ? analysis.mva.value : null,
       mvaRawUsed: analysis.mva ? analysis.mva.raw : null,
-      mvaStatus: analysis.mva ? (analysis.mva.source === "xml" ? "informed" : "inferred") : "unavailable",
+      mvaStatus: !analysis.mvaApplies ? "not-applicable" : analysis.mva ? (analysis.mva.source === "xml" ? "informed" : "inferred") : "unavailable",
       inferred: Boolean(analysis.mva && analysis.mva.source === "inferred"),
       expectedBase: analysis.calculatedValues.stBase.value,
       baseDifference: analysis.differences.stBase.difference.value,
@@ -1231,24 +1245,34 @@
 
   function buildTotalChecks(totals, items) {
     const checks = [
-      compareTotal("vProd", totals.vProd, sum(items, "total")),
+      FiscalEngine.checkProductTotal(totals.vProd, items.map((item) => ({ index: item.index, indTot: item.indTot === "-" ? "" : item.indTot, vProd: item.total }))),
       compareTotal("vFrete", totals.vFrete, sum(items, "freight")),
       compareTotal("vDesc", totals.vDesc, sum(items, "discount")),
       compareTotal("vIPI", totals.vIPI, sumNested(items, "ipi", "value")),
       compareTotal("vII", totals.vII, sumNested(items, "ii", "value")),
     ];
     const expected = round2(totals.vProd - totals.vDesc - totals.vICMSDeson + totals.vST + totals.vFCPST + totals.vFrete + totals.vSeg + totals.vOutro + totals.vII + totals.vIPI + totals.vIPIDevol);
-    checks.push({ label: "vNF calculado", expected, actual: totals.vNF, diff: round2(totals.vNF - expected), ok: Math.abs(totals.vNF - expected) <= 0.01 });
+    checks.push(FiscalEngine.totalCheck("vNF calculado", totals.vNF, expected));
     return checks;
   }
 
   function buildNfseTotalChecks(totals) {
-    const expected = round2(totals.vProd - totals.vDesc);
-    const expectedIss = round2(totals.vProd * inferRate(totals.vICMS, totals.vProd) / 100);
+    const meta = totals.nfseMeta || {};
     return [
       compareTotal("Valor servicos", totals.vProd, totals.vBC || totals.vProd),
-      { label: "Valor liquido NFS-e", expected, actual: totals.vNF, diff: round2(totals.vNF - expected), ok: !totals.vNF || Math.abs(totals.vNF - expected) <= 0.01 || totals.vOutro > 0 },
-      { label: "ISS calculado", expected: expectedIss, actual: totals.vICMS, diff: round2(totals.vICMS - expectedIss), ok: !totals.vICMS || Math.abs(totals.vICMS - expectedIss) <= 0.01 },
+      ...FiscalEngine.checkNfseTotals({
+        layout: meta.layout,
+        services: totals.vProd,
+        discounts: totals.vDesc,
+        net: totals.vNF,
+        hasNet: meta.hasNet,
+        retentions: meta.retentions,
+        issBase: totals.vBC,
+        issRate: meta.issRateRaw,
+        hasIssRate: meta.hasIssRate,
+        iss: totals.vICMS,
+        hasIss: meta.hasIss,
+      }),
     ];
   }
 
@@ -1273,7 +1297,8 @@
     }
     if (parties.issuer.document === "-") addIssue(issues, "error", "Documento do emitente ausente", "CNPJ/CPF do emitente nao encontrado.");
     if (parties.recipient.document === "-") addIssue(issues, "warn", "Documento do destinatario ausente", "CNPJ/CPF/idEstrangeiro do destinatario nao encontrado.");
-    totalChecks.filter((check) => !check.ok).forEach((check) => addIssue(issues, "warn", `Divergencia em ${check.label}`, `Informado ${formatMoney(check.actual)}; calculado ${formatMoney(check.expected)}; diferenca ${formatMoney(check.diff)}.`));
+    totalChecks.filter((check) => check.status === "divergent").forEach((check) => addIssue(issues, "warn", `Divergencia em ${check.label}`, `Informado ${formatMoney(check.actual)}; calculado ${formatMoney(check.expected)}; diferenca ${formatMoney(check.diff)}.${check.reason ? ` ${check.reason}.` : ""}`));
+    totalChecks.filter((check) => check.status === "not-checked").forEach((check) => addIssue(issues, "info", `Nao conferido: ${check.label}`, check.reason));
     validateTaxClassifications(issues, items);
     validateProductFiscalFields(issues, invoice, items);
     if (ibsCbs) {
@@ -1539,14 +1564,23 @@
   }
 
   function renderTotals(analysis) {
-    fields.totalsStatus.textContent = analysis.totalChecks.some((check) => !check.ok) ? "Divergencias encontradas" : "Totais conferidos";
+    const checks = analysis.totalChecks;
+    fields.totalsStatus.textContent = checks.some((check) => check.status === "divergent") ? "Divergencias encontradas" : checks.some((check) => check.status === "not-checked") ? "Totais conferidos parcialmente" : "Totais conferidos";
     fields.totalsGrid.innerHTML = totalKeys.map((key) => metric(key, formatMoney(analysis.totals[key]), ["vNF", "vProd"].includes(key))).join("");
     fields.totalChecks.innerHTML = analysis.totalChecks.map((check) => `
       <article class="stack-item">
-        <span class="severity ${check.ok ? "ok" : "warn"}">${check.ok ? "OK" : "Alerta"}</span>
-        <div class="stack-content"><strong>${escapeHtml(check.label)}</strong><p>Informado ${formatMoney(check.actual)} | Calculado ${formatMoney(check.expected)} | Dif. ${formatMoney(check.diff)}</p></div>
+        <span class="severity ${checkCss(check)}">${checkLabel(check)}</span>
+        <div class="stack-content"><strong>${escapeHtml(check.label)}</strong><p>${check.status === "not-checked" ? `Informado ${formatMoney(check.actual)} | ${escapeHtml(check.reason)}` : `Informado ${formatMoney(check.actual)} | Calculado ${formatMoney(check.expected)} | Dif. ${formatMoney(check.diff)}${check.reason ? ` | ${escapeHtml(check.reason)}` : ""}`}</p></div>
       </article>
     `).join("");
+  }
+
+  function checkCss(check) {
+    return check.status === "not-checked" ? "info" : check.ok ? "ok" : "warn";
+  }
+
+  function checkLabel(check) {
+    return check.status === "not-checked" ? "Nao conferido" : check.ok ? "OK" : "Alerta";
   }
 
   function renderTaxes(analysis) {
@@ -1890,6 +1924,8 @@
     if (!result) return "";
     const statusMap = {
       success: ["ok", "Cálculo reproduzido com sucesso"],
+      hypothesis: ["warn", "Imposto conferido; base depende de MVA inferida (hipótese)"],
+      "not-checked": ["info", "Não conferido: dados insuficientes"],
       rounding: ["warn", "Diferença possivelmente causada por arredondamento"],
       "unidentified-base": ["warn", "Não foi possível identificar integralmente a composição da base"],
       divergent: ["error", "Cálculo divergente dos valores do XML"],
@@ -1912,11 +1948,12 @@
         <div><span>FCP-ST</span><strong>${formatMoney(st.fcpValue)}</strong></div>
       </div>
       <div class="fiscal-columns"><div><h5>Composição da Base ICMS</h5><ul class="calculation-list">${composition(result.ownBaseComposition)}<li class="total"><span>(=) Base calculada</span><strong>${formatMoney(result.ownBaseComposition.calculated.value)}</strong></li></ul><p>Confiança: <strong>${escapeHtml(result.ownBaseComposition.confidence)}</strong>.</p></div>
-      <div><h5>Composição provável da Base ICMS-ST</h5><ul class="calculation-list">${composition(result.stBaseComposition)}<li><span>(=) Base antes da MVA</span><strong>${formatMoney(result.calculatedValues.baseBeforeMva.value)}</strong></li><li><span>(+) MVA ${result.mva ? formatPercentPrecise(result.mva.raw) : "não disponível"}</span><strong>${formatMoney(result.calculatedValues.baseAfterMva.value)}</strong></li><li class="total"><span>(=) Base ST calculada</span><strong>${formatMoney(result.calculatedValues.stBase.value)}</strong></li></ul></div></div>
+      ${result.mvaApplies === false ? `<div><h5>Base ICMS-ST</h5><p>Modalidade ${escapeHtml(result.mode.code)} (${escapeHtml(result.mode.label)}): a base ST é declarada no XML (${formatMoney(st.base)}) e não é reconstruída por MVA.</p></div></div>` : `<div><h5>Composição provável da Base ICMS-ST</h5><ul class="calculation-list">${composition(result.stBaseComposition)}<li><span>(=) Base antes da MVA</span><strong>${formatMoney(result.calculatedValues.baseBeforeMva.value)}</strong></li><li><span>(+) MVA ${result.mva ? formatPercentPrecise(result.mva.raw) : "não disponível"}</span><strong>${formatMoney(result.calculatedValues.baseAfterMva.value)}</strong></li><li class="total"><span>(=) Base ST calculada</span><strong>${formatMoney(result.calculatedValues.stBase.value)}</strong></li></ul></div></div>`}
       <h5>Reconstrução e conferência</h5>
+      ${renderStSteps(result)}
       <div class="calculation-steps">
         <p>ICMS próprio calculado = ${formatMoney(result.ownIcms.base.value)} × ${formatPercentPrecise(result.ownIcms.rate.raw)} = <strong>${formatMoney(result.ownIcms.calculated.value)}</strong>; XML ${formatMoney(result.ownIcms.xml.value)}; diferença ${formatMoney(result.ownIcms.comparison.difference.value)}.</p>
-        <p>Base ST = ${formatMoney(result.calculatedValues.baseAfterMva.value)} × (1 − ${formatPercentPrecise(item.icms.st.reductionRaw)}) = <strong>${formatMoney(result.calculatedValues.stBase.value)}</strong>; XML ${formatMoney(st.base)}; diferença ${formatMoney(result.differences.stBase.difference.value)}.</p>
+        ${result.mvaApplies === false ? "" : `<p>Base ST = ${formatMoney(result.calculatedValues.baseAfterMva.value)} × (1 − ${formatPercentPrecise(item.icms.st.reductionRaw)}) = <strong>${formatMoney(result.calculatedValues.stBase.value)}</strong>; XML ${formatMoney(st.base)}; diferença ${formatMoney(result.differences.stBase.difference.value)}.</p>`}
         <p>ICMS presumido = ${formatMoney(st.base)} × ${formatPercentPrecise(item.icms.st.rateRaw)} = ${formatMoney(result.calculatedValues.presumedIcms.value)}. ICMS-ST = presumido − ICMS próprio ${item.icms.hasValue ? "XML" : "calculado"} (${formatMoney(result.calculatedValues.ownDeduction.value)}) = <strong>${formatMoney(result.calculatedValues.stValue.value)}</strong>; XML ${formatMoney(st.value)}; diferença ${formatMoney(result.differences.stValue.difference.value)}.</p>
         <p>Validação reversa: ICMS próprio implicitamente deduzido = <strong>${formatMoney(result.reverse.implicit.value)}</strong>; diferença para vICMS XML ${formatMoney(result.reverse.xmlComparison.difference.value)}.</p>
       </div>
@@ -1924,9 +1961,25 @@
     </section>`;
   }
 
+  function renderStSteps(result) {
+    if (!result.steps) return "";
+    const labels = {
+      exact: ["ok", "Conferido"], rounding: ["warn", "Arredondamento"], divergent: ["error", "Divergente"],
+      hypothesis: ["warn", "Hipótese"], declared: ["info", "Declarada"], "not-checked": ["info", "Não conferido"],
+    };
+    const line = (title, step) => {
+      const [css, text] = labels[step.status] || labels["not-checked"];
+      const diff = step.comparison ? ` Diferença ${formatMoney(step.comparison.difference.value)}.` : "";
+      return `<li><span class="severity ${css}">${escapeHtml(text)}</span> <strong>${escapeHtml(title)}</strong>${diff ? escapeHtml(diff) : ""}${step.reason ? ` <small>${escapeHtml(step.reason)}</small>` : ""}</li>`;
+    };
+    return `<p>Modalidade: <strong>${escapeHtml(result.mode.code || "-")} — ${escapeHtml(result.mode.label)}</strong>.</p>
+      <ul class="calculation-list st-steps">${line("Base ICMS-ST", result.steps.base)}${line("Valor ICMS-ST", result.steps.value)}</ul>`;
+  }
+
   function formatMvaSummary(icmsST) {
     if (icmsST.mvaStatus === "informed") return `MVA informada: ${formatPercentPrecise(icmsST.mvaRawUsed)}.`;
-    if (icmsST.mvaStatus === "inferred") return `MVA estimada: ${formatPercentPrecise(icmsST.mvaRawUsed)}.`;
+    if (icmsST.mvaStatus === "inferred") return `MVA inferida (hipotese): ${formatPercentPrecise(icmsST.mvaRawUsed)}.`;
+    if (icmsST.mvaStatus === "not-applicable") return `MVA: nao se aplica (modBCST ${icmsST.mode} - ${icmsST.modeLabel}).`;
     if (icmsST.mvaStatus === "unavailable") return "MVA: nao calculada.";
     return "MVA: nao aplicavel.";
   }
@@ -2058,7 +2111,9 @@
       `Validacoes: ${counts.error} erro(s), ${counts.warn} alerta(s), ${counts.info} informativo(s)`,
       ``,
       `Conferencias:`,
-      ...totalChecks.map((check) => `- ${check.label}: ${check.ok ? "OK" : "DIVERGENCIA"} | informado ${formatMoney(check.actual)} | calculado ${formatMoney(check.expected)} | dif ${formatMoney(check.diff)}`),
+      ...totalChecks.map((check) => check.status === "not-checked"
+        ? `- ${check.label}: NAO CONFERIDO | informado ${formatMoney(check.actual)} | motivo: ${check.reason}`
+        : `- ${check.label}: ${check.ok ? "OK" : "DIVERGENCIA"} | informado ${formatMoney(check.actual)} | calculado ${formatMoney(check.expected)} | dif ${formatMoney(check.diff)}${check.reason ? ` | ${check.reason}` : ""}`),
       ``,
       `Impostos:`,
       ...taxSummary.map((tax) => `- ${tax.tax} CST ${tax.cst}: aliquota ${tax.rateLabel} | base ${formatMoney(tax.base)} | valor ${formatMoney(tax.value)} | itens ${tax.itemCount}`),
@@ -2122,8 +2177,7 @@
   }
 
   function compareTotal(label, actual, expected) {
-    const diff = round2(actual - expected);
-    return { label, actual, expected, diff, ok: Math.abs(diff) <= 0.01 };
+    return FiscalEngine.totalCheck(label, actual, expected);
   }
 
   function metric(label, value, important) {

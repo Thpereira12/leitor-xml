@@ -191,37 +191,114 @@
     return { implicit: output(implicit), xmlComparison: compareFiscalValues(params.ownXml || 0, implicit), calculatedComparison: compareFiscalValues(params.ownCalculated || 0, implicit) };
   }
 
+  // Modalidades de modBCST (NF-e). Apenas a 4 (MVA) permite reconstruir a base
+  // ST a partir da operacao; nas demais a base e declarada (pauta, preco
+  // tabelado, listas, valor da operacao) e so a aritmetica do imposto e conferida.
+  const ST_MODES = {
+    "0": "Preco tabelado ou maximo sugerido",
+    "1": "Lista negativa",
+    "2": "Lista positiva",
+    "3": "Lista neutra",
+    "4": "Margem de Valor Agregado",
+    "5": "Pauta",
+    "6": "Valor da operacao",
+  };
+  const MVA_MODE = "4";
+
+  function stModeInfo(mode) {
+    const code = mode === undefined || mode === null ? "" : String(mode).trim();
+    if (code === "") return { code: "", label: "Modalidade nao informada", usesMva: null, known: false };
+    if (!Object.prototype.hasOwnProperty.call(ST_MODES, code)) return { code, label: "Modalidade desconhecida", usesMva: null, known: false };
+    return { code, label: ST_MODES[code], usesMva: code === MVA_MODE, known: true };
+  }
+
+  function isFilled(value) {
+    return value !== undefined && value !== null && String(value).trim() !== "";
+  }
+
+  // Classificacao de uma etapa: exact | rounding | divergent | hypothesis | not-checked
+  function stepFromComparison(comparison) {
+    return { status: comparison.classification, comparison, reason: "" };
+  }
+
+  // Status geral: divergencia material prevalece; depois nao conferido;
+  // depois arredondamento; depois hipotese (MVA inferida); senao sucesso.
+  function overallStatus(steps, stComposition) {
+    const list = steps.filter(Boolean);
+    if (list.some((step) => step.status === "divergent")) {
+      const baseDivergent = steps[0] && steps[0].status === "divergent";
+      const valueOk = steps[1] && steps[1].status !== "divergent";
+      return baseDivergent && valueOk && stComposition && stComposition.confidence === "low" ? "unidentified-base" : "divergent";
+    }
+    if (list.some((step) => step.status === "not-checked")) return "not-checked";
+    if (list.some((step) => step.status === "rounding")) return "rounding";
+    if (list.some((step) => step.status === "hypothesis")) return "hypothesis";
+    return "success";
+  }
+
   function calculateIcmsSt(item, config) {
+    const mode = stModeInfo(item.stMode);
     const ownComposition = analyzeIcmsBaseComposition(item);
     const ownIcms = calculateOwnIcms(item, ownComposition);
-    let mva = item.hasMva ? { ...output(item.mva, 6), source: "xml" } : null;
+    const sources = { stBase: "xml", stRate: "xml", ownDeduction: item.hasOwnIcmsValue ? "xml" : "calculated", mva: "none" };
+    // Modalidade informada e diferente de MVA: nao reconstruir a base.
+    const mvaApplies = mode.usesMva !== false;
+    let mva = null;
     let stComposition;
-    if (mva) stComposition = analyzeIcmsStBaseComposition(item, mva);
-    else {
+    let mvaHypothesis = false;
+    if (mvaApplies && item.hasMva) {
+      mva = { ...output(item.mva, 6), source: "xml" };
+      sources.mva = "xml";
+      stComposition = analyzeIcmsStBaseComposition(item, mva);
+    } else if (mvaApplies) {
       const baseCandidate = ownComposition.comparison.classification !== "divergent" ? ownComposition.calculated.raw : chooseComposition(item, item.product).calculated.raw;
       mva = inferMva({ baseBeforeMva: baseCandidate, stBase: item.stBase, reduction: item.stReduction });
-      stComposition = mva ? analyzeIcmsStBaseComposition(item, mva) : analyzeIcmsStBaseComposition(item, null);
+      if (mva) { mvaHypothesis = true; sources.mva = "inferred-from-declared-base"; }
+      stComposition = analyzeIcmsStBaseComposition(item, mva);
+    } else {
+      stComposition = chooseComposition(item, item.product);
     }
+
     const baseBeforeMva = D(stComposition.calculated.raw);
     const baseAfterMva = mva ? baseBeforeMva.mul(D(1).add(percentFactor(mva.raw))) : baseBeforeMva;
-    const stBaseCalculated = baseAfterMva.mul(D(1).sub(percentFactor(item.stReduction || 0))).round(2);
+    const stBaseCalculated = mvaApplies
+      ? baseAfterMva.mul(D(1).sub(percentFactor(item.stReduction || 0))).round(2)
+      : D(item.stBase || 0).round(2);
     const presumed = D(item.stBase || stBaseCalculated).mul(percentFactor(item.stRate || 0)).round(2);
     const ownDeduction = item.hasOwnIcmsValue ? D(item.icmsValue) : D(ownIcms.calculated.raw);
     const stCalculated = presumed.sub(ownDeduction).round(2);
     const baseComparison = compareFiscalValues(item.stBase || 0, stBaseCalculated, config);
     const valueComparison = compareFiscalValues(item.stValue || 0, stCalculated, config);
+
+    // Etapa 1: base ST
+    let baseStep;
+    if (!isFilled(item.stBase)) baseStep = { status: "not-checked", comparison: null, reason: "vBCST ausente no XML" };
+    else if (!mvaApplies) baseStep = { status: "declared", comparison: null, reason: `Base declarada na modalidade ${mode.code} (${mode.label}); reconstrucao por MVA nao se aplica` };
+    else if (!mva) baseStep = { status: "not-checked", comparison: null, reason: "MVA ausente e nao foi possivel estima-la a partir da operacao" };
+    else if (mvaHypothesis) baseStep = { status: "hypothesis", comparison: baseComparison, reason: "MVA inferida a partir da propria vBCST informada; a coincidencia da base e matematica, nao uma conferencia" };
+    else baseStep = stepFromComparison(baseComparison);
+
+    // Etapa 2: imposto ST sobre a base declarada
+    let valueStep;
+    if (!isFilled(item.stBase) || !isFilled(item.stRate)) valueStep = { status: "not-checked", comparison: null, reason: `${!isFilled(item.stBase) ? "vBCST" : "pICMSST"} ausente no XML` };
+    else valueStep = stepFromComparison(valueComparison);
+
+    const baseForStatus = baseStep.status === "declared" ? null : baseStep;
+    const status = overallStatus([baseForStatus, valueStep], stComposition);
     const reverse = reverseCalculateOwnIcmsFromSt({ stBase: item.stBase, stRate: item.stRate, stValue: item.stValue, ownXml: item.icmsValue, ownCalculated: ownIcms.calculated.raw });
-    const status = valueComparison.classification === "exact" && baseComparison.classification === "exact" ? "success"
-      : valueComparison.classification === "rounding" || baseComparison.classification === "rounding" ? "rounding"
-      : stComposition.confidence === "low" ? "unidentified-base" : "divergent";
     const result = {
       xmlValues: item,
+      mode,
+      mvaApplies,
+      mvaHypothesis,
+      sources,
       ownBaseComposition: ownComposition,
       stBaseComposition: stComposition,
       ownIcms,
       mva,
       calculatedValues: { baseBeforeMva: output(baseBeforeMva), baseAfterMva: output(baseAfterMva), stBase: output(stBaseCalculated), presumedIcms: output(presumed), ownDeduction: output(ownDeduction), stValue: output(stCalculated) },
       differences: { stBase: baseComparison, stValue: valueComparison },
+      steps: { base: baseStep, value: valueStep },
       reverse,
       adjustedMva: calculateMvaAdjusted(item.adjustedMvaParams || {}),
       status,
@@ -232,10 +309,71 @@
 
   function generateIcmsStExplanation(result) {
     const included = result.ownBaseComposition.components.map((entry) => entry.label).join(", ");
-    const mvaText = result.mva ? `A MVA ${result.mva.source === "xml" ? "informada" : "inferida matematicamente"} foi ${result.mva.raw}%.` : "Nao havia MVA suficiente para esta reconstrucao.";
-    const deductionText = result.xmlValues.hasOwnIcmsValue ? "Foi deduzido prioritariamente o ICMS proprio informado no XML." : "Na ausencia de vICMS, foi deduzido o ICMS proprio reconstruido.";
-    return `A composicao mais provavel da base propria utiliza: ${included}. ${mvaText} ${deductionText} O resultado ${result.status === "success" ? "reproduz os valores do XML" : result.status === "rounding" ? "apresenta pequena diferenca compativel com arredondamento" : "nao reproduz integralmente os valores do XML"}.`;
+    const parts = [];
+    if (!result.mvaApplies) {
+      parts.push(`Modalidade ${result.mode.code} (${result.mode.label}): a base ST foi usada como declarada no XML e apenas a aritmetica do imposto foi conferida.`);
+    } else {
+      if (!result.mode.known) parts.push(`${result.mode.label}; a reconstrucao por MVA foi tentada como na modalidade 4.`);
+      parts.push(`A composicao mais provavel da base propria utiliza: ${included}.`);
+      if (!result.mva) parts.push("Nao havia MVA suficiente para esta reconstrucao.");
+      else if (result.mva.source === "xml") parts.push(`A MVA informada no XML foi ${result.mva.raw}%.`);
+      else parts.push(`A MVA de ${result.mva.raw}% e uma hipotese: foi inferida a partir da propria base ST informada, entao a base nao foi conferida de forma independente.`);
+    }
+    parts.push(result.xmlValues.hasOwnIcmsValue ? "Foi deduzido prioritariamente o ICMS proprio informado no XML." : "Na ausencia de vICMS, foi deduzido o ICMS proprio reconstruido.");
+    const outcome = {
+      success: "reproduz os valores do XML",
+      hypothesis: "reproduz o imposto, mas a base depende de MVA inferida",
+      rounding: "apresenta pequena diferenca compativel com arredondamento",
+      "not-checked": "nao pode ser conferido integralmente por falta de dados",
+    }[result.status] || "nao reproduz integralmente os valores do XML";
+    parts.push(`O resultado ${outcome}.`);
+    return parts.join(" ");
   }
 
-  return { Decimal, compareFiscalValues, analyzeIcmsBaseComposition, calculateOwnIcms, analyzeIcmsStBaseComposition, calculateIcmsSt, calculateMvaAdjusted, inferMva, reverseCalculateOwnIcmsFromSt, generateIcmsStExplanation, parseFiscalDate, isSemCbenefDeactivatedAt, SP_CBENEF_DEACTIVATION_DATE };
+  // ---------------------------------------------------------------------
+  // Conferencia de totais (Melhoria 02). Cada conferencia tem tres estados:
+  // ok | divergent | not-checked (com motivo). `ok` e mantido por compatibilidade.
+  // ---------------------------------------------------------------------
+  function totalCheck(label, actual, expected, extra) {
+    if (expected === null || expected === undefined) {
+      return { label, actual: D(actual || 0).toNumber(), expected: null, diff: null, status: "not-checked", ok: false, reason: (extra && extra.reason) || "Dados insuficientes", rule: extra && extra.rule };
+    }
+    const diff = D(actual || 0).sub(expected).round(2);
+    const ok = diff.abs().compare(MONEY_TOLERANCE) <= 0;
+    return { label, actual: D(actual || 0).toNumber(), expected: D(expected).round(2).toNumber(), diff: diff.toNumber(), status: ok ? "ok" : "divergent", ok, reason: (extra && extra.reason) || "", rule: extra && extra.rule };
+  }
+
+  // Regra W07-10: vProd total = soma de vProd dos itens com indTot = 1.
+  function checkProductTotal(declared, items) {
+    const invalid = items.filter((item) => !["0", "1"].includes(String(item.indTot === undefined || item.indTot === null ? "" : item.indTot).trim()));
+    if (invalid.length) {
+      const list = invalid.map((item) => item.index).join(", ");
+      return totalCheck("vProd", declared, null, { rule: "W07-10", reason: `indTot ausente ou invalido no(s) item(ns) ${list}; nao e possivel saber quais compoem o total` });
+    }
+    const expected = items.filter((item) => String(item.indTot).trim() === "1").reduce((total, item) => total.add(item.vProd || 0), D(0));
+    const excluded = items.filter((item) => String(item.indTot).trim() === "0").length;
+    return totalCheck("vProd", declared, expected, { rule: "W07-10", reason: excluded ? `${excluded} item(ns) com indTot=0 fora da soma` : "" });
+  }
+
+  // NFS-e: so confere o que o leiaute permite comprovar.
+  // input: { layout, services, discounts, net, hasNet, retentions, issBase, issRate, hasIssRate, iss, hasIss }
+  function checkNfseTotals(input) {
+    const checks = [];
+    if (!input.hasNet) checks.push(totalCheck("Valor liquido NFS-e", 0, null, { reason: "Valor liquido nao informado no XML" }));
+    else if (D(input.retentions || 0).compare(0) > 0) checks.push(totalCheck("Valor liquido NFS-e", input.net, null, { reason: "Ha retencoes declaradas; a composicao do liquido varia por leiaute e nao foi comprovada para este documento" }));
+    else checks.push(totalCheck("Valor liquido NFS-e", input.net, D(input.services || 0).sub(input.discounts || 0)));
+
+    if (!input.hasIss) {
+      // sem ISS declarado nao ha o que conferir
+    } else if (input.layout !== "nacional") {
+      checks.push(totalCheck("ISS calculado", input.iss, null, { reason: "Formula do ISS nao comprovada para este leiaute municipal (a aliquota pode vir como fracao ou percentual)" }));
+    } else if (!input.hasIssRate) {
+      checks.push(totalCheck("ISS calculado", input.iss, null, { reason: "Aliquota do ISS (pAliqAplic) nao informada" }));
+    } else {
+      checks.push(totalCheck("ISS calculado", input.iss, D(input.issBase || 0).mul(percentFactor(input.issRate)).round(2), { rule: "NFS-e Nacional: vISSQN = vBC x pAliqAplic" }));
+    }
+    return checks;
+  }
+
+  return { Decimal, ST_MODES, stModeInfo, totalCheck, checkProductTotal, checkNfseTotals, compareFiscalValues, analyzeIcmsBaseComposition, calculateOwnIcms, analyzeIcmsStBaseComposition, calculateIcmsSt, calculateMvaAdjusted, inferMva, reverseCalculateOwnIcmsFromSt, generateIcmsStExplanation, parseFiscalDate, isSemCbenefDeactivatedAt, SP_CBENEF_DEACTIVATION_DATE };
 });
