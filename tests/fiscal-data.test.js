@@ -99,3 +99,9 @@ test("ponta a ponta: formato do cBenef de SP vem da tabela", () => {
   assert.ok(analyzeWith([["<cBenef>SP000000</cBenef>", "<cBenef>SP12</cBenef>"]]).includes("CBENEF.FORMATO_SP"));
   assert.ok(!analyzeWith([]).includes("CBENEF.FORMATO_SP"));
 });
+
+test("o botao de baixar a skill aponta para o arquivo da skill no repositorio", () => {
+  const core = fs.readFileSync(path.join(root, "ui/core.js"), "utf8");
+  const caminho = /const SKILL_CAMINHO = "([^"]+)"/.exec(core)[1];
+  assert.ok(fs.existsSync(path.join(root, caminho)), caminho);
+});

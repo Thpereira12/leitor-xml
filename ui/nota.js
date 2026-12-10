@@ -525,7 +525,6 @@ function focarLinhaItem(n) {
 // ---------- Relatorio (mesmo formato do lote) ----------
 // A nota entra como um lote de 1 documento: mesmo .md, mesma skill de analise.
 let anonimizarNota = true;
-const SKILL_URL = "https://github.com/Thpereira12/leitor-xml/blob/main/.claude/skills/analise-fiscal-lote-leitor-xml/SKILL.md";
 function relatorioNotaMd(anon) {
   const aba = abaCorrente();
   const md = BatchAnalyzer.batchMarkdown(aba.lote1, { anonimizar: anon, titulo: "Relatorio de analise de nota - Leitor XML Fiscal" });
@@ -544,7 +543,7 @@ RENDER["nota-relatorio"] = (el) => {
         <div class="linha-botoes" style="margin-top:auto">
           <button class="btn forte" id="relBaixar">Baixar relatorio .md</button>
           <button class="btn vazado" id="relCopiar">Copiar</button>
-          <a class="btn vazado" href="${SKILL_URL}" target="_blank" rel="noopener">Abrir a skill de analise</a>
+          <button class="btn vazado" data-baixar-skill>Baixar a skill de analise</button>
         </div>
       </section>
       <section class="bloco"><h2>Comparar com outras notas</h2><p>Abriu varias notas em abas? Leve todas para o modo Lote e gere um relatorio unico com os cenarios agrupados.</p>

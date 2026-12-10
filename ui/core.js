@@ -225,6 +225,27 @@ async function copiar(texto, mensagem) {
   catch (e) { avisar("Nao foi possivel copiar: o navegador bloqueou o acesso a area de transferencia.", "erro"); }
 }
 
+// ===================== Skill de analise =====================
+// O arquivo vem do proprio site (mesma pasta do repositorio publicada pela
+// Vercel), entao a skill baixada e sempre a da versao no ar.
+const SKILL_CAMINHO = ".claude/skills/analise-fiscal-lote-leitor-xml/SKILL.md";
+async function baixarSkill() {
+  try {
+    const resposta = await fetch(SKILL_CAMINHO, { cache: "no-cache" });
+    if (!resposta.ok) throw new Error(`HTTP ${resposta.status}`);
+    const texto = await resposta.text();
+    const versao = (/^versao:\s*(\S+)/m.exec(texto) || [])[1];
+    baixar("SKILL.md", texto, "text/markdown;charset=utf-8");
+    avisar(`Skill de analise${versao ? ` v${versao}` : ""} baixada como SKILL.md.`);
+  } catch (erro) {
+    // aberto direto do disco (file://) o navegador bloqueia o fetch: baixa pelo link
+    const a = document.createElement("a");
+    a.href = SKILL_CAMINHO; a.download = "SKILL.md";
+    document.body.appendChild(a); a.click(); a.remove();
+  }
+}
+document.addEventListener("click", (e) => { if (e.target.closest("[data-baixar-skill]")) baixarSkill(); });
+
 // ===================== Busca rapida (Ctrl+K) =====================
 function indiceBusca() {
   const telas = Object.entries(MENU).flatMap(([modo, itens]) => itens.map((m) => ({ tipo: modo === "nota" ? "Tela da nota" : "Tela do lote", titulo: m.r, sub: "", texto: `${m.r} ${modo}`, ir: () => ir(modo, m.t) })));
