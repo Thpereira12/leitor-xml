@@ -348,6 +348,7 @@
     return {
       document: childText(node, "CNPJ") || childText(node, "CPF") || childText(node, "idEstrangeiro") || "-",
       name: childText(node, "xNome") || "-",
+      tradeName: childText(node, "xFant"),
       ie: childText(node, "IE") || "-",
       crt: childText(node, "CRT") || "-",
       ieIndicator: childText(node, "indIEDest") || "-",

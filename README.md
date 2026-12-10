@@ -21,9 +21,11 @@ Aplicacao estatica para analisar XML de NF-e e NFS-e direto no navegador.
 
 ## Uso
 
-Abra `index.html` no navegador e selecione ou cole o XML da NF-e ou NFS-e.
+Abra `index.html` no navegador e cole o XML da NF-e ou NFS-e (ou escolha/arraste os arquivos). Um `Ctrl+V` com o XML copiado, fora de qualquer campo, ja abre a analise. Cada nota abre numa aba; a tela comeca pela **Visao geral** (situacao, pendencias e se os totais fecham) e os detalhes ficam nas telas do menu: itens x tributos, totais, tributos, ST e MVA, importacao, partes, XML e relatorio. `Ctrl+K` busca item, NCM, CFOP, cenario ou regra.
 
-Para analisar varias notas, use a aba **Lote**: selecione varios XMLs ou uma pasta. O leitor agrupa os itens em cenarios fiscais (CFOP, CST, cBenef, UF, IBS/CBS...), soma valores, mostra as aliquotas observadas, a composicao da base de ICMS/IPI/PIS/COFINS praticada nas notas (frete, desconto, IPI, exclusao do ICMS...) e agrega as ocorrencias por regra. Tudo roda no navegador; os resultados podem ser exportados em CSV para o Excel ou num relatorio `.md` estruturado para analise por IA (anonimizado por padrao). Pelo terminal: `node scripts/lote.js <pasta-com-xmls>`.
+A interface anterior continua em `classico.html` (link no rodape do menu).
+
+Para analisar varias notas, use o modo **Lote**: selecione varios XMLs ou uma pasta. O leitor agrupa os itens em cenarios fiscais (CFOP, CST, cBenef, UF, IBS/CBS...), soma valores, mostra as aliquotas observadas, a composicao da base de ICMS/IPI/PIS/COFINS praticada nas notas (frete, desconto, IPI, exclusao do ICMS...) e agrega as ocorrencias por regra. Tudo roda no navegador; os resultados podem ser exportados em CSV para o Excel ou num relatorio `.md` estruturado para analise por IA (anonimizado por padrao). Pelo terminal: `node scripts/lote.js <pasta-com-xmls>`.
 
 ## Formula de conferencia
 
@@ -63,7 +65,9 @@ Entre os alertas locais estao caracteres invalidos para XML 1.0, entidades XML n
 | `ibs-cbs-engine.js` | Regras do IBS, da CBS e do Imposto Seletivo |
 | `xml-analyzer.js` | Nucleo sem interface: parse, modelo da nota, validacoes, ocorrencias e relatorio |
 | `batch-analyzer.js` | Analise em lote: cenarios fiscais por item, ocorrencias por regra, duplicatas e CSV |
-| `app.js` / `batch-ui.js` | Interface (nota unica / aba Lote) |
+| `ui/adaptador.js` | Unica ponte entre o nucleo e as telas: transforma a analise no modelo que a interface desenha (colunas, celulas, ocorrencias com acao sugerida, linhas marcadas do XML) |
+| `ui/core.js`, `ui/nota.js`, `ui/lote.js`, `ui/entrada.js` | Interface (`index.html`): navegacao, telas da nota, telas do lote, abas e entrada de XML |
+| `app.js` / `batch-ui.js` | Interface classica (`classico.html`) |
 | `scripts/lote.js` | Analise em lote pelo terminal (opcional, requer Node) |
 | `.claude/skills/analise-fiscal-lote-leitor-xml/` | Skill versionada com o metodo de analise do relatorio `.md` do lote (envie a skill e depois o relatorio para a IA) |
 
