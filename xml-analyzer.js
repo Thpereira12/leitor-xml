@@ -8,13 +8,14 @@
   const isNode = typeof module === "object" && module.exports;
   const fiscal = isNode ? require("./fiscal-engine.js") : root.FiscalEngine;
   const ibsCbs = isNode ? require("./ibs-cbs-engine.js") : root.IbsCbsEngine;
+  const data = isNode ? require("./fiscal-data.js") : root.FiscalData;
   const xmlApi = typeof root.DOMParser === "function"
     ? { DOMParser: root.DOMParser, XMLSerializer: root.XMLSerializer }
     : require("@xmldom/xmldom");
-  const api = factory(fiscal, ibsCbs, xmlApi);
+  const api = factory(fiscal, ibsCbs, xmlApi, data);
   if (isNode) module.exports = api;
   else root.XmlAnalyzer = api;
-})(typeof globalThis !== "undefined" ? globalThis : this, function (FiscalEngine, IbsCbsEngine, xmlApi) {
+})(typeof globalThis !== "undefined" ? globalThis : this, function (FiscalEngine, IbsCbsEngine, xmlApi, FiscalData) {
   "use strict";
 
 
@@ -33,35 +34,24 @@
   };
   const textTags = ["natOp", "xNome", "xFant", "xLgr", "xCpl", "xEnder", "xBairro", "xMun", "xPais", "xProd", "uCom", "uTrib", "esp", "infAdProd", "infCpl", "xContato", "email", "Discriminacao", "RazaoSocial", "NomeFantasia", "Endereco", "Bairro"];
   const generalTextPattern = /^[A-Za-z0-9\u00C0-\u00D6\u00D8-\u00F6\u00F8-\u00FF .,;:/()\-+'"_%@&$\u00BA\u00AA]*$/;
-  const knownTaxCodes = {
-    ICMS: ["00", "10", "20", "30", "40", "41", "50", "51", "60", "70", "90", "101", "102", "103", "201", "202", "203", "300", "400", "500", "900"],
-    IPI: ["00", "01", "02", "03", "04", "05", "49", "50", "51", "52", "53", "54", "55", "99"],
-    PIS: ["00", "01", "02", "03", "04", "05", "06", "07", "08", "09", "49", "50", "51", "52", "53", "54", "55", "56", "60", "61", "62", "63", "64", "65", "66", "67", "70", "71", "72", "73", "74", "75", "98", "99"],
-    COFINS: ["00", "01", "02", "03", "04", "05", "06", "07", "08", "09", "49", "50", "51", "52", "53", "54", "55", "56", "60", "61", "62", "63", "64", "65", "66", "67", "70", "71", "72", "73", "74", "75", "98", "99"],
-  };
-  const nfsePisCofinsRetentionCodes = {
-    0: "PIS/COFINS/CSLL Nao Retidos",
-    1: "PIS/COFINS Retidos",
-    2: "PIS/COFINS Nao Retidos",
-    3: "PIS/COFINS/CSLL Retidos",
-    4: "PIS/COFINS Retidos, CSLL Nao Retido",
-    5: "PIS Retido, COFINS/CSLL Nao Retido",
-    6: "COFINS Retido, PIS/CSLL Nao Retido",
-    7: "PIS Nao Retido, COFINS/CSLL Retidos",
-    8: "PIS/COFINS Nao Retidos, CSLL Retido",
-    9: "COFINS Nao Retido, PIS/CSLL Retidos",
-  };
-  const nfsePisCofinsRetentionWithValue = new Set(["1", "3", "4", "5", "6", "7", "8", "9"]);
-  const spCBenefVersion = "20260626";
-  const cBenefRequiredByCst = {
-    20: "reducao da base de calculo",
-    30: "isencao ou nao tributacao com substituicao tributaria",
-    40: "isencao",
-    41: "nao incidencia",
-    50: "suspensao",
-    51: "diferimento",
-    70: "reducao da base de calculo com substituicao tributaria",
-  };
+  // Tabelas versionadas (data/*.js). Sem vigencia por enquanto: carregadas uma vez.
+  const knownTaxCodes = Object.fromEntries(FiscalData.tabela("cst-dominios").registros.map((entry) => [entry.tributo, entry.codigos]));
+  const nfseRetentionTable = FiscalData.tabela("nfse-tpretpiscofins").registros;
+  const nfsePisCofinsRetentionCodes = Object.fromEntries(nfseRetentionTable.map((entry) => [entry.codigo, entry.descricao]));
+  const nfsePisCofinsRetentionWithValue = new Set(nfseRetentionTable.filter((entry) => entry.exigeValorRetido).map((entry) => entry.codigo));
+  const nfsePisCofinsTransitionalCodes = nfseRetentionTable.filter((entry) => entry.transitorio).map((entry) => entry.codigo);
+  const spCBenefVersion = FiscalData.tabela("cbenef-sp").fonte.versao;
+
+  // CST que exige cBenef em SP, na data de emissao (null = nao exige).
+  function cBenefRequirement(cst, issuedAt) {
+    const result = FiscalData.vigente("cbenef-sp", { data: issuedAt, tipo: "cst-exige-cbenef", cst: String(cst || "").trim(), uf: "SP" });
+    return result.registro ? result.registro.motivo : null;
+  }
+
+  function spCBenefPattern(issuedAt) {
+    const result = FiscalData.vigente("cbenef-sp", { data: issuedAt, tipo: "formato", uf: "SP" });
+    return result.registro ? new RegExp(result.registro.padrao) : null;
+  }
 
   function buildAnalysis(doc, rawXml, formattedXml, rawIssues) {
     const documentType = detectDocumentType(doc);
@@ -1204,12 +1194,13 @@
       if (!icms) return;
       const cst = String(icms.cst || "").trim();
       const cBenef = normalizeCBenef(item.cBenef);
-      const requiresBenefit = Boolean(cBenefRequiredByCst[cst]);
+      const requiredReason = cBenefRequirement(cst, invoice.issuedAt);
+      const requiresBenefit = Boolean(requiredReason);
       const benefitIndicators = Boolean(icms.deson || icms.reduction || (icms.st && icms.st.reduction));
       const requiresAttention = requiresBenefit || (["90", "900"].includes(cst) && benefitIndicators);
 
       if (isSaoPaulo && requiresAttention && !cBenef) {
-        const reason = cBenefRequiredByCst[cst] || "CST com valores de reducao, desoneracao ou outro beneficio fiscal";
+        const reason = requiredReason || "CST com valores de reducao, desoneracao ou outro beneficio fiscal";
         addIssue(issues, "warn", `Item ${item.index}: cBenef ausente`, `CST ${cst} indica ${reason}. Para emitente de SP, confira o preenchimento do codigo de beneficio fiscal no item ${item.description}.`, { ruleId: "CBENEF.AUSENTE", item: item.index });
       }
 
@@ -1219,11 +1210,11 @@
         addIssue(issues, "warn", `Item ${item.index}: cBenef em CST 00`, "A SEFAZ-SP orienta que cBenef nao seja utilizado em saidas tributadas CST 00 para credito outorgado; confira a regra de escrituracao aplicavel.", { ruleId: "CBENEF.CST00", item: item.index });
       }
 
-      if (normalizeCBenef(cBenef) === "SEM CBENEF" && FiscalEngine.isSemCbenefDeactivatedAt(referenceDate)) {
+      if (normalizeCBenef(cBenef) === "SEM CBENEF" && FiscalEngine.isSemCbenefDeactivatedAt(invoice.issuedAt)) {
         addIssue(issues, "error", `Item ${item.index}: SEM CBENEF desativado`, `A SEFAZ-SP indicou desativacao do codigo SEM CBENEF a partir de 01/07/2026, e o documento foi emitido em ${formatDate(invoice.issuedAt)}.`, { ruleId: "CBENEF.SEM_CBENEF_DESATIVADO", item: item.index });
       }
 
-      if (isSaoPaulo && normalizeCBenef(cBenef) !== "SEM CBENEF" && !isValidSpCBenef(cBenef, referenceDate)) {
+      if (isSaoPaulo && normalizeCBenef(cBenef) !== "SEM CBENEF" && !isValidSpCBenef(cBenef, invoice.issuedAt)) {
         addIssue(issues, "warn", `Item ${item.index}: cBenef fora do padrao SP`, `Codigo informado: ${cBenef}. Para SP, o padrao esperado e SP seguido de 6 digitos, ou codigo especial vigente na tabela.`, { ruleId: "CBENEF.FORMATO_SP", item: item.index });
       }
     });
@@ -1242,11 +1233,13 @@
     return normalized === "-" ? "" : normalized;
   }
 
-  function isValidSpCBenef(value, referenceDate) {
+  // issuedAt: data de emissao como escrita no XML (dhEmi/dEmi).
+  function isValidSpCBenef(value, issuedAt) {
     const code = normalizeCBenef(value);
     if (!code) return true;
-    if (code === "SEM CBENEF") return !FiscalEngine.isSemCbenefDeactivatedAt(referenceDate);
-    return /^SP\d{6}$/.test(code);
+    if (code === "SEM CBENEF") return !FiscalEngine.isSemCbenefDeactivatedAt(issuedAt);
+    const pattern = spCBenefPattern(issuedAt);
+    return pattern ? pattern.test(code) : true;
   }
 
   function validateProductFiscalFields(issues, invoice, items) {
@@ -1311,7 +1304,7 @@
         addIssue(issues, "info", "tpRetPisCofins identificado", `${retentionCode} - ${nfsePisCofinsRetentionCodes[retentionCode]}.`, { ruleId: "NFSE.TPRET_IDENTIFICADO" });
       }
 
-      if (hasIbsCbs && ["1", "2"].includes(retentionCode)) {
+      if (hasIbsCbs && nfsePisCofinsTransitionalCodes.includes(retentionCode)) {
         addIssue(issues, "warn", "tpRetPisCofins transitorio com IBSCBS", "Os codigos 1 e 2 foram mantidos temporariamente, mas a NT 007 informa que serao suprimidos quando IBSCBS se tornar obrigatorio.", { ruleId: "NFSE.TPRET_TRANSITORIO" });
       }
 

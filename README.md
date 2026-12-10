@@ -56,6 +56,7 @@ Entre os alertas locais estao caracteres invalidos para XML 1.0, entidades XML n
 
 | Arquivo | Papel |
 |---|---|
+| `fiscal-data.js` + `data/*.js` | Tabelas versionadas (vigencia, UF e fonte): cBenef SP, aliquotas e CST do IBS/CBS, dominios de CST, tpRetPisCofins |
 | `fiscal-engine.js` | Aritmetica decimal exata, ICMS/ICMS-ST e conferencias de totais |
 | `ibs-cbs-engine.js` | Regras do IBS, da CBS e do Imposto Seletivo |
 | `xml-analyzer.js` | Nucleo sem interface: parse, modelo da nota, validacoes, ocorrencias e relatorio |
@@ -68,6 +69,8 @@ const { analyzeXml } = require("./xml-analyzer.js");
 const result = analyzeXml(xmlText);
 // { ok: true, analysis } ou { ok: false, kind: "empty" | "malformed" | "unsupported", message }
 ```
+
+Regras que dependem de data ou UF ficam em `data/`, sempre consultadas pela data de emissao escrita no XML. Para incluir uma tabela nova, veja `docs/melhorias/09-passo-2-tabelas-versionadas.md`.
 
 Cada ocorrencia em `analysis.validations` segue o formato
 `{ ruleId, severity, title, detail, item, xmlPath, actual, expected }`.

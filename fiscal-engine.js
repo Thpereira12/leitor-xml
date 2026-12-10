@@ -1,8 +1,9 @@
 (function (root, factory) {
-  const api = factory();
-  if (typeof module === "object" && module.exports) module.exports = api;
+  const isNode = typeof module === "object" && module.exports;
+  const api = factory(isNode ? require("./fiscal-data.js") : root.FiscalData);
+  if (isNode) module.exports = api;
   else root.FiscalEngine = api;
-})(typeof globalThis !== "undefined" ? globalThis : this, function () {
+})(typeof globalThis !== "undefined" ? globalThis : this, function (FiscalData) {
   "use strict";
 
   const SCALE_DIGITS = 12;
@@ -53,7 +54,18 @@
     }
   }
 
-  const SP_CBENEF_DEACTIVATION_DATE = new Date("2026-07-01T00:00:00-03:00");
+  // Vigencia do codigo especial "SEM CBENEF" (SP) vem de data/cbenef-sp.js.
+  const SEM_CBENEF_FILTER = { tipo: "codigo-especial", codigo: "SEM CBENEF" };
+
+  function semCbenefDeactivationDate() {
+    const record = FiscalData.tabela("cbenef-sp").registros.find((entry) => entry.tipo === SEM_CBENEF_FILTER.tipo && entry.codigo === SEM_CBENEF_FILTER.codigo);
+    if (!record || !record.vigenciaFim) return null;
+    const next = new Date(`${record.vigenciaFim}T00:00:00-03:00`);
+    next.setUTCDate(next.getUTCDate() + 1);
+    return next;
+  }
+
+  const SP_CBENEF_DEACTIVATION_DATE = semCbenefDeactivationDate();
 
   function parseFiscalDate(value) {
     const text = String(value === null || value === undefined ? "" : value).trim();
@@ -75,10 +87,13 @@
     return Number.isNaN(parsed.getTime()) ? null : parsed;
   }
 
+  // Desativado = existe data de emissao valida e o codigo nao esta vigente nela.
+  // A comparacao usa a data civil escrita no documento (o fuso do emitente nao
+  // desloca a fronteira).
   function isSemCbenefDeactivatedAt(issuedAt) {
-    const reference = issuedAt instanceof Date ? issuedAt : parseFiscalDate(issuedAt);
-    if (!reference) return false;
-    return reference >= SP_CBENEF_DEACTIVATION_DATE;
+    if (!(issuedAt instanceof Date) && !parseFiscalDate(issuedAt)) return false;
+    const result = FiscalData.vigente("cbenef-sp", { data: issuedAt, ...SEM_CBENEF_FILTER });
+    return result.verificado && result.registro === null;
   }
 
   function divRound(numerator, denominator) {

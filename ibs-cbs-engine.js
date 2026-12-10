@@ -8,11 +8,13 @@
  * a precisao informada) e devolve memoria de calculo, conferencias e ocorrencias.
  */
 (function (root, factory) {
-  const fiscal = typeof module === "object" && module.exports ? require("./fiscal-engine.js") : root.FiscalEngine;
-  const api = factory(fiscal);
+  const isNode = typeof module === "object" && module.exports;
+  const fiscal = isNode ? require("./fiscal-engine.js") : root.FiscalEngine;
+  const data = isNode ? require("./fiscal-data.js") : root.FiscalData;
+  const api = factory(fiscal, data);
   if (typeof module === "object" && module.exports) module.exports = api;
   else root.IbsCbsEngine = api;
-})(typeof globalThis !== "undefined" ? globalThis : this, function (FiscalEngine) {
+})(typeof globalThis !== "undefined" ? globalThis : this, function (FiscalEngine, FiscalData) {
   "use strict";
 
   const Decimal = FiscalEngine.Decimal;
@@ -25,27 +27,8 @@
    * A tabela de cClassTrib (6 digitos) muda com frequencia e nao e embutida:
    * ver docs/melhorias/06-aba-ibs-cbs.md, item 6.
    */
-  const CST_TABLE = {
-    "000": { label: "Tributacao integral", group: "gIBSCBS", benefit: false },
-    "010": { label: "Tributacao com aliquotas uniformes", group: "gIBSCBS", benefit: false },
-    "011": { label: "Tributacao com aliquotas uniformes reduzidas", group: "gIBSCBS", benefit: true },
-    "200": { label: "Aliquota zero ou reduzida", group: "gIBSCBS", benefit: true },
-    "210": { label: "Aliquota reduzida com redutor de base de calculo", group: "gIBSCBS", benefit: true },
-    "220": { label: "Aliquota fixa", group: "gIBSCBS", benefit: true },
-    "221": { label: "Aliquota fixa proporcional", group: "gIBSCBS", benefit: true },
-    "222": { label: "Reducao de base de calculo", group: "gIBSCBS", benefit: true },
-    "400": { label: "Isencao", group: "gIBSCBS", benefit: true },
-    "410": { label: "Imunidade e nao incidencia", group: "gIBSCBS", benefit: true },
-    "510": { label: "Diferimento", group: "gIBSCBS", benefit: true },
-    "515": { label: "Diferimento com reducao de aliquota", group: "gIBSCBS", benefit: true },
-    "550": { label: "Suspensao", group: "gIBSCBS", benefit: true },
-    "620": { label: "Tributacao monofasica", group: "gIBSCBSMono", benefit: false },
-    "800": { label: "Transferencia de credito", group: "gTransfCred", benefit: false },
-    "810": { label: "Credito presumido de IBS na ZFM", group: "gCredPresIBSZFM", benefit: true },
-    "811": { label: "Ajustes", group: "gAjusteCompet", benefit: false },
-    "820": { label: "Tributacao em declaracao de regime especifico", group: "gIBSCBS", benefit: true },
-    "830": { label: "Exclusao de base de calculo", group: "gIBSCBS", benefit: true },
-  };
+  const CST_TABLE = Object.fromEntries(FiscalData.tabela("ibs-cbs-cst").registros
+    .map((entry) => [entry.cst, { label: entry.rotulo, group: entry.grupo, benefit: entry.beneficio }]));
 
   /**
    * Aliquotas previstas na LC 214/2025 por ano de emissao (RV UB18-10, UB37-10,
@@ -54,15 +37,10 @@
    */
   function rateRulesForYear(year) {
     const reference = Number(year);
-    if (!Number.isFinite(reference)) return null;
-    if (reference <= 2024) return null;
-    if (reference <= 2026) {
-      return { year: reference, ibsUf: "0.1", ibsMun: "0", cbs: "0.9", source: "Art. 343 da LC 214/2025", known: true };
-    }
-    if (reference <= 2028) {
-      return { year: reference, ibsUf: "0.05", ibsMun: "0.05", cbs: null, source: "Art. 344 da LC 214/2025", known: true };
-    }
-    return { year: reference, ibsUf: null, ibsMun: null, cbs: null, source: "Aliquota de referencia a publicar", known: false };
+    if (!Number.isInteger(reference)) return null;
+    const record = FiscalData.vigente("ibs-cbs-aliquotas", { data: `${reference}-01-01` }).registro;
+    if (!record) return null;
+    return { year: reference, ibsUf: record.ibsUf, ibsMun: record.ibsMun, cbs: record.cbs, source: record.fundamento, known: record.conhecida };
   }
 
   function cstInfo(cst) {
