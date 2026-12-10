@@ -26,7 +26,7 @@ test("toda tabela cita orgao, documento e URL https da fonte", () => {
 test("index.html carrega fiscal-data, as tabelas na ordem e so depois os motores", () => {
   const html = fs.readFileSync(path.join(root, "index.html"), "utf8");
   const scripts = [...html.matchAll(/<script src="([^"]+)"><\/script>/g)].map((match) => match[1]);
-  const expected = ["fiscal-data.js", ...FiscalData.DATA_FILES.map((file) => `data/${file}`), "fiscal-engine.js", "ibs-cbs-engine.js", "xml-analyzer.js", "app.js"];
+  const expected = ["fiscal-data.js", ...FiscalData.DATA_FILES.map((file) => `data/${file}`), "fiscal-engine.js", "ibs-cbs-engine.js", "xml-analyzer.js", "batch-analyzer.js", "app.js", "batch-ui.js"];
   assert.deepEqual(scripts, expected);
   for (const file of FiscalData.DATA_FILES) assert.ok(fs.existsSync(path.join(root, "data", file)), file);
 });
