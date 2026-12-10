@@ -360,12 +360,15 @@
   // Relatorio Markdown para analise posterior por IA.
   //
   // Estrutura: front matter YAML (metadados) -> instrucoes de leitura para a
-  // IA -> resumo e perfil do lote -> sinais calculados (fatos, sem
-  // interpretacao) -> cenarios -> ocorrencias -> falhas -> JSON estruturado.
+  // IA (dicionario dos dados) -> resumo e perfil do lote -> sinais calculados
+  // (fatos, sem interpretacao) -> cenarios -> ocorrencias -> falhas -> JSON.
+  // O metodo de analise NAO fica aqui: fica na skill ANALYSIS_SKILL.
   // Com anonimizar (padrao), nomes, CNPJ/CPF, chaves e nomes de arquivo sao
   // trocados por rotulos (E1, D1, Doc 3), porque o texto vai para fora.
   // ---------------------------------------------------------------------
   const REPORT_FORMAT_VERSION = "1";
+  // Skill que contem o metodo de analise (o relatorio traz dados + dicionario).
+  const ANALYSIS_SKILL = "analise-fiscal-lote-leitor-xml";
   const SEVERITY_LABEL = { error: "Erro", warn: "Alerta", info: "Info" };
 
   function mdCell(value) {
@@ -449,6 +452,7 @@
       `formato_versao: ${REPORT_FORMAT_VERSION}`,
       `gerado_em: ${yamlString(generatedAt)}`,
       `ferramenta: ${yamlString("Leitor XML Fiscal - analise local (nao substitui validacao oficial SEFAZ/prefeitura)")}`,
+      `skill_analise: ${ANALYSIS_SKILL}`,
       `anonimizado: ${opts.anonimizar ? "true" : "false"}`,
       `arquivos: ${r.arquivos}`,
       `documentos_analisados: ${r.analisados}`,
@@ -465,7 +469,7 @@
     push(`# ${opts.titulo}`, "");
 
     push("## Como ler este relatorio", "",
-      "Instrucoes para quem (pessoa ou IA) for analisar este material:", "",
+      `Dicionario dos dados deste relatorio. O metodo de analise fica na skill \`${ANALYSIS_SKILL}\` (compativel com formato_versao ${REPORT_FORMAT_VERSION}): envie a skill antes deste arquivo.`, "",
       "- **Origem:** XMLs de NF-e/NFC-e e NFS-e analisados localmente pelo Leitor XML Fiscal. As conferencias sao matematicas e estruturais; **nao substituem** validacao por XSD, SEFAZ ou prefeitura.",
       "- **Cenario fiscal:** grupo de **itens** (nao de notas) com a mesma chave: documento, operacao, finalidade, CRT do emitente, UF origem/destino, idDest, indIEDest, indFinal, CFOP (ou codigo de servico), origem, CST/CSOSN do ICMS, modBCST (se houver ST), cBenef, CST de IPI/PIS/COFINS, CST do IBS/CBS, cClassTrib e retencao (NFS-e). Campos vazios nao se aplicam ao cenario.",
       "- **Valores observados** (aliquotas, reducao de BC, MVA, NCM) **nao** separam cenarios. Mais de uma aliquota ou reducao no mesmo cenario aparece como **variacao**: pode ser excecao legitima por NCM/UF ou erro de cadastro, e precisa de verificacao.",
@@ -585,16 +589,8 @@
     };
     push("## Dados estruturados (JSON)", "", "Mesmo conteudo dos cenarios e ocorrencias, para processamento automatico.", "", "```json", JSON.stringify(data, null, 2), "```", "");
 
-    push("## Sugestoes de perguntas para a analise", "",
-      "- Os pares CFOP x CST/CSOSN de cada cenario sao coerentes com a operacao, o CRT e o destino (interna/interestadual)?",
-      "- Os cenarios com variacao sao excecoes legitimas (NCM, beneficio, UF) ou indicam cadastro inconsistente?",
-      "- Quais cenarios exigem cBenef, e os codigos usados fazem sentido para o CST?",
-      "- Os CST/cClassTrib de IBS/CBS sao compativeis com o regime e o periodo de emissao?",
-      "- Quais regras de configuracao (TES, CFGTRIB/FISA170) seriam necessarias para reproduzir cada cenario no ERP?",
-      "");
-
     return lines.join("\n");
   }
 
-  return { SCENARIO_FIELDS, SUM_FIELDS, createBatch, analyzeBatch, scenariosCsv, occurrencesCsv, documentsCsv, batchMarkdown, localIsoString, REPORT_FORMAT_VERSION };
+  return { SCENARIO_FIELDS, SUM_FIELDS, createBatch, analyzeBatch, scenariosCsv, occurrencesCsv, documentsCsv, batchMarkdown, localIsoString, REPORT_FORMAT_VERSION, ANALYSIS_SKILL };
 });

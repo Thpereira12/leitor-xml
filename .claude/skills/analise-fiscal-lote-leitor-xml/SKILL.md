@@ -1,16 +1,22 @@
 ---
 name: analise-fiscal-lote-leitor-xml
 description: Analisa o relatório .md de lote do Leitor XML Fiscal (tipo relatorio-lote-leitor-xml) e entrega diagnóstico dos cenários fiscais e sugestão de configuração Protheus (CFGTRIB/TES).
+versao: 1.0.0
+formatos_relatorio: [1]
 ---
 
 # Análise fiscal do relatório de lote do Leitor XML
 
 Use quando o usuário enviar ou apontar um arquivo `.md` gerado pela aba **Lote** do Leitor XML Fiscal (ou por `scripts/lote.js`), ou pedir para analisar os cenários fiscais de um lote de XMLs.
 
+**Como usar em qualquer IA:** envie primeiro este arquivo (as instruções) e depois o relatório `.md` do lote.
+
+**Divisão de papéis:** o relatório traz os dados e o dicionário deles (seção "Como ler este relatório"). Esta skill traz o método de análise e o formato da resposta.
+
 ## 1. Validar a entrada
 
 1. Leia o front matter YAML. Confirme `tipo: relatorio-lote-leitor-xml`.
-2. Confira `formato_versao`. Esta skill foi escrita para a versão `1`. Se for outra, avise o usuário e siga com cuidado, conferindo se as seções esperadas existem.
+2. Confira `formato_versao` contra `formatos_relatorio` no cabeçalho desta skill. **Se a versão do relatório não estiver na lista, pare e avise o usuário** que a skill e o relatório estão em versões incompatíveis. Só siga se ele pedir, e nesse caso confira se as seções esperadas existem.
 3. Leia a seção **"Como ler este relatório"** inteira antes de analisar. As definições ali (cenário, valores observados, variação, MVA inferida, status de ST, "não conferido", limitações) valem para toda a análise.
 4. Use o bloco **"Dados estruturados (JSON)"** como fonte primária dos números. Use as tabelas só para leitura.
 5. Se `anonimizado: true`, trate E1, D1 e Doc n como rótulos. Não tente identificar empresas.
@@ -54,6 +60,14 @@ Em português do Brasil, com esta estrutura:
 
 Se o usuário pedir um documento para guardar, gere a análise como documento. Caso contrário, responda na conversa.
 
-## 5. Manutenção
+## 5. Versionamento
 
-Esta skill depende do formato gerado por `batchMarkdown` em `batch-analyzer.js` (`formato_versao: 1`). Se o relatório mudar de estrutura, atualize a versão do formato no gerador e as seções 1 e 3 desta skill juntas.
+- `versao` (semântica): **major** quando mudar o formato da resposta ou a interpretação de um campo; **minor** para regra ou passo novo no roteiro; **patch** para ajuste de texto.
+- `formatos_relatorio`: versões de `formato_versao` do relatório que esta skill sabe ler. O relatório é gerado por `batchMarkdown` em `batch-analyzer.js`. Se o gerador subir a versão do formato, um teste do projeto falha até esta lista ser atualizada.
+- Registre cada mudança no histórico abaixo.
+
+## Histórico
+
+| Versão | Data | Mudança |
+|---|---|---|
+| 1.0.0 | 2026-12-09 | Versão inicial: validação da entrada, princípios, roteiro por cenário, proposta CFGTRIB/TES e formato da resposta. Compatível com o relatório formato 1. |

@@ -38,17 +38,25 @@ O botão **Gerar relatório .md para IA** (e o `relatorio-lote.md` do `scripts/l
 | Cenários fiscais | Visão geral em tabela e detalhe por cenário (chave, valores, observados, exemplos) |
 | Ocorrências, falhas e duplicatas | Tabelas |
 | Dados estruturados | Bloco JSON com cenários e ocorrências para processamento automático |
-| Sugestões de perguntas | Pontos de partida para a análise (CFOP x CST, variações, cBenef, IBS/CBS, configuração TES/CFGTRIB) |
 
 **Anonimização (ligada por padrão):** emitentes viram `E1, E2…`, destinatários `D1, D2…` e documentos `Doc n`. Nomes, CNPJ/CPF, chaves de acesso e nomes de arquivo, que costumam conter a chave, não aparecem. UFs, CFOP, CST e valores são mantidos. Na tela, a caixa "Anonimizar" desliga a anonimização; no terminal, é a opção `--sem-anonimizar`.
 
 O formato é versionado (`formato_versao: 1`) para que uma skill ou um prompt de análise possa depender dele com segurança.
 
-**Skill de análise:** `.claude/skills/analise-fiscal-lote-leitor-xml/SKILL.md` descreve como uma IA deve analisar esse relatório. Ela valida o tipo e a versão, lê as definições primeiro, separa fato de hipótese e prioriza o CFGTRIB sobre a TES. Responde num formato fixo, que termina numa proposta de configuração por cenário. O Claude Code a carrega automaticamente neste repositório, e ela pode ser instalada no Claude como skill pessoal. Se o formato do relatório mudar, atualize a skill junto.
+**Relatório e skill têm papéis separados:**
+
+| Peça | Conteúdo | Muda quando |
+|---|---|---|
+| Relatório `.md` (`batchMarkdown`) | Dados e **dicionário dos dados** ("Como ler este relatório") | O gerador muda: nova versão de `formato_versao` |
+| Skill `.claude/skills/analise-fiscal-lote-leitor-xml/SKILL.md` | **Método de análise**: princípios (fato × hipótese, CFGTRIB antes da TES, sem fórmula genérica), roteiro por cenário e formato da resposta | Você ajusta o método: nova `versao` da skill, com registro no Histórico |
+
+- **Uso em qualquer IA:** envie primeiro o `SKILL.md` e depois o relatório. No Claude Code, a skill é carregada automaticamente neste repositório.
+- **Ligação entre as duas peças:** o relatório indica `skill_analise` no cabeçalho, e a skill declara `formatos_relatorio: [1]`. Se o formato não estiver na lista, a skill manda parar e avisar.
+- **Trava automática:** um teste falha se o gerador subir o `formato_versao` sem a skill declarar suporte.
 
 ## Verificação
 
-- 61 testes passando (15 novos de lote e relatório), em UTC e no horário de Brasília. Os testes do relatório conferem o YAML, a ordem das seções, o JSON válido, a ausência de vazamentos com anonimização, os sinais e o escape de tabela.
+- 62 testes passando (16 novos de lote, relatório e skill), em UTC e no horário de Brasília. Os testes do relatório conferem o YAML, a ordem das seções, o JSON válido, a ausência de vazamentos com anonimização, os sinais e o escape de tabela.
 - Testado no Chrome real abrindo o `index.html` direto do disco: o lote com os 5 XMLs de referência gerou 7 cenários, 20 regras e 1 falha, sem nenhum erro de JavaScript. O CSV baixou com BOM e a análise de nota única seguiu normal.
 
 ## Limitações conhecidas

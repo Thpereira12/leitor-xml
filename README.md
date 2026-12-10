@@ -65,7 +65,7 @@ Entre os alertas locais estao caracteres invalidos para XML 1.0, entidades XML n
 | `batch-analyzer.js` | Analise em lote: cenarios fiscais por item, ocorrencias por regra, duplicatas e CSV |
 | `app.js` / `batch-ui.js` | Interface (nota unica / aba Lote) |
 | `scripts/lote.js` | Analise em lote pelo terminal (opcional, requer Node) |
-| `.claude/skills/analise-fiscal-lote-leitor-xml/` | Skill que orienta uma IA a analisar o relatorio `.md` do lote |
+| `.claude/skills/analise-fiscal-lote-leitor-xml/` | Skill versionada com o metodo de analise do relatorio `.md` do lote (envie a skill e depois o relatorio para a IA) |
 
 O nucleo roda no navegador (`DOMParser` nativo) e no Node (`@xmldom/xmldom`):
 

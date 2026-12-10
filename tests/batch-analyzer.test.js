@@ -122,7 +122,8 @@ test("relatorio .md tem front matter, secoes na ordem e JSON valido", () => {
   assert.match(front, /^periodo_inicio: "\d{4}-\d{2}-\d{2}"$/m);
   for (const line of front.trim().split("\n")) assert.match(line, /^[a-z_]+: /, line);
   const sections = [...md.matchAll(/^## (.+)$/gm)].map((match) => match[1]);
-  assert.deepEqual(sections, ["Como ler este relatorio", "Resumo do lote", "Perfil do lote", "Sinais para analise", "Cenarios fiscais", "Ocorrencias por regra", "Falhas e duplicatas", "Dados estruturados (JSON)", "Sugestoes de perguntas para a analise"]);
+  assert.deepEqual(sections, ["Como ler este relatorio", "Resumo do lote", "Perfil do lote", "Sinais para analise", "Cenarios fiscais", "Ocorrencias por regra", "Falhas e duplicatas", "Dados estruturados (JSON)"]);
+  assert.match(front, /^skill_analise: analise-fiscal-lote-leitor-xml$/m);
   const json = JSON.parse(md.match(/```json\n([\s\S]*?)\n```/)[1]);
   assert.equal(json.cenarios.length, 7);
   assert.equal(json.resumo.duplicatas, 1);
@@ -168,4 +169,16 @@ test("celulas de tabela escapam barra vertical e quebra de linha", () => {
 
 test("data de geracao do relatorio e local com fuso, nao UTC", () => {
   assert.match(BatchAnalyzer.localIsoString(), /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}[+-]\d{2}:\d{2}$/);
+});
+
+test("skill de analise existe, tem versao e suporta o formato atual do relatorio", () => {
+  const skillPath = path.join(__dirname, "..", ".claude", "skills", BatchAnalyzer.ANALYSIS_SKILL, "SKILL.md");
+  assert.ok(fs.existsSync(skillPath), "SKILL.md nao encontrado");
+  const front = fs.readFileSync(skillPath, "utf8").split("---")[1];
+  assert.match(front, new RegExp(`^name: ${BatchAnalyzer.ANALYSIS_SKILL}$`, "m"));
+  assert.match(front, /^versao: \d+\.\d+\.\d+$/m);
+  const formats = (front.match(/^formatos_relatorio: \[([^\]]*)\]$/m) || [])[1];
+  assert.ok(formats, "formatos_relatorio ausente na skill");
+  const supported = formats.split(",").map((value) => value.trim());
+  assert.ok(supported.includes(BatchAnalyzer.REPORT_FORMAT_VERSION), `skill nao declara suporte ao formato ${BatchAnalyzer.REPORT_FORMAT_VERSION} do relatorio; atualize formatos_relatorio e o historico da skill`);
 });
