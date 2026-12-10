@@ -260,7 +260,7 @@ RENDER["lote-exportar"] = (el) => {
       <section class="bloco destaque"><h2>Relatorio .md para IA</h2>
         <p>Dados do lote, dicionario dos campos, sinais calculados e JSON estruturado (formato ${BatchAnalyzer.REPORT_FORMAT_VERSION}). Envie para a IA junto com a skill de analise.</p>
         <label><input type="checkbox" id="anonLote" ${anonimizarLote ? "checked" : ""} /> Anonimizar nomes, CNPJ/CPF e arquivos</label>
-        <div class="linha-botoes" style="margin-top:auto"><button class="btn forte" id="expMd">Baixar relatorio .md</button><button class="btn vazado" id="expMdCopiar">Copiar</button><a class="btn vazado" href="${SKILL_URL}" target="_blank" rel="noopener">Abrir a skill de analise</a></div>
+        <div class="linha-botoes" style="margin-top:auto"><button class="btn forte" id="expMd">Baixar relatorio .md</button><button class="btn vazado" id="expMdCopiar">Copiar</button><button class="btn vazado" data-baixar-skill>Baixar a skill de analise</button></div>
       </section>
       <section class="bloco"><h2>Cenarios (CSV)</h2><p>Uma linha por cenario, com chave, valores, aliquotas, evidencia de base e variacao. Abre direto no Excel.</p><button class="btn" id="expCen">Exportar cenarios</button></section>
       <section class="bloco"><h2>Ocorrencias (CSV)</h2><p>Uma linha por regra, com notas afetadas e exemplos.</p><button class="btn" id="expOc">Exportar ocorrencias</button></section>
