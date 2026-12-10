@@ -23,12 +23,15 @@ test("toda tabela cita orgao, documento e URL https da fonte", () => {
   }
 });
 
-test("index.html carrega fiscal-data, as tabelas na ordem e so depois os motores", () => {
-  const html = fs.readFileSync(path.join(root, "index.html"), "utf8");
-  const scripts = [...html.matchAll(/<script src="([^"]+)"><\/script>/g)].map((match) => match[1]);
-  const expected = ["fiscal-data.js", ...FiscalData.DATA_FILES.map((file) => `data/${file}`), "fiscal-engine.js", "ibs-cbs-engine.js", "xml-analyzer.js", "batch-analyzer.js", "app.js", "batch-ui.js"];
-  assert.deepEqual(scripts, expected);
-  for (const file of FiscalData.DATA_FILES) assert.ok(fs.existsSync(path.join(root, "data", file)), file);
+const NUCLEO = ["fiscal-data.js", ...FiscalData.DATA_FILES.map((file) => `data/${file}`), "fiscal-engine.js", "ibs-cbs-engine.js", "xml-analyzer.js", "batch-analyzer.js"];
+const scriptsDe = (arquivo) => [...fs.readFileSync(path.join(root, arquivo), "utf8").matchAll(/<script src="([^"]+)"><\/script>/g)].map((match) => match[1]);
+
+test("index.html carrega fiscal-data, as tabelas na ordem, os motores e so depois a interface", () => {
+  assert.deepEqual(scriptsDe("index.html"), [...NUCLEO, "ui/adaptador.js", "ui/core.js", "ui/nota.js", "ui/lote.js", "ui/entrada.js"]);
+});
+
+test("classico.html (interface anterior) carrega o mesmo nucleo", () => {
+  assert.deepEqual(scriptsDe("classico.html"), [...NUCLEO, "app.js", "batch-ui.js"]);
 });
 
 test("validacao acusa vigencias sobrepostas e datas invalidas", () => {

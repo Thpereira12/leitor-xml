@@ -3,319 +3,113 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Leitor de XML Fiscal</title>
+    <title>Leitor Fiscal</title>
     <link rel="icon" type="image/png" sizes="64x64" href="assets/favicon.png" />
     <link rel="shortcut icon" href="assets/favicon.ico" />
-    <link rel="stylesheet" href="styles.css" />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/onest@5/400.css" />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/onest@5/600.css" />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/onest@5/700.css" />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/jetbrains-mono@5/400.css" />
+    <link rel="stylesheet" href="ui/estilo.css" />
   </head>
   <body>
-    <main class="app-shell" id="appShell">
-      <aside class="input-panel" id="inputPanel" aria-label="Entrada do XML">
-        <button id="sidebarToggle" class="sidebar-toggle action-button" type="button" aria-expanded="true" aria-controls="inputPanel" title="Recolher menu lateral">
-          <span aria-hidden="true">&lt;</span>
-          <strong>Menu</strong>
-        </button>
-        <div class="brand">
-          <div class="brand-mark" aria-hidden="true">
-            <img class="brand-logo" src="assets/logo-mark.png" alt="" />
+    <div class="app">
+      <nav class="menu" id="menu" aria-label="Navegacao principal">
+        <div class="topo-menu">
+          <span class="logo"><img src="assets/logo-mark.png" alt="" width="26" height="26" /></span>
+          <span class="nome">Leitor Fiscal</span>
+          <button class="alfinete fechar-menu" id="fecharMenu" aria-expanded="true" title="Fechar menu lateral" aria-label="Fechar menu lateral">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 6-6 6 6 6"/></svg>
+          </button>
+          <button class="alfinete" id="alfinete" aria-pressed="false" title="Fixar o menu aberto" aria-label="Fixar o menu aberto">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 17v5M9 3h6l-1 6 3 3H7l3-3z"/></svg>
+          </button>
+        </div>
+        <div class="modo" role="group" aria-label="Modo">
+          <button data-modo="nota" aria-pressed="true">Nota</button>
+          <button data-modo="lote" aria-pressed="false">Lote</button>
+        </div>
+        <div class="contexto" id="menuContexto"></div>
+        <ul id="menuLista"></ul>
+        <a class="link-classico" href="classico.html">Interface classica</a>
+        <div class="rodape" id="menuRodape" role="button" tabindex="0"></div>
+      </nav>
+
+      <main class="conteudo" id="conteudo">
+        <div class="contexto-barra" id="barra">
+          <div class="linha-barra">
+            <button class="botao-menu" id="botaoMenu" aria-expanded="true" aria-controls="menu" title="Abrir ou fechar o menu lateral" aria-label="Abrir ou fechar o menu lateral">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
+            </button>
+            <span class="trilha" id="trilha"></span>
+            <span id="seloBarra"></span>
+            <!-- usado pela extensao do navegador para saber que a analise terminou -->
+            <span id="validationBadge" class="visualmente-oculto">Sem XML</span>
+            <div class="direita">
+              <button class="btn" id="abrirPaleta">Buscar <kbd>Ctrl K</kbd></button>
+              <button class="btn forte" id="acaoPrincipal"></button>
+            </div>
           </div>
-          <div>
-            <h1>Leitor Fiscal</h1>
-            <p>NF-e/NFS-e, impostos, ST, MVA e conferencias.</p>
-          </div>
+          <div class="abas-docs" id="abasDocs" role="tablist" aria-label="Notas abertas"></div>
         </div>
 
-        <label class="drop-zone" for="xmlFile" id="dropZone">
-          <span class="drop-icon" aria-hidden="true">+</span>
-          <strong>Enviar XML</strong>
-          <span>ou arraste o arquivo aqui</span>
-        </label>
-        <input id="xmlFile" class="file-input" type="file" accept=".xml,text/xml,application/xml" />
+        <section class="tela" id="t-nota-geral"></section>
+        <section class="tela" id="t-nota-matriz"></section>
+        <section class="tela" id="t-nota-totais"></section>
+        <section class="tela" id="t-nota-tributos"></section>
+        <section class="tela" id="t-nota-st"></section>
+        <section class="tela" id="t-nota-importacao"></section>
+        <section class="tela" id="t-nota-partes"></section>
+        <section class="tela" id="t-nota-xml"></section>
+        <section class="tela" id="t-nota-relatorio"></section>
+        <section class="tela" id="t-lote-geral"></section>
+        <section class="tela" id="t-lote-cenarios"></section>
+        <section class="tela" id="t-lote-ocorrencias"></section>
+        <section class="tela" id="t-lote-documentos"></section>
+        <section class="tela" id="t-lote-exportar"></section>
+      </main>
+    </div>
 
-        <div class="field-row">
-          <label for="xmlText">Colar XML para analise</label>
-          <span class="field-hint">A versao indentada fica na aba XML.</span>
+    <div class="inspetor" id="inspetor" aria-live="polite">
+      <button class="btn fecha" id="fechaInspetor">Fechar <kbd>Esc</kbd></button>
+      <section id="iCel"></section>
+      <section id="iCalc"></section>
+      <section id="iOcorr"></section>
+    </div>
+
+    <div class="veu" id="veu"></div>
+    <aside class="gaveta" id="gaveta" aria-label="Detalhe do item" aria-hidden="true">
+      <header><div><h3 id="gTitulo"></h3><p id="gSub"></p></div><button class="btn" id="fechaGaveta">Fechar <kbd>Esc</kbd></button></header>
+      <div class="corpo-g" id="gCorpo"></div>
+    </aside>
+
+    <div class="entrada-veu" id="entradaVeu">
+      <div class="entrada" role="dialog" aria-label="Abrir XML">
+        <header><h2 id="entradaTitulo">Abrir XML para analise</h2><button class="btn" id="entradaFechar">Fechar <kbd>Esc</kbd></button></header>
+        <div class="abas" id="entradaAbas" role="tablist"><button role="tab" data-e="colar" aria-selected="true">Colar XML</button><button role="tab" data-e="arquivo" aria-selected="false">Arquivos</button></div>
+        <div class="entrada-corpo" id="entradaColar">
+          <textarea id="xmlText" spellcheck="false" placeholder="Cole aqui o XML da NF-e ou NFS-e (Ctrl+V)"></textarea>
+          <div class="entrada-rodape"><span id="entradaInfo">Cole o XML completo da NF-e ou NFS-e.</span><button class="btn forte" id="analyzeBtn">Analisar em nova aba <kbd>Ctrl Enter</kbd></button></div>
+          <p class="dica-colar">Dica: fora desta caixa, um <kbd>Ctrl V</kbd> com o XML copiado ja abre a analise direto.</p>
         </div>
-        <textarea id="xmlText" spellcheck="false" placeholder="Cole aqui o XML bruto da NF-e ou NFS-e..."></textarea>
-
-        <div class="actions">
-          <button id="analyzeBtn" class="primary-button" type="button">Analisar</button>
-          <button id="clearBtn" type="button" class="secondary">Limpar</button>
+        <div class="entrada-corpo" id="entradaArquivo" hidden>
+          <label class="soltar-arquivo" for="entradaArquivoInput"><b>Escolher arquivos .xml</b><span id="entradaArquivoDica">ou arraste aqui · cada arquivo abre numa aba</span></label>
+          <input id="entradaArquivoInput" type="file" accept=".xml,text/xml,application/xml" multiple hidden />
+          <label class="soltar-arquivo pasta" for="entradaPastaInput" id="entradaPastaRotulo" hidden><b>Escolher uma pasta</b>todos os .xml da pasta e subpastas</label>
+          <input id="entradaPastaInput" type="file" webkitdirectory directory multiple hidden />
         </div>
+      </div>
+    </div>
 
-        <p id="status" class="status" role="status">Aguardando XML.</p>
-      </aside>
+    <div class="paleta-veu" id="paletaVeu">
+      <div class="paleta" role="dialog" aria-label="Busca rapida">
+        <input id="paletaQ" placeholder="Tela, item, NCM, CFOP, cenario ou regra" autocomplete="off" />
+        <ul id="paletaRes"></ul>
+        <div class="dica">↑ ↓ escolher · Enter abrir · Esc fechar</div>
+      </div>
+    </div>
 
-      <section class="analysis-shell" aria-label="Analise da nota">
-        <section class="hero-summary" id="heroSummary">
-          <div>
-            <span id="validationBadge" class="status-badge neutral">Sem XML</span>
-            <h2 id="heroTitle">Carregue uma NF-e ou NFS-e</h2>
-            <p id="heroSubtitle">A analise fiscal aparecera aqui com alertas, totais, impostos e itens navegaveis.</p>
-          </div>
-          <div class="hero-kpis">
-            <article>
-              <span>Valor NF</span>
-              <strong id="heroVNF">R$ 0,00</strong>
-            </article>
-            <article>
-              <span>Itens</span>
-              <strong id="heroItems">0</strong>
-            </article>
-            <article>
-              <span>Alertas</span>
-              <strong id="heroAlerts">0</strong>
-            </article>
-          </div>
-        </section>
-
-        <section class="quick-grid" aria-label="Dados principais">
-          <article><span>Numero</span><strong id="nfNumber">-</strong></article>
-          <article><span>Serie</span><strong id="nfSeries">-</strong></article>
-          <article><span>Modelo</span><strong id="nfModel">-</strong></article>
-          <article><span>Emissao</span><strong id="nfDate">-</strong></article>
-          <article class="wide"><span>Natureza</span><strong id="nfNature">-</strong></article>
-          <article class="wide"><span>Chave de acesso</span><strong id="nfKey">-</strong></article>
-        </section>
-
-        <section class="toolbar" aria-label="Busca e filtros">
-          <div class="search-box">
-            <span aria-hidden="true">#</span>
-            <input id="globalSearch" type="search" placeholder="Buscar tag, item, CST, CFOP, NCM ou valor" />
-          </div>
-          <select id="taxFilter" aria-label="Filtro de imposto">
-            <option value="">Todos impostos</option>
-          </select>
-          <select id="issueFilter" aria-label="Filtro de inconsistencia">
-            <option value="">Todos status</option>
-            <option value="issues">Com alerta</option>
-            <option value="st">Com ICMS ST</option>
-            <option value="import">Com importacao</option>
-            <option value="ibscbs">Com IBS/CBS</option>
-            <option value="benefit">Com beneficio de IBS/CBS</option>
-            <option value="mono">Com monofasia</option>
-          </select>
-          <button id="exportReportBtn" type="button" class="secondary">Exportar relatorio</button>
-        </section>
-
-        <nav class="tabs" aria-label="Secoes da analise">
-          <button class="tab active" type="button" data-tab="overview">Resumo</button>
-          <button class="tab" type="button" data-tab="xml">XML</button>
-          <button class="tab" type="button" data-tab="validations">Validacoes</button>
-          <button class="tab" type="button" data-tab="totals">Totais</button>
-          <button class="tab" type="button" data-tab="taxes">Impostos</button>
-          <button class="tab" type="button" data-tab="ibscbs">IBS/CBS</button>
-          <button class="tab" type="button" data-tab="items">Itens</button>
-          <button class="tab" type="button" data-tab="st">ICMS ST / MVA</button>
-          <button class="tab" type="button" data-tab="import">Importacao</button>
-          <button class="tab" type="button" data-tab="parties">Partes</button>
-          <button class="tab" type="button" data-tab="report">Relatorio</button>
-          <button class="tab" type="button" data-tab="batch">Lote</button>
-        </nav>
-
-        <section id="overview" class="tab-panel active">
-          <div class="panel-grid">
-            <section class="panel-card">
-              <div class="panel-header">
-                <h3>Principais alertas</h3>
-                <span id="overviewAlertCount">0 encontrados</span>
-              </div>
-              <div id="topAlerts" class="stack-list"></div>
-            </section>
-            <section class="panel-card">
-              <div class="panel-header">
-                <h3>Impostos relevantes</h3>
-                <span id="overviewTaxCount">Sem impostos</span>
-              </div>
-              <div id="highlightTaxes" class="tax-chips"></div>
-            </section>
-          </div>
-        </section>
-
-        <section id="validations" class="tab-panel">
-          <div class="panel-card">
-            <div class="panel-header">
-              <h3>Alertas e validacoes</h3>
-              <span id="validationSummary">Aguardando analise</span>
-            </div>
-            <div id="validationList" class="validation-list"></div>
-          </div>
-        </section>
-
-        <section id="totals" class="tab-panel">
-          <div class="panel-card">
-            <div class="panel-header">
-              <h3>Totais da nota</h3>
-              <span id="totalsStatus">Sem XML</span>
-            </div>
-            <div id="totalsGrid" class="metrics-grid"></div>
-            <div id="totalChecks" class="check-list"></div>
-          </div>
-        </section>
-
-        <section id="taxes" class="tab-panel">
-          <div class="panel-card">
-            <div class="panel-header">
-              <h3>Analise tributaria</h3>
-              <span id="taxSummary">Impostos por tipo e CST</span>
-            </div>
-            <div id="taxSummaryGrid" class="tax-summary-grid"></div>
-            <div id="taxTableWrap" class="table-wrap"></div>
-          </div>
-        </section>
-
-        <section id="ibscbs" class="tab-panel">
-          <div class="panel-card">
-            <div class="panel-header">
-              <h3>Regime da Reforma Tributaria</h3>
-              <span id="ibsCbsRegimeStatus">Sem XML</span>
-            </div>
-            <div id="ibsCbsRegime" class="regime-grid"></div>
-            <p id="ibsCbsRegimeHint" class="hint"></p>
-          </div>
-
-          <div class="panel-card">
-            <div class="panel-header">
-              <h3>Totais IBS / CBS / IS</h3>
-              <span id="ibsCbsTotalsStatus">Sem XML</span>
-            </div>
-            <div id="ibsCbsTotalsGrid" class="metrics-grid"></div>
-            <div id="ibsCbsChecks" class="check-list"></div>
-          </div>
-
-          <div class="panel-card">
-            <div class="panel-header">
-              <h3>IBS/CBS por CST e cClassTrib</h3>
-              <span id="ibsCbsSummaryStatus">Sem agrupamentos</span>
-            </div>
-            <p class="hint">O leitor embute apenas a tabela de CST (3 digitos). O cClassTrib e validado por formato e coerencia com o CST, sem afirmar existencia: a tabela oficial muda com frequencia.</p>
-            <div id="ibsCbsSummaryGrid" class="tax-summary-grid"></div>
-            <div id="ibsCbsTableWrap" class="table-wrap"></div>
-          </div>
-
-          <div class="panel-card">
-            <div class="panel-header">
-              <h3>Memoria de calculo por item</h3>
-              <span id="ibsCbsItemsStatus">Sem itens</span>
-            </div>
-            <div id="ibsCbsItems" class="items-list"></div>
-          </div>
-        </section>
-
-        <section id="items" class="tab-panel">
-          <div class="panel-card">
-            <div class="panel-header">
-              <h3>Itens da NF</h3>
-              <span id="itemsSummary">0 itens</span>
-            </div>
-            <div id="itemsList" class="items-list"></div>
-          </div>
-        </section>
-
-        <section id="st" class="tab-panel">
-          <div class="panel-card">
-            <div class="panel-header">
-              <h3>ICMS ST e MVA</h3>
-              <span id="stSummary">Sem ST identificada</span>
-            </div>
-            <p class="hint">A MVA so e estimada quando a modalidade da base indica Margem de Valor Agregado (modBCST 4). Nas demais modalidades, o app preserva o criterio informado no XML.</p>
-            <div id="stList" class="items-list"></div>
-          </div>
-        </section>
-
-        <section id="import" class="tab-panel">
-          <div class="panel-card">
-            <div class="panel-header">
-              <h3>Importacao</h3>
-              <span id="importSummary">Sem dados de importacao</span>
-            </div>
-            <div id="importList" class="items-list"></div>
-          </div>
-        </section>
-
-        <section id="parties" class="tab-panel">
-          <div class="panel-grid">
-            <section class="panel-card">
-              <div class="panel-header"><h3>Emitente</h3><span id="issuerDoc">-</span></div>
-              <div id="issuerDetails" class="detail-list"></div>
-            </section>
-            <section class="panel-card">
-              <div class="panel-header"><h3>Destinatario</h3><span id="recipientDoc">-</span></div>
-              <div id="recipientDetails" class="detail-list"></div>
-            </section>
-          </div>
-        </section>
-
-        <section id="xml" class="tab-panel">
-          <div class="panel-card xml-card">
-            <div class="xml-actions-bar" aria-label="Acoes do XML formatado">
-              <button id="copyFormattedXmlBtn" type="button" class="secondary">Copiar XML</button>
-              <button id="downloadXmlBtn" type="button" class="primary-button">Exportar XML</button>
-            </div>
-            <div class="xml-viewer">
-              <pre id="formattedXml" class="xml-view">Carregue um XML para visualizar a versao formatada.</pre>
-            </div>
-          </div>
-        </section>
-
-        <section id="report" class="tab-panel">
-          <div class="panel-card">
-            <div class="panel-header">
-              <h3>Relatorio final</h3>
-              <button id="copyReportBtn" type="button" class="secondary">Copiar relatorio</button>
-            </div>
-            <pre id="reportText" class="report-view">Aguardando analise.</pre>
-          </div>
-        </section>
-
-        <section id="batch" class="tab-panel">
-          <div class="panel-card">
-            <div class="panel-header">
-              <h3>Analise em lote</h3>
-              <span id="batchStatus">Selecione varios XMLs ou uma pasta</span>
-            </div>
-            <p class="batch-note">Os arquivos sao processados neste navegador. Nenhum XML e enviado para servidor.</p>
-            <div class="batch-actions">
-              <label class="primary-button" for="batchFiles">Selecionar XMLs</label>
-              <input id="batchFiles" class="file-input" type="file" accept=".xml,text/xml,application/xml" multiple />
-              <label class="secondary batch-label" for="batchFolder">Selecionar pasta</label>
-              <input id="batchFolder" class="file-input" type="file" webkitdirectory directory multiple />
-              <button id="batchClearBtn" type="button" class="secondary">Limpar lote</button>
-            </div>
-            <div class="batch-actions batch-report">
-              <button id="batchExportMarkdown" type="button" class="primary-button" disabled>Gerar relatorio .md para IA</button>
-              <label class="batch-check" for="batchAnonymize"><input id="batchAnonymize" type="checkbox" checked /> Anonimizar nomes, CNPJ/CPF e arquivos</label>
-            </div>
-            <progress id="batchProgress" class="batch-progress" max="1" value="0" hidden></progress>
-            <div id="batchKpis" class="metrics-grid"></div>
-          </div>
-
-          <div class="panel-card">
-            <div class="panel-header">
-              <h3>Cenarios fiscais</h3>
-              <div class="batch-actions">
-                <span id="batchScenarioSummary">-</span>
-                <button id="batchExportScenarios" type="button" class="secondary" disabled>Exportar cenarios (CSV)</button>
-              </div>
-            </div>
-            <p class="batch-note">Um cenario agrupa itens com a mesma chave fiscal. Aliquotas, reducao, MVA e NCM nao separam cenarios: aparecem como valores observados, e mais de uma aliquota no mesmo cenario e marcada como variacao. A base de calculo mostra, por tributo, quais componentes (frete, desconto, IPI, ICMS...) reproduzem a base informada nos XMLs.</p>
-            <div id="batchScenarios" class="table-wrap"></div>
-          </div>
-
-          <div class="panel-card">
-            <div class="panel-header">
-              <h3>Ocorrencias por regra</h3>
-              <div class="batch-actions">
-                <button id="batchExportOccurrences" type="button" class="secondary" disabled>Exportar ocorrencias (CSV)</button>
-                <button id="batchExportDocuments" type="button" class="secondary" disabled>Exportar documentos (CSV)</button>
-              </div>
-            </div>
-            <div id="batchOccurrences" class="table-wrap"></div>
-            <div id="batchFailures" class="validation-list"></div>
-          </div>
-        </section>
-      </section>
-    </main>
+    <div class="aviso" id="aviso" role="status" aria-live="polite"></div>
 
     <script src="fiscal-data.js"></script>
     <script src="data/cbenef-sp.js"></script>
@@ -327,7 +121,10 @@
     <script src="ibs-cbs-engine.js"></script>
     <script src="xml-analyzer.js"></script>
     <script src="batch-analyzer.js"></script>
-    <script src="app.js"></script>
-    <script src="batch-ui.js"></script>
+    <script src="ui/adaptador.js"></script>
+    <script src="ui/core.js"></script>
+    <script src="ui/nota.js"></script>
+    <script src="ui/lote.js"></script>
+    <script src="ui/entrada.js"></script>
   </body>
 </html>

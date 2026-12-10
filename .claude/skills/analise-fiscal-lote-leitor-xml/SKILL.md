@@ -1,7 +1,7 @@
 ---
 name: analise-fiscal-lote-leitor-xml
 description: Analisa o relatório .md de lote do Leitor XML Fiscal (tipo relatorio-lote-leitor-xml) e entrega diagnóstico dos cenários fiscais e sugestão de configuração Protheus (CFGTRIB/TES).
-versao: 1.1.0
+versao: 1.2.0
 formatos_relatorio: [1, 2]
 ---
 
@@ -20,6 +20,7 @@ Use quando o usuário enviar ou apontar um arquivo `.md` gerado pela aba **Lote*
 3. Leia a seção **"Como ler este relatório"** inteira antes de analisar. As definições ali (cenário, valores observados, variação, MVA inferida, status de ST, "não conferido", limitações) valem para toda a análise.
 4. Use o bloco **"Dados estruturados (JSON)"** como fonte primária dos números. Use as tabelas só para leitura.
 5. Se `anonimizado: true`, trate E1, D1 e Doc n como rótulos. Não tente identificar empresas.
+6. Se o front matter tiver `origem: nota-avulsa`, o relatório é de **uma nota só** (um lote de 1 documento, gerado na tela Relatório da nota). O formato é o mesmo, mas não há base para falar em padrão ou recorrência: cada cenário é um conjunto de itens dessa nota. Diga isso no diagnóstico e trate variações como diferenças entre itens, não entre notas.
 
 ## 2. Princípios (não negociáveis)
 
@@ -77,3 +78,4 @@ Se o usuário pedir um documento para guardar, gere a análise como documento. C
 |---|---|---|
 | 1.0.0 | 2026-12-09 | Versão inicial: validação da entrada, princípios, roteiro por cenário, proposta CFGTRIB/TES e formato da resposta. Compatível com o relatório formato 1. |
 | 1.1.0 | 2026-12-09 | Suporte ao relatório formato 2: análise da composição da base por tributo (incluído, não inclui, misto, não observado) como ponto de partida da fórmula no Configurador. |
+| 1.2.0 | 2026-12-09 | Relatório de nota avulsa (`origem: nota-avulsa`): mesmo formato 2, lido como lote de 1 documento. |
