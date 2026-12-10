@@ -5,7 +5,7 @@
  */
 (function () {
   const { escapeHtml, formatMoney } = window.XmlAnalyzer;
-  const { createBatch, SCENARIO_FIELDS, scenariosCsv, occurrencesCsv, documentsCsv, batchMarkdown } = window.BatchAnalyzer;
+  const { createBatch, SCENARIO_FIELDS, scenariosCsv, occurrencesCsv, documentsCsv, batchMarkdown, baseLabel, BASE_TAXES } = window.BatchAnalyzer;
 
   const CHUNK_SIZE = 10;
   const el = (id) => document.getElementById(id);
@@ -123,7 +123,8 @@
       metric("Duplicatas", r.duplicatas),
       metric("Itens", r.itens),
       metric("Cenarios", r.cenarios, true),
-      metric("Cenarios com variacao", r.cenariosComVariacao),
+      metric("Variacao de aliquota", r.cenariosComVariacao),
+      metric("Variacao de base", r.cenariosComVariacaoBase),
       metric("Valor total", formatMoney(r.valorTotal)),
     ].join("");
     renderScenarios(result);
@@ -143,10 +144,10 @@
     const rates = (values) => values.length ? escapeHtml(values.map((value) => `${String(value).replace(".", ",")}%`).join(" / ")) : "";
     fields.scenarios.innerHTML = `
       <table>
-        <thead><tr><th>Cenario</th>${columns.map((field) => `<th>${escapeHtml(field.label)}</th>`).join("")}<th>Notas</th><th>Itens</th><th>Valor itens</th><th>ICMS</th><th>Aliq. ICMS</th><th>ST</th><th>NCMs</th><th>Exemplos</th></tr></thead>
+        <thead><tr><th>Cenario</th>${columns.map((field) => `<th>${escapeHtml(field.label)}</th>`).join("")}<th>Notas</th><th>Itens</th><th>Valor itens</th><th>ICMS</th><th>Aliq. ICMS</th><th>ST</th><th class="batch-base">Base de calculo (evidencia)</th><th>NCMs</th><th>Exemplos</th></tr></thead>
         <tbody>${list.map((entry) => `
-          <tr class="${entry.variacao ? "batch-variation" : ""}" title="${entry.variacao ? "Mais de uma aliquota ou reducao no mesmo cenario" : ""}">
-            <td><strong>${escapeHtml(entry.id)}</strong>${entry.variacao ? '<span class="batch-sub">variacao</span>' : ""}</td>
+          <tr class="${entry.variacao || entry.variacaoBase ? "batch-variation" : ""}" title="${[entry.variacao ? "Mais de uma aliquota ou reducao no mesmo cenario" : "", entry.variacaoBase ? "Componente incluido na base em uns itens e excluido em outros" : ""].filter(Boolean).join(" / ")}">
+            <td><strong>${escapeHtml(entry.id)}</strong>${entry.variacao ? '<span class="batch-sub">variacao de aliquota</span>' : ""}${entry.variacaoBase ? '<span class="batch-sub">variacao de base</span>' : ""}</td>
             ${columns.map((field) => `<td>${escapeHtml(entry.chave[field.key] || "")}</td>`).join("")}
             <td class="number">${entry.documentos}</td>
             <td class="number">${entry.itens}</td>
@@ -154,6 +155,7 @@
             <td class="money">${formatMoney(entry.somas.icms)}</td>
             <td class="number">${rates(entry.aliquotasIcms)}${entry.reducoesIcms.length ? `<span class="batch-sub">red. ${rates(entry.reducoesIcms)}</span>` : ""}</td>
             <td class="money">${entry.somas.st ? formatMoney(entry.somas.st) : ""}${entry.aliquotasSt.length ? `<span class="batch-sub">${rates(entry.aliquotasSt)}${entry.mvas.length ? ` · MVA ${escapeHtml(entry.mvas.join(" / "))}` : ""}</span>` : ""}</td>
+            <td class="batch-base">${BASE_TAXES.filter((tax) => entry.bases[tax]).map((tax) => `<span class="batch-sub"><strong>${escapeHtml(tax)}:</strong> ${escapeHtml(baseLabel(entry.bases[tax]))}</span>`).join("")}</td>
             <td>${escapeHtml(entry.ncms.map((ncm) => ncm.ncm).join(", "))}${entry.ncmsDistintos > entry.ncms.length ? `<span class="batch-sub">+${entry.ncmsDistintos - entry.ncms.length} outros</span>` : ""}</td>
             <td>${entry.exemplos.map((example) => `<span class="batch-sub">${escapeHtml(example)}</span>`).join("")}</td>
           </tr>`).join("")}

@@ -23,7 +23,7 @@ Aplicacao estatica para analisar XML de NF-e e NFS-e direto no navegador.
 
 Abra `index.html` no navegador e selecione ou cole o XML da NF-e ou NFS-e.
 
-Para analisar varias notas, use a aba **Lote**: selecione varios XMLs ou uma pasta. O leitor agrupa os itens em cenarios fiscais (CFOP, CST, cBenef, UF, IBS/CBS...), soma valores, mostra as aliquotas observadas e agrega as ocorrencias por regra. Tudo roda no navegador; os resultados podem ser exportados em CSV para o Excel ou num relatorio `.md` estruturado para analise por IA (anonimizado por padrao). Pelo terminal: `node scripts/lote.js <pasta-com-xmls>`.
+Para analisar varias notas, use a aba **Lote**: selecione varios XMLs ou uma pasta. O leitor agrupa os itens em cenarios fiscais (CFOP, CST, cBenef, UF, IBS/CBS...), soma valores, mostra as aliquotas observadas, a composicao da base de ICMS/IPI/PIS/COFINS praticada nas notas (frete, desconto, IPI, exclusao do ICMS...) e agrega as ocorrencias por regra. Tudo roda no navegador; os resultados podem ser exportados em CSV para o Excel ou num relatorio `.md` estruturado para analise por IA (anonimizado por padrao). Pelo terminal: `node scripts/lote.js <pasta-com-xmls>`.
 
 ## Formula de conferencia
 
