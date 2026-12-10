@@ -67,4 +67,4 @@ O formato é versionado (`formato_versao: 1`) para que uma skill ou um prompt de
 
 ## Próximo passo
 
-Passo 4: a partir de cada cenário, propor a configuração correspondente no Protheus (TES e CFGTRIB/FISA170) com base no que a nota praticou, sempre como sugestão revisável e nunca como fórmula genérica.
+Passo 4, dividido em dois: **4a**, a evidência de composição da base por cenário (doc 12); e **4b**, o rascunho de regra no CFGTRIB, que está em estudo (doc 11).

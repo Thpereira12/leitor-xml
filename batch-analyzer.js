@@ -135,6 +135,34 @@
     };
   }
 
+  // Evidencia de composicao da base por tributo no item (passo 4a).
+  const BASE_TAXES = ["ICMS", "IPI", "PIS", "COFINS"];
+
+  function baseEvidenceOf(item) {
+    const values = {
+      product: item.total || 0,
+      discount: item.discount || 0,
+      freight: item.freight || 0,
+      insurance: item.insurance || 0,
+      other: item.other || 0,
+      ipi: item.ipi ? item.ipi.value || 0 : 0,
+      icms: item.icms ? item.icms.value || 0 : 0,
+    };
+    const groups = { ICMS: item.icms, IPI: item.ipi, PIS: item.pis, COFINS: item.cofins };
+    const evidence = {};
+    BASE_TAXES.forEach((tax) => {
+      const group = groups[tax];
+      if (!group || !(group.base > 0)) return;
+      evidence[tax] = FiscalEngine.analyzeBaseComposition({
+        tax,
+        values,
+        base: group.baseRaw || group.base,
+        reduction: tax === "ICMS" ? group.reduction || 0 : 0,
+      });
+    });
+    return evidence;
+  }
+
   function documentLabel(summary) {
     if (!summary.number) return summary.file;
     return `NF ${summary.number}${summary.series ? `/${summary.series}` : ""} (${summary.file})`;
@@ -152,7 +180,7 @@
       const id = SCENARIO_FIELDS.map((field) => scenario[field.key]).join("|");
       let entry = scenarios.get(id);
       if (!entry) {
-        entry = { chave: scenario, documentos: new Set(), itens: 0, somas: Object.fromEntries(SUM_FIELDS.map((field) => [field.key, D(0)])), aliquotasIcms: new Set(), reducoesIcms: new Set(), aliquotasSt: new Set(), mvas: new Set(), ncms: new Map(), exemplos: [], st: {} };
+        entry = { chave: scenario, documentos: new Set(), itens: 0, somas: Object.fromEntries(SUM_FIELDS.map((field) => [field.key, D(0)])), aliquotasIcms: new Set(), reducoesIcms: new Set(), aliquotasSt: new Set(), mvas: new Set(), ncms: new Map(), exemplos: [], st: {}, bases: {} };
         scenarios.set(id, entry);
       }
       entry.itens += 1;
@@ -168,6 +196,30 @@
       if (observed.aliquotaSt !== null) entry.aliquotasSt.add(observed.aliquotaSt);
       if (observed.mva !== null) entry.mvas.add(observed.mva);
       if (observed.ncm) entry.ncms.set(observed.ncm, (entry.ncms.get(observed.ncm) || 0) + 1);
+      const evidence = baseEvidenceOf(item);
+      Object.keys(evidence).forEach((tax) => {
+        const found = evidence[tax];
+        const bucket = entry.bases[tax] || (entry.bases[tax] = { itens: 0, naoReproduzidos: 0, arredondamento: 0, ambiguos: 0, componentes: new Map() });
+        bucket.itens += 1;
+        if (found.classification === "divergent") {
+          bucket.naoReproduzidos += 1;
+          return;
+        }
+        if (found.classification === "rounding") bucket.arredondamento += 1;
+        if (found.ambiguous) bucket.ambiguos += 1;
+        // Ambiguo: mais de uma combinacao reproduz a base; nao serve de evidencia por componente.
+        if (found.ambiguous) return;
+        found.included.filter((key) => key !== "product").forEach((key) => {
+          const component = bucket.componentes.get(key) || { incluido: 0, excluido: 0 };
+          component.incluido += 1;
+          bucket.componentes.set(key, component);
+        });
+        found.excluded.forEach((key) => {
+          const component = bucket.componentes.get(key) || { incluido: 0, excluido: 0 };
+          component.excluido += 1;
+          bucket.componentes.set(key, component);
+        });
+      });
       const stStatus = item.icmsST && item.icmsST.hasST && item.icmsST.analysis ? item.icmsST.analysis.status : null;
       if (stStatus) entry.st[stStatus] = (entry.st[stStatus] || 0) + 1;
     }
@@ -259,6 +311,8 @@
           ncmsDistintos: entry.ncms.size,
           variacao: entry.aliquotasIcms.size > 1 || entry.aliquotasSt.size > 1 || entry.reducoesIcms.size > 1,
           conferenciaSt: { ...entry.st },
+          bases: withReductions(summarizeBases(entry.bases), entry.reducoesIcms),
+          variacaoBase: Object.values(summarizeBases(entry.bases)).some((summary) => summary.variacao),
           exemplos: entry.exemplos.map((example) => example.label),
           exemplosRef: entry.exemplos.map((example) => ({ documento: example.documento })),
         }));
@@ -275,6 +329,7 @@
           itens: analisados.reduce((total, doc) => total + doc.itemCount, 0),
           cenarios: cenarios.length,
           cenariosComVariacao: cenarios.filter((entry) => entry.variacao).length,
+          cenariosComVariacaoBase: cenarios.filter((entry) => entry.variacaoBase).length,
           valorTotal: analisados.reduce((total, doc) => total.add(doc.vNF), D(0)).round(2).toNumber(),
         },
         documentos: documents.slice(),
@@ -285,6 +340,52 @@
     }
 
     return { add, addFailure, result };
+  }
+
+  // Consolida a evidencia por componente: incluido / excluido / misto /
+  // nao observado (valor zero em todos os itens, logo sem evidencia).
+  function summarizeBases(bases) {
+    return Object.fromEntries(BASE_TAXES.filter((tax) => bases[tax]).map((tax) => {
+      const bucket = bases[tax];
+      const definitions = FiscalEngine.BASE_COMPONENTS[tax];
+      const componentes = definitions.map((definition) => {
+        const seen = bucket.componentes.get(definition.key) || { incluido: 0, excluido: 0 };
+        const situacao = !seen.incluido && !seen.excluido ? "nao-observado" : seen.incluido && seen.excluido ? "misto" : seen.incluido ? "incluido" : "excluido";
+        return { chave: definition.key, rotulo: definition.label, sinal: definition.sign, incluido: seen.incluido, excluido: seen.excluido, situacao };
+      });
+      const included = componentes.filter((entry) => entry.situacao === "incluido");
+      const formula = ["Mercadoria", ...included.map((entry) => `${entry.sinal < 0 ? "- " : "+ "}${entry.rotulo}`)].join(" ");
+      return [tax, {
+        itens: bucket.itens,
+        reproduzidos: bucket.itens - bucket.naoReproduzidos,
+        naoReproduzidos: bucket.naoReproduzidos,
+        arredondamento: bucket.arredondamento,
+        ambiguos: bucket.ambiguos,
+        formula,
+        naoInclui: componentes.filter((entry) => entry.situacao === "excluido").map((entry) => entry.rotulo),
+        mistos: componentes.filter((entry) => entry.situacao === "misto").map((entry) => ({ rotulo: entry.rotulo, incluido: entry.incluido, excluido: entry.excluido })),
+        naoObservados: componentes.filter((entry) => entry.situacao === "nao-observado").map((entry) => entry.rotulo),
+        variacao: componentes.some((entry) => entry.situacao === "misto"),
+      }];
+    }));
+  }
+
+  function withReductions(bases, reductions) {
+    if (bases.ICMS) bases.ICMS.reducoes = sortNumeric(reductions);
+    return bases;
+  }
+
+  // Texto curto da evidencia de base, ex.:
+  // "Mercadoria - Desconto + Frete; nao inclui IPI; misto: IPI (1 inclui, 2 excluem) [3 itens]"
+  function baseLabel(summary) {
+    if (!summary) return "";
+    const parts = [summary.reproduzidos ? summary.formula : "base nao reproduzida"];
+    if (summary.naoInclui.length) parts.push(`nao inclui ${summary.naoInclui.join(", ")}`);
+    if (summary.reducoes && summary.reducoes.length) parts[0] = `(${parts[0]}) com reducao de BC ${summary.reducoes.map((value) => `${String(value).replace(".", ",")}%`).join(" / ")}`;
+    if (summary.mistos.length) parts.push(`misto: ${summary.mistos.map((entry) => `${entry.rotulo} (${entry.incluido} ${entry.incluido === 1 ? "inclui" : "incluem"}, ${entry.excluido} ${entry.excluido === 1 ? "exclui" : "excluem"})`).join(", ")}`);
+    if (summary.naoReproduzidos && summary.reproduzidos) parts.push(`${summary.naoReproduzidos} nao reproduzido(s)`);
+    if (summary.ambiguos) parts.push(`${summary.ambiguos} ambiguo(s)`);
+    return `${parts.join("; ")} [${summary.itens} ${summary.itens === 1 ? "item" : "itens"}]`;
   }
 
   function sortNumeric(set) {
@@ -321,7 +422,7 @@
   }
 
   function scenariosCsv(result) {
-    const header = ["Cenario", ...SCENARIO_FIELDS.map((field) => field.label), "Notas", "Itens", ...SUM_FIELDS.map((field) => field.label), "Aliquotas ICMS", "Reducoes BC ICMS", "Aliquotas ST", "MVA", "NCMs (itens)", "NCMs distintos", "Variacao de aliquota", "Exemplos"];
+    const header = ["Cenario", ...SCENARIO_FIELDS.map((field) => field.label), "Notas", "Itens", ...SUM_FIELDS.map((field) => field.label), "Aliquotas ICMS", "Reducoes BC ICMS", "Aliquotas ST", "MVA", ...BASE_TAXES.map((tax) => `Base ${tax} (evidencia)`), "Variacao de base", "NCMs (itens)", "NCMs distintos", "Variacao de aliquota", "Exemplos"];
     const rows = result.cenarios.map((entry) => [
       entry.id,
       ...SCENARIO_FIELDS.map((field) => entry.chave[field.key]),
@@ -332,6 +433,8 @@
       entry.reducoesIcms.map(csvRate).join(" / "),
       entry.aliquotasSt.map(csvRate).join(" / "),
       entry.mvas.map(csvRate).join(" / "),
+      ...BASE_TAXES.map((tax) => baseLabel(entry.bases[tax])),
+      entry.variacaoBase ? "Sim" : "Nao",
       entry.ncms.map((ncm) => `${ncm.ncm} (${ncm.itens})`).join(", "),
       entry.ncmsDistintos,
       entry.variacao ? "Sim" : "Nao",
@@ -366,7 +469,7 @@
   // Com anonimizar (padrao), nomes, CNPJ/CPF, chaves e nomes de arquivo sao
   // trocados por rotulos (E1, D1, Doc 3), porque o texto vai para fora.
   // ---------------------------------------------------------------------
-  const REPORT_FORMAT_VERSION = "1";
+  const REPORT_FORMAT_VERSION = "2";
   // Skill que contem o metodo de analise (o relatorio traz dados + dicionario).
   const ANALYSIS_SKILL = "analise-fiscal-lote-leitor-xml";
   const SEVERITY_LABEL = { error: "Erro", warn: "Alerta", info: "Info" };
@@ -461,6 +564,7 @@
       `itens: ${r.itens}`,
       `cenarios: ${r.cenarios}`,
       `cenarios_com_variacao: ${r.cenariosComVariacao}`,
+      `cenarios_com_variacao_base: ${r.cenariosComVariacaoBase}`,
       `valor_total: ${D(r.valorTotal).toString(2)}`,
       `periodo_inicio: ${period ? yamlString(period.inicio) : "null"}`,
       `periodo_fim: ${period ? yamlString(period.fim) : "null"}`,
@@ -474,6 +578,7 @@
       "- **Cenario fiscal:** grupo de **itens** (nao de notas) com a mesma chave: documento, operacao, finalidade, CRT do emitente, UF origem/destino, idDest, indIEDest, indFinal, CFOP (ou codigo de servico), origem, CST/CSOSN do ICMS, modBCST (se houver ST), cBenef, CST de IPI/PIS/COFINS, CST do IBS/CBS, cClassTrib e retencao (NFS-e). Campos vazios nao se aplicam ao cenario.",
       "- **Valores observados** (aliquotas, reducao de BC, MVA, NCM) **nao** separam cenarios. Mais de uma aliquota ou reducao no mesmo cenario aparece como **variacao**: pode ser excecao legitima por NCM/UF ou erro de cadastro, e precisa de verificacao.",
       "- **MVA \"(inferida)\"** foi deduzida da propria base ST informada: e hipotese, nao conferencia independente.",
+      "- **Composicao da base (evidencia):** por tributo (ICMS, IPI, PIS, COFINS), o leitor testa quais componentes do item (frete, seguro, outras despesas, desconto, IPI e, para PIS/COFINS, o ICMS) reproduzem a base informada no XML. Cada componente fica **incluido**, **nao inclui** (presente no item, mas fora da base), **misto** (incluido em uns itens e excluido em outros: variacao a investigar) ou **nao observado** (valor zero em todos os itens: sem evidencia, precisa ser definido). E evidencia do que foi praticado, **nao** a regra correta. Itens **ambiguos** (mais de uma combinacao reproduz a base) e **nao reproduzidos** nao contam como evidencia.",
       "- **Conferencia ST por item:** `success` reproduz o XML; `hypothesis` reproduz o imposto, mas a base depende de MVA inferida; `rounding` diferenca de arredondamento; `divergent` nao reproduz; `not-checked` faltam dados.",
       "- **\"Nao conferido\"** significa que o leitor nao tinha dados ou formula comprovada para conferir; **nao** e o mesmo que correto.",
       "- **Regras (`ruleId`)** sao identificadores estaveis das validacoes do leitor (ex.: `CBENEF.AUSENTE`, `TOTAL.VPROD`).",
@@ -490,6 +595,7 @@
       ["Itens analisados", r.itens],
       ["Cenarios fiscais", r.cenarios],
       ["Cenarios com variacao de aliquota/reducao", r.cenariosComVariacao],
+      ["Cenarios com variacao de composicao de base", r.cenariosComVariacaoBase],
       ["Valor total dos documentos", brl(r.valorTotal)],
       ["Periodo de emissao", period ? `${period.inicio} a ${period.fim}` : "-"],
     ]));
@@ -515,6 +621,12 @@
     const signals = [];
     result.cenarios.filter((entry) => entry.variacao).forEach((entry) => signals.push(`**${entry.id}** tem variacao: ICMS ${pct(entry.aliquotasIcms)}${entry.reducoesIcms.length ? `, reducao ${pct(entry.reducoesIcms)}` : ""}${entry.aliquotasSt.length ? `, ST ${pct(entry.aliquotasSt)}` : ""} (CFOP ${entry.chave.cfop || "-"}, CST ${entry.chave.cstIcms || "-"}).`));
     result.cenarios.filter((entry) => entry.mvas.some((mva) => /inferida/.test(mva))).forEach((entry) => signals.push(`**${entry.id}** usa MVA inferida (${entry.mvas.join(" / ")}): a base ST nao foi conferida de forma independente.`));
+    result.cenarios.forEach((entry) => BASE_TAXES.forEach((tax) => {
+      const base = entry.bases[tax];
+      if (!base) return;
+      if (base.mistos.length) signals.push(`**${entry.id}** base de ${tax} mista: ${base.mistos.map((mix) => `${mix.rotulo} incluido em ${mix.incluido} e excluido em ${mix.excluido} item(ns)`).join("; ")}.`);
+      if (base.naoReproduzidos) signals.push(`**${entry.id}** base de ${tax} nao reproduzida em ${base.naoReproduzidos} de ${base.itens} item(ns) por nenhuma combinacao de componentes.`);
+    }));
     result.cenarios.filter((entry) => entry.conferenciaSt.divergent).forEach((entry) => signals.push(`**${entry.id}** tem ${entry.conferenciaSt.divergent} item(ns) com ICMS-ST divergente do recalculo.`));
     result.ocorrencias.filter((entry) => entry.severidade === "error").forEach((entry) => signals.push(`Erro recorrente \`${entry.ruleId}\` (${entry.titulo}) em ${entry.documentos} documento(s).`));
     const divergentTotals = countBy(analyzed.flatMap((doc) => doc.totalsDivergent || []), (label) => label);
@@ -552,6 +664,17 @@
       if (entry.mvas.length) push(`- MVA: ${entry.mvas.join(" / ")}`);
       const st = Object.entries(entry.conferenciaSt);
       if (st.length) push(`- Conferencia ST (itens): ${st.map(([status, count]) => `${status}: ${count}`).join(", ")}`);
+      const bases = BASE_TAXES.filter((tax) => entry.bases[tax]);
+      if (bases.length) {
+        push("", "**Composicao da base (evidencia)**", "");
+        bases.forEach((tax) => {
+          const base = entry.bases[tax];
+          const details = [];
+          if (base.naoObservados.length) details.push(`nao observado: ${base.naoObservados.join(", ")}`);
+          push(`- ${tax}: ${baseLabel(base)}${details.length ? ` (${details.join("; ")})` : ""}`);
+        });
+        push("");
+      }
       if (entry.ncms.length) push(`- NCMs (itens): ${entry.ncms.map((ncm) => `${ncm.ncm} (${ncm.itens})`).join(", ")}${entry.ncmsDistintos > entry.ncms.length ? ` e mais ${entry.ncmsDistintos - entry.ncms.length}` : ""}`);
       push(`- Exemplos: ${entry.exemplosRef.map((ref) => docRef(ref.documento)).join("; ") || "-"}`, "");
     });
@@ -582,6 +705,8 @@
         aliquotasSt: entry.aliquotasSt,
         mvas: entry.mvas,
         conferenciaSt: entry.conferenciaSt,
+        bases: entry.bases,
+        variacaoBase: entry.variacaoBase,
         ncms: entry.ncms,
         variacao: entry.variacao,
       })),
@@ -592,5 +717,5 @@
     return lines.join("\n");
   }
 
-  return { SCENARIO_FIELDS, SUM_FIELDS, createBatch, analyzeBatch, scenariosCsv, occurrencesCsv, documentsCsv, batchMarkdown, localIsoString, REPORT_FORMAT_VERSION, ANALYSIS_SKILL };
+  return { SCENARIO_FIELDS, SUM_FIELDS, createBatch, analyzeBatch, scenariosCsv, occurrencesCsv, documentsCsv, batchMarkdown, localIsoString, baseLabel, BASE_TAXES, REPORT_FORMAT_VERSION, ANALYSIS_SKILL };
 });

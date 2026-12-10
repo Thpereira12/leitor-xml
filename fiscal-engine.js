@@ -119,16 +119,33 @@
     return { xml: output(xmlValue), calculated: output(calculatedValue), difference: output(difference), absoluteDifference: output(absolute), classification };
   }
 
+  // Componentes candidatos da base, por tributo. `standard` indica a inclusao
+  // mais comum e so serve para desempatar candidatos com a mesma diferenca.
+  // Nao e regra fiscal: a evidencia vem sempre do valor informado no XML.
   const componentDefinitions = [
-    { key: "discount", label: "Desconto", sign: -1, optional: true },
-    { key: "freight", label: "Frete", sign: 1, optional: true },
-    { key: "insurance", label: "Seguro", sign: 1, optional: true },
-    { key: "other", label: "Outras despesas", sign: 1, optional: true },
-    { key: "ipi", label: "IPI", sign: 1, optional: true },
+    { key: "discount", label: "Desconto", sign: -1, optional: true, standard: true },
+    { key: "freight", label: "Frete", sign: 1, optional: true, standard: true },
+    { key: "insurance", label: "Seguro", sign: 1, optional: true, standard: true },
+    { key: "other", label: "Outras despesas", sign: 1, optional: true, standard: true },
+    { key: "ipi", label: "IPI", sign: 1, optional: true, standard: false },
   ];
 
-  function compositionCandidates(values) {
-    const active = componentDefinitions.filter((entry) => !D(values[entry.key]).isZero());
+  const BASE_COMPONENTS = {
+    ICMS: componentDefinitions,
+    IPI: componentDefinitions.filter((entry) => entry.key !== "ipi"),
+    PIS: [
+      { key: "discount", label: "Desconto", sign: -1, optional: true, standard: true },
+      { key: "freight", label: "Frete", sign: 1, optional: true, standard: false },
+      { key: "insurance", label: "Seguro", sign: 1, optional: true, standard: false },
+      { key: "other", label: "Outras despesas", sign: 1, optional: true, standard: false },
+      { key: "ipi", label: "IPI", sign: 1, optional: true, standard: false },
+      { key: "icms", label: "ICMS", sign: -1, optional: true, standard: false },
+    ],
+  };
+  BASE_COMPONENTS.COFINS = BASE_COMPONENTS.PIS;
+
+  function compositionCandidates(values, definitions) {
+    const active = (definitions || componentDefinitions).filter((entry) => !D(values[entry.key]).isZero());
     const candidates = [];
     for (let mask = 0; mask < (1 << active.length); mask += 1) {
       let total = D(values.product);
@@ -138,7 +155,7 @@
         if (included) total = entry.sign > 0 ? total.add(values[entry.key]) : total.sub(values[entry.key]);
         components.push({ ...entry, included, amount: output(values[entry.key]) });
       });
-      const standardMatches = active.reduce((score, entry, index) => score + (Boolean(mask & (1 << index)) === (entry.key !== "ipi") ? 1 : 0), 0);
+      const standardMatches = active.reduce((score, entry, index) => score + (Boolean(mask & (1 << index)) === entry.standard ? 1 : 0), 0);
       candidates.push({ total, components, standardMatches });
     }
     return candidates;
@@ -150,8 +167,8 @@
     return "low";
   }
 
-  function chooseComposition(values, target, transform) {
-    const ranked = compositionCandidates(values).map((candidate) => {
+  function chooseComposition(values, target, transform, definitions) {
+    const ranked = compositionCandidates(values, definitions).map((candidate) => {
       const transformed = transform ? transform(candidate.total) : candidate.total;
       const comparison = compareFiscalValues(target, transformed);
       return { ...candidate, transformed, comparison };
@@ -168,6 +185,34 @@
       comparison: best.comparison,
       confidence: confidenceFor(best.comparison, tied),
       alternativesWithSameDifference: tied,
+    };
+  }
+
+  // Evidencia da composicao da base de um tributo num item.
+  // input: { tax: "ICMS"|"IPI"|"PIS"|"COFINS", values: { product, discount,
+  //   freight, insurance, other, ipi, icms }, base (vBC informado), reduction (%) }
+  // Retorna a combinacao de componentes que reproduz a base informada, a
+  // formula em texto, os componentes presentes mas excluidos e a confianca.
+  function analyzeBaseComposition(input) {
+    const definitions = BASE_COMPONENTS[input.tax] || componentDefinitions;
+    const reduction = D(input.reduction || 0);
+    const factor = D(1).sub(percentFactor(reduction));
+    const transform = reduction.isZero() ? null : (total) => total.mul(factor).round(2);
+    const result = chooseComposition(input.values, input.base || 0, transform, definitions);
+    const formula = result.components.map((entry, index) => `${index === 0 ? "" : entry.sign < 0 ? " - " : " + "}${entry.label}`).join("");
+    return {
+      tax: input.tax,
+      formula: reduction.isZero() ? formula : `(${formula}) x (1 - ${reduction.toString()}%)`,
+      included: result.components.map((entry) => entry.key),
+      excluded: result.excludedComponents.map((entry) => entry.key),
+      excludedLabels: result.excludedComponents.map((entry) => entry.label),
+      reduction: reduction.toString(),
+      classification: result.comparison.classification,
+      confidence: result.confidence,
+      ambiguous: result.alternativesWithSameDifference > 1,
+      calculated: result.transformed,
+      xml: result.xml,
+      difference: result.comparison.difference,
     };
   }
 
@@ -393,5 +438,5 @@
     return checks;
   }
 
-  return { Decimal, ST_MODES, stModeInfo, totalCheck, checkProductTotal, checkNfseTotals, compareFiscalValues, analyzeIcmsBaseComposition, calculateOwnIcms, analyzeIcmsStBaseComposition, calculateIcmsSt, calculateMvaAdjusted, inferMva, reverseCalculateOwnIcmsFromSt, generateIcmsStExplanation, parseFiscalDate, isSemCbenefDeactivatedAt, SP_CBENEF_DEACTIVATION_DATE };
+  return { Decimal, BASE_COMPONENTS, analyzeBaseComposition, ST_MODES, stModeInfo, totalCheck, checkProductTotal, checkNfseTotals, compareFiscalValues, analyzeIcmsBaseComposition, calculateOwnIcms, analyzeIcmsStBaseComposition, calculateIcmsSt, calculateMvaAdjusted, inferMva, reverseCalculateOwnIcmsFromSt, generateIcmsStExplanation, parseFiscalDate, isSemCbenefDeactivatedAt, SP_CBENEF_DEACTIVATION_DATE };
 });

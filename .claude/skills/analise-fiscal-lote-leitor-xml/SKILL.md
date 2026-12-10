@@ -1,8 +1,8 @@
 ---
 name: analise-fiscal-lote-leitor-xml
 description: Analisa o relatório .md de lote do Leitor XML Fiscal (tipo relatorio-lote-leitor-xml) e entrega diagnóstico dos cenários fiscais e sugestão de configuração Protheus (CFGTRIB/TES).
-versao: 1.0.0
-formatos_relatorio: [1]
+versao: 1.1.0
+formatos_relatorio: [1, 2]
 ---
 
 # Análise fiscal do relatório de lote do Leitor XML
@@ -41,9 +41,14 @@ Use quando o usuário enviar ou apontar um arquivo `.md` gerado pela aba **Lote*
    - **IPI, PIS e COFINS:** coerência dos CST com a operação.
    - **IBS/CBS:** CST e cClassTrib compatíveis com o período de emissão e o regime.
    - **Variação:** liste as alíquotas e reduções observadas e os NCMs, e levante as hipóteses (exceção legítima por NCM/benefício ou erro de cadastro).
+   - **Composição da base** (relatório formato 2 ou superior, bloco "Composição da base (evidência)"): use como ponto de partida da fórmula de base de cada tributo no Configurador.
+     - **incluído / não inclui:** é o que a nota praticou. Confirme se está de acordo com a legislação antes de transformar em regra (ex.: IPI na base do ICMS depende do destinatário e da operação; exclusão do ICMS da base de PIS/COFINS).
+     - **misto:** o mesmo componente entra em uns itens e não em outros dentro do cenário. Trate como **ponto crítico**: é erro de cadastro ou falta um campo na chave que separe os casos (ex.: consumidor final). Diga qual.
+     - **não observado:** não há evidência (valor zero em todos os itens). A regra precisa definir o componente; registre como pendência.
+     - **não reproduzido / ambíguo:** sem evidência confiável para esses itens. Não conclua a partir deles.
 4. **Erros e alertas recorrentes:** agrupe por causa provável (cadastro de produto, cadastro de participante, configuração fiscal, emissão).
 5. **Sugestão de configuração no Protheus** por cenário, como **proposta revisável**:
-   - O que o cenário indica para o perfil/regra no CFGTRIB (tributo, CST, base, alíquota observada e exceções por NCM).
+   - O que o cenário indica para o perfil/regra no CFGTRIB (tributo, CST, **fórmula de base a partir da evidência de composição**, alíquota observada e exceções por NCM).
    - O que depende da TES (CFOP, geração de livro e financeiro) sem atribuir a ela a determinação do tributo.
    - Os dados que faltam para fechar a regra.
 
@@ -71,3 +76,4 @@ Se o usuário pedir um documento para guardar, gere a análise como documento. C
 | Versão | Data | Mudança |
 |---|---|---|
 | 1.0.0 | 2026-12-09 | Versão inicial: validação da entrada, princípios, roteiro por cenário, proposta CFGTRIB/TES e formato da resposta. Compatível com o relatório formato 1. |
+| 1.1.0 | 2026-12-09 | Suporte ao relatório formato 2: análise da composição da base por tributo (incluído, não inclui, misto, não observado) como ponto de partida da fórmula no Configurador. |

@@ -117,7 +117,8 @@ test("relatorio .md tem front matter, secoes na ordem e JSON valido", () => {
   const md = markdown();
   const front = md.split("---\n")[1];
   assert.match(front, /^tipo: relatorio-lote-leitor-xml$/m);
-  assert.match(front, /^formato_versao: 1$/m);
+  assert.match(front, new RegExp(`^formato_versao: ${BatchAnalyzer.REPORT_FORMAT_VERSION}$`, "m"));
+  assert.match(front, /^cenarios_com_variacao_base: \d+$/m);
   assert.match(front, /^anonimizado: true$/m);
   assert.match(front, /^periodo_inicio: "\d{4}-\d{2}-\d{2}"$/m);
   for (const line of front.trim().split("\n")) assert.match(line, /^[a-z_]+: /, line);

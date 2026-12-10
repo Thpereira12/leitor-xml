@@ -1096,3 +1096,8 @@ td .batch-sub {
   color: var(--muted);
   cursor: pointer;
 }
+
+th.batch-base,
+td.batch-base {
+  min-width: 320px;
+}
