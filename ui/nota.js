@@ -10,6 +10,18 @@ const abaCorrente = () => ABAS.find((a) => a.id === abaAtual);
 const ehNfse = () => M && M.tipo === "nfse";
 const nomeNota = (m) => `${m.tipo === "nfse" ? "NFS-e" : "NF"} ${m.nota.numero}${m.nota.serie ? `/${m.nota.serie}` : ""}`;
 
+// Linha abaixo do nome: nome fantasia (se diferente), CNPJ/CPF e indicador
+function formatarDoc(d) {
+  const s = String(d || "").replace(/\D/g, "");
+  if (s.length === 14) return s.replace(/^(\d{2})(\d{3})(\d{3})(\d{4})(\d{2})$/, "$1.$2.$3/$4-$5");
+  if (s.length === 11) return s.replace(/^(\d{3})(\d{3})(\d{3})(\d{2})$/, "$1.$2.$3-$4");
+  return d || "";
+}
+function linhaParte(p, extra) {
+  const partes = [p.fantasia && p.fantasia.toUpperCase() !== String(p.nome).toUpperCase() ? p.fantasia : "", formatarDoc(p.doc), extra].filter(Boolean);
+  return partes.length ? `<span class="apagado parte-linha">${partes.map(esc).join(" · ")}</span>` : "";
+}
+
 // ---------- Pecas da composicao da base (evidencia do batch-analyzer) ----------
 function pecasBase(b) {
   const p = (cls, r, extra = "") => {
@@ -76,8 +88,8 @@ RENDER["nota-geral"] = (el) => {
         <div><small>Emissao</small><b>${esc(dataBr(n.emissao))}</b></div>
         <div><small>Valor da nota</small><b class="num">${brl(t.vNF)}</b></div>
         <div><small>Operacao</small><b>${n.emitente.uf ? `<span class="uf">${esc(n.emitente.uf)}</span> ` : ""}${esc((n.operacao || "-").toLowerCase())}${n.idDest ? ` ${esc(ROT_IDDEST[n.idDest] || "")}` : ""}${n.destinatario.uf ? ` <span class="uf">${esc(n.destinatario.uf)}</span>` : ""}</b></div>
-        <div class="largo"><small>${ehNfse() ? "Prestador" : "Emitente"}</small><b>${esc(n.emitente.nome)}</b>${n.emitente.crt ? ` <span class="apagado">CRT ${esc(n.emitente.crt)}</span>` : ""}</div>
-        <div class="largo"><small>${ehNfse() ? "Tomador" : "Destinatario"}</small><b>${esc(n.destinatario.nome)}</b>${n.destinatario.ieIndicador ? ` <span class="apagado">${esc(ROT_IND_IE[n.destinatario.ieIndicador] || "")}</span>` : ""}</div>
+        <div class="largo parte-fato"><small>${ehNfse() ? "Prestador" : "Emitente"}</small><b>${esc(n.emitente.nome)}</b>${linhaParte(n.emitente, n.emitente.crt ? `CRT ${n.emitente.crt}` : "")}</div>
+        <div class="largo parte-fato"><small>${ehNfse() ? "Tomador" : "Destinatario"}</small><b>${esc(n.destinatario.nome)}</b>${linhaParte(n.destinatario, ROT_IND_IE[n.destinatario.ieIndicador] || "")}</div>
         <div class="chips inteiro" id="chipsSev"></div>
       </div>
     </section>
@@ -436,7 +448,7 @@ RENDER["nota-importacao"] = (el) => {
 RENDER["nota-partes"] = (el) => {
   const n = M.nota;
   const parte = (titulo, p, linhas) => `<section class="bloco"><header><h2>${titulo}</h2></header><div class="corpo">
-    <div class="parte-nome">${esc(p.nome)}</div><div class="apagado parte-doc"><code>${esc(p.doc || "sem documento")}</code></div>
+    <div class="parte-nome">${esc(p.nome)}</div><div class="apagado parte-doc">${p.fantasia && p.fantasia.toUpperCase() !== String(p.nome).toUpperCase() ? `${esc(p.fantasia)} · ` : ""}<code>${esc(formatarDoc(p.doc) || "sem documento")}</code></div>
     <div class="chaveg duas-col">${linhas.map(([k, v]) => `<div><small>${k}</small><b>${esc(v || "-")}</b></div>`).join("")}</div></div></section>`;
   el.innerHTML = `
     <div class="titulo"><h1>Partes</h1><p>Quem emitiu, quem recebeu e os indicadores que mudam a tributacao.</p></div>

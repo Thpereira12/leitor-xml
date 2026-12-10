@@ -62,7 +62,7 @@ const sujas = () => [...renderizadas].forEach((k) => renderizadas.delete(k));
 function renderMenu() {
   document.querySelectorAll(".modo button").forEach((b) => b.setAttribute("aria-pressed", b.dataset.modo === ESTADO.modo));
   $("menuContexto").innerHTML = ESTADO.modo === "nota"
-    ? (M ? `<small>Nota em analise</small><b>${M.tipo === "nfse" ? "NFS-e" : "NF"} ${esc(M.nota.numero)}${M.nota.serie ? `/${esc(M.nota.serie)}` : ""} · ${esc(M.nota.emitente.nome)}</b>` : `<small>Nenhuma nota aberta</small><b>Cole ou abra um XML</b>`)
+    ? (M ? `<small>Nota em analise</small><b title="${esc(M.nota.emitente.nome)}">${M.tipo === "nfse" ? "NFS-e" : "NF"} ${esc(M.nota.numero)}${M.nota.serie ? `/${esc(M.nota.serie)}` : ""} · ${esc(M.nota.emitente.nome)}</b>` : `<small>Nenhuma nota aberta</small><b>Cole ou abra um XML</b>`)
     : (LOTE ? `<small>Lote em analise</small><b>${esc(LOTE.nome)}</b>` : `<small>Nenhum lote</small><b>Selecione varios XMLs</b>`);
   $("menuLista").innerHTML = MENU[ESTADO.modo].map((m) => {
     const b = m.badge ? m.badge() : null;

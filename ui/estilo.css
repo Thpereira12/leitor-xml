@@ -522,3 +522,8 @@ body.soltando::after { content: "Solte os XMLs para analisar"; position: fixed; 
   .fatos .largo { grid-column: 1 / -1; }
   .link-classico { display: none; }
 }
+.parte-fato b { display: block; overflow-wrap: anywhere; }
+.parte-linha { display: block; font-size: 12.5px; margin-top: 2px; }
+/* nome do emitente inteiro no menu: quebra em ate duas linhas em vez de cortar */
+.contexto { white-space: normal; }
+.contexto b { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; text-overflow: clip; overflow-wrap: anywhere; }
