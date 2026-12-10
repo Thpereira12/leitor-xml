@@ -1005,3 +1005,81 @@ tr.tax-warning td {
 .calc-line { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; border-bottom: 1px dashed var(--line); padding-bottom: 6px; }
 .calc-line small { display: block; color: var(--muted); }
 .calc-line.is-divergent strong { color: var(--danger); }
+
+/* ---------- Analise em lote ---------- */
+.batch-note {
+  margin: 0 16px 12px;
+  color: var(--muted);
+  font-size: 0.86rem;
+}
+
+.batch-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  padding: 0 16px 12px;
+}
+
+.panel-header .batch-actions {
+  padding: 0;
+}
+
+.batch-actions label {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--control-height);
+  padding: 0 14px;
+  border: 1px solid transparent;
+  border-radius: var(--radius);
+  font-weight: 800;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.batch-actions label.primary-button:hover {
+  background: var(--accent-strong);
+}
+
+.batch-actions label.secondary {
+  background: var(--surface-muted);
+  color: var(--ink);
+  border-color: var(--line);
+}
+
+.batch-actions label.secondary:hover {
+  background: #ebcfb8;
+}
+
+.batch-actions button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.batch-progress {
+  display: block;
+  width: calc(100% - 32px);
+  margin: 0 16px 12px;
+}
+
+.batch-progress[hidden] {
+  display: none;
+}
+
+#batchKpis {
+  margin: 0 16px 16px;
+}
+
+#batchKpis:empty {
+  display: none;
+}
+
+tr.batch-variation td {
+  background: #fff8e4;
+}
+
+td .batch-sub {
+  display: block;
+  color: var(--muted);
+  font-size: 0.78rem;
+}

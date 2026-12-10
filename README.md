@@ -23,6 +23,8 @@ Aplicacao estatica para analisar XML de NF-e e NFS-e direto no navegador.
 
 Abra `index.html` no navegador e selecione ou cole o XML da NF-e ou NFS-e.
 
+Para analisar varias notas, use a aba **Lote**: selecione varios XMLs ou uma pasta. O leitor agrupa os itens em cenarios fiscais (CFOP, CST, cBenef, UF, IBS/CBS...), soma valores, mostra as aliquotas observadas e agrega as ocorrencias por regra. Tudo roda no navegador; os resultados podem ser exportados em CSV para o Excel. Pelo terminal: `node scripts/lote.js <pasta-com-xmls>`.
+
 ## Formula de conferencia
 
 O calculo esperado usa os campos do grupo `ICMSTot`:
@@ -60,7 +62,9 @@ Entre os alertas locais estao caracteres invalidos para XML 1.0, entidades XML n
 | `fiscal-engine.js` | Aritmetica decimal exata, ICMS/ICMS-ST e conferencias de totais |
 | `ibs-cbs-engine.js` | Regras do IBS, da CBS e do Imposto Seletivo |
 | `xml-analyzer.js` | Nucleo sem interface: parse, modelo da nota, validacoes, ocorrencias e relatorio |
-| `app.js` | Interface (abas, filtros, exportacao) |
+| `batch-analyzer.js` | Analise em lote: cenarios fiscais por item, ocorrencias por regra, duplicatas e CSV |
+| `app.js` / `batch-ui.js` | Interface (nota unica / aba Lote) |
+| `scripts/lote.js` | Analise em lote pelo terminal (opcional, requer Node) |
 
 O nucleo roda no navegador (`DOMParser` nativo) e no Node (`@xmldom/xmldom`):
 

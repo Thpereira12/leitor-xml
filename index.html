@@ -110,6 +110,7 @@
           <button class="tab" type="button" data-tab="import">Importacao</button>
           <button class="tab" type="button" data-tab="parties">Partes</button>
           <button class="tab" type="button" data-tab="report">Relatorio</button>
+          <button class="tab" type="button" data-tab="batch">Lote</button>
         </nav>
 
         <section id="overview" class="tab-panel active">
@@ -266,6 +267,49 @@
             <pre id="reportText" class="report-view">Aguardando analise.</pre>
           </div>
         </section>
+
+        <section id="batch" class="tab-panel">
+          <div class="panel-card">
+            <div class="panel-header">
+              <h3>Analise em lote</h3>
+              <span id="batchStatus">Selecione varios XMLs ou uma pasta</span>
+            </div>
+            <p class="batch-note">Os arquivos sao processados neste navegador. Nenhum XML e enviado para servidor.</p>
+            <div class="batch-actions">
+              <label class="primary-button" for="batchFiles">Selecionar XMLs</label>
+              <input id="batchFiles" class="file-input" type="file" accept=".xml,text/xml,application/xml" multiple />
+              <label class="secondary batch-label" for="batchFolder">Selecionar pasta</label>
+              <input id="batchFolder" class="file-input" type="file" webkitdirectory directory multiple />
+              <button id="batchClearBtn" type="button" class="secondary">Limpar lote</button>
+            </div>
+            <progress id="batchProgress" class="batch-progress" max="1" value="0" hidden></progress>
+            <div id="batchKpis" class="metrics-grid"></div>
+          </div>
+
+          <div class="panel-card">
+            <div class="panel-header">
+              <h3>Cenarios fiscais</h3>
+              <div class="batch-actions">
+                <span id="batchScenarioSummary">-</span>
+                <button id="batchExportScenarios" type="button" class="secondary" disabled>Exportar cenarios (CSV)</button>
+              </div>
+            </div>
+            <p class="batch-note">Um cenario agrupa itens com a mesma chave fiscal. Aliquotas, reducao, MVA e NCM nao separam cenarios: aparecem como valores observados, e mais de uma aliquota no mesmo cenario e marcada como variacao.</p>
+            <div id="batchScenarios" class="table-wrap"></div>
+          </div>
+
+          <div class="panel-card">
+            <div class="panel-header">
+              <h3>Ocorrencias por regra</h3>
+              <div class="batch-actions">
+                <button id="batchExportOccurrences" type="button" class="secondary" disabled>Exportar ocorrencias (CSV)</button>
+                <button id="batchExportDocuments" type="button" class="secondary" disabled>Exportar documentos (CSV)</button>
+              </div>
+            </div>
+            <div id="batchOccurrences" class="table-wrap"></div>
+            <div id="batchFailures" class="validation-list"></div>
+          </div>
+        </section>
       </section>
     </main>
 
@@ -278,6 +322,8 @@
     <script src="fiscal-engine.js"></script>
     <script src="ibs-cbs-engine.js"></script>
     <script src="xml-analyzer.js"></script>
+    <script src="batch-analyzer.js"></script>
     <script src="app.js"></script>
+    <script src="batch-ui.js"></script>
   </body>
 </html>
