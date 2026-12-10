@@ -1,0 +1,1747 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Leitor Fiscal · conceito 3 completo</title>
+<link rel="icon" type="image/png" href="data:image/png;base64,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" />
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/onest@5/400.css" />
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/onest@5/600.css" />
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/onest@5/700.css" />
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/jetbrains-mono@5/400.css" />
+<style>
+:root {
+  --torra: #33251c;
+  --torra-2: #46342a;
+  --torra-3: #5a4537;
+  --creme: #fbf8f4;
+  --branco: #ffffff;
+  --tinta: #2a1f18;
+  --apagado: #85766a;
+  --linha: #eadfd3;
+  --brasa: #f0a35e;
+  --brasa-forte: #c76a1e;
+  --brasa-fundo: #fff3e6;
+  --inc: #2f7d63; --inc-f: #e2f1ea;
+  --exc: #6f625a; --exc-f: #f1ebe5;
+  --mix: #93590a; --mix-f: #fcefd2;
+  --err: #a8261c; --err-f: #fbe7e4;
+  --nav: 236px;
+  --nav-rail: 68px;
+  --sans: "Onest", "Segoe UI", system-ui, sans-serif;
+  --mono: "JetBrains Mono", "Cascadia Mono", Consolas, monospace;
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body { margin: 0; background: var(--creme); color: var(--tinta); font: 14px/1.45 var(--sans); }
+button { font: inherit; color: inherit; cursor: pointer; }
+:focus-visible { outline: 2px solid var(--brasa-forte); outline-offset: 2px; }
+code { font-family: var(--mono); font-size: 0.86em; }
+.num { font-variant-numeric: tabular-nums; }
+
+/* ---------- Estrutura e menu retratil ---------- */
+.app { display: grid; grid-template-columns: var(--nav) minmax(0, 1fr); min-height: 100vh; transition: grid-template-columns .25s ease; background: linear-gradient(to right, var(--torra) var(--nav), var(--creme) var(--nav)); }
+body.recolhido .app { grid-template-columns: var(--nav-rail) minmax(0, 1fr); background: linear-gradient(to right, var(--torra) var(--nav-rail), var(--creme) var(--nav-rail)); }
+nav.menu { position: sticky; top: 0; height: 100vh; width: var(--nav); background: var(--torra); color: #eadccd; padding: 16px 12px; display: flex; flex-direction: column; gap: 14px; z-index: 30; transition: width .25s ease, box-shadow .25s; overflow: hidden; }
+body.recolhido nav.menu { width: var(--nav-rail); }
+body.recolhido.espiar nav.menu { width: var(--nav); box-shadow: 12px 0 30px rgba(42, 31, 24, 0.25); }
+.menu .topo-menu { display: flex; align-items: center; gap: 10px; padding: 2px 6px; min-height: 30px; }
+.menu .logo { width: 34px; height: 34px; flex: none; border-radius: 10px; background: var(--creme); display: grid; place-items: center; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .15); }
+.menu .logo img { display: block; width: 26px; height: 26px; }
+.menu .nome { font-weight: 700; color: #fff; white-space: nowrap; }
+.menu .alfinete { margin-left: auto; background: none; border: 1px solid var(--torra-3); color: #c9b8a7; border-radius: 8px; width: 28px; height: 28px; display: grid; place-items: center; flex: none; }
+.menu .alfinete[aria-pressed="true"] { background: var(--brasa); color: var(--torra); border-color: var(--brasa); }
+.modo { display: grid; grid-template-columns: 1fr 1fr; background: var(--torra-2); border-radius: 10px; padding: 3px; gap: 3px; }
+.modo button { border: 0; background: none; color: #c9b8a7; border-radius: 8px; padding: 6px 4px; font-weight: 600; white-space: nowrap; }
+.modo button[aria-pressed="true"] { background: var(--creme); color: var(--tinta); }
+.contexto { background: var(--torra-2); border-radius: 12px; padding: 9px 11px; white-space: nowrap; }
+.contexto small { color: #b9a796; display: block; }
+.contexto b { color: #fff; display: block; overflow: hidden; text-overflow: ellipsis; }
+.menu ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px; }
+.menu li button { width: 100%; text-align: left; background: none; border: 0; color: inherit; padding: 8px 10px; border-radius: 9px; display: grid; grid-template-columns: 22px 1fr auto; gap: 10px; align-items: center; white-space: nowrap; }
+.menu li button:hover { background: rgba(255, 255, 255, 0.05); }
+.menu li button[aria-current="page"] { background: var(--torra-2); color: #fff; box-shadow: inset 3px 0 0 var(--brasa); }
+.menu li svg { width: 20px; height: 20px; stroke: currentColor; fill: none; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+.menu .badge { font-size: 12px; color: #b9a796; font-variant-numeric: tabular-nums; }
+.menu .badge.alerta { background: var(--brasa); color: var(--torra); border-radius: 999px; padding: 0 7px; font-weight: 700; }
+.menu .grupo-titulo { color: #9c8a7a; font-size: 12px; padding: 6px 10px 2px; white-space: nowrap; }
+.menu .rodape { margin-top: auto; border: 1.5px dashed var(--torra-3); border-radius: 12px; padding: 12px; text-align: center; color: #c9b8a7; font-size: 13px; white-space: nowrap; }
+.menu .rodape b { display: block; color: #fff; }
+/* no trilho, so os icones */
+body.recolhido:not(.espiar) .menu .nome,
+body.recolhido:not(.espiar) .menu .alfinete,
+body.recolhido:not(.espiar) .menu .contexto,
+body.recolhido:not(.espiar) .menu .grupo-titulo,
+body.recolhido:not(.espiar) .menu .rotulo,
+body.recolhido:not(.espiar) .menu .badge:not(.alerta),
+body.recolhido:not(.espiar) .menu .rodape { display: none; }
+body.recolhido:not(.espiar) .modo { grid-template-columns: 1fr; }
+body.recolhido:not(.espiar) .modo button { font-size: 11px; padding: 5px 0; }
+body.recolhido:not(.espiar) .menu li button { grid-template-columns: 22px; justify-content: center; position: relative; }
+body.recolhido:not(.espiar) .menu .badge.alerta { position: absolute; top: 2px; right: 4px; font-size: 10px; padding: 0 5px; }
+
+/* ---------- Barra de contexto: nunca some ---------- */
+.contexto-barra { position: sticky; top: 0; z-index: 20; display: flex; align-items: center; gap: 12px; padding: 12px 28px; background: rgba(251, 248, 244, 0.92); backdrop-filter: blur(8px); border-bottom: 1px solid transparent; transition: border-color .2s, padding .2s; }
+body.rolou .contexto-barra { border-bottom-color: var(--linha); padding-top: 8px; padding-bottom: 8px; }
+.contexto-barra .trilha { color: var(--apagado); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.contexto-barra .trilha b { color: var(--tinta); }
+.selo { display: inline-flex; align-items: center; gap: 6px; border-radius: 999px; padding: 3px 10px; font-size: 13px; font-weight: 600; white-space: nowrap; }
+.selo.err { background: var(--err-f); color: var(--err); }
+.selo.warn { background: var(--mix-f); color: var(--mix); }
+.selo.ok { background: var(--inc-f); color: var(--inc); }
+.contexto-barra .direita { margin-left: auto; display: flex; gap: 8px; }
+.btn { border: 1px solid var(--linha); background: var(--branco); border-radius: 10px; padding: 7px 12px; white-space: nowrap; }
+.btn:hover { border-color: var(--brasa); }
+.btn.forte { background: var(--tinta); border-color: var(--tinta); color: #fff; }
+.btn kbd, kbd { font-family: var(--mono); font-size: 11px; border: 1px solid var(--linha); border-bottom-width: 2px; border-radius: 4px; padding: 0 4px; color: var(--apagado); background: var(--branco); }
+.btn kbd { margin-left: 6px; }
+
+main.conteudo { min-width: 0; }
+.tela { padding: 8px 28px 60px; display: none; }
+.tela.ativa { display: block; animation: entra .18s ease; }
+@keyframes entra { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
+.tela > .titulo { display: flex; flex-wrap: wrap; align-items: baseline; gap: 12px; margin: 10px 0 16px; }
+.tela > .titulo h1 { margin: 0; font-size: 24px; letter-spacing: -0.02em; }
+.tela > .titulo p { margin: 0; color: var(--apagado); }
+
+/* ---------- Blocos genericos ---------- */
+.bloco { background: var(--branco); border: 1px solid var(--linha); border-radius: 16px; }
+.bloco > header { display: flex; flex-wrap: wrap; align-items: baseline; gap: 10px; padding: 16px 18px 8px; }
+.bloco h2 { margin: 0; font-size: 16px; }
+.bloco header p { margin: 0; color: var(--apagado); font-size: 13px; }
+.bloco header .acao { margin-left: auto; }
+.bloco .corpo { padding: 0 18px 18px; }
+.duas { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); gap: 20px; align-items: start; }
+.duas.iguais { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.duas.cenarios-grade { grid-template-columns: minmax(0, .95fr) minmax(0, 1.25fr); }
+.pilha { display: grid; gap: 20px; }
+.chip { border: 1px solid var(--linha); background: var(--branco); border-radius: 999px; padding: 4px 10px; font-size: 13px; white-space: nowrap; }
+.chip b { font-variant-numeric: tabular-nums; }
+.chip.alerta { border-color: #f1cf8f; background: var(--mix-f); color: var(--mix); }
+.chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.filtros { display: flex; flex-wrap: wrap; gap: 6px; }
+.filtros button { border: 1px solid var(--linha); background: var(--creme); border-radius: 999px; padding: 3px 11px; font-size: 13px; }
+.filtros button[aria-pressed="true"] { background: var(--tinta); color: #fff; border-color: var(--tinta); }
+.vazio { padding: 28px 18px; color: var(--apagado); text-align: center; }
+.vazio b { display: block; color: var(--tinta); font-size: 15px; margin-bottom: 4px; }
+.sev { display: inline-block; font-size: 12px; font-weight: 600; border-radius: 6px; padding: 2px 7px; white-space: nowrap; }
+.sev.err { background: var(--err-f); color: var(--err); }
+.sev.warn { background: var(--mix-f); color: var(--mix); }
+.sev.info { background: var(--exc-f); color: var(--exc); }
+.sev.ok { background: var(--inc-f); color: var(--inc); }
+table.tab { width: 100%; border-collapse: collapse; }
+.tab th { text-align: left; font-weight: 400; color: var(--apagado); font-size: 13px; padding: 8px 10px; border-bottom: 1px solid var(--linha); white-space: nowrap; }
+.tab td { padding: 9px 10px; border-bottom: 1px solid var(--linha); vertical-align: top; }
+.tab td.dir, .tab th.dir { text-align: right; font-variant-numeric: tabular-nums; }
+.tab tbody tr.clicavel { cursor: pointer; }
+.tab tbody tr.clicavel:hover { background: var(--creme); }
+.rolavel { overflow-x: auto; }
+
+/* ---------- Nota: veredito ---------- */
+.veredito { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 24px; align-items: center; padding: 18px 20px; }
+.carimbo { position: relative; padding: 12px 18px 10px; border: 3px solid var(--err); border-radius: 12px; color: var(--err); background: var(--err-f); transform: rotate(-2deg); }
+.carimbo::after { content: ""; position: absolute; inset: 4px; border: 1px solid currentColor; border-radius: 7px; opacity: 0.45; }
+.carimbo strong { display: block; font-size: 26px; line-height: 1.05; letter-spacing: -0.02em; }
+.carimbo span { font-size: 13px; color: var(--apagado); }
+.fatos { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px 22px; }
+.fatos small { display: block; color: var(--apagado); font-size: 12px; }
+.fatos b { font-size: 15px; }
+.uf { display: inline-grid; place-items: center; min-width: 30px; height: 22px; border-radius: 5px; background: var(--creme); border: 1px solid var(--linha); font-size: 12px; font-weight: 700; padding: 0 4px; }
+
+/* fila de atencao */
+.fila { list-style: none; margin: 0; padding: 0 8px 8px; }
+.fila li { display: grid; grid-template-columns: 5px minmax(0, 1fr) auto; gap: 14px; align-items: center; padding: 11px 10px 11px 6px; border-radius: 11px; cursor: pointer; }
+.fila li + li { border-top: 1px solid var(--linha); }
+.fila li:hover, .fila li.ativo { background: var(--brasa-fundo); border-top-color: transparent; }
+.fila li.ativo + li, .fila li:hover + li { border-top-color: transparent; }
+.fila .faixa { align-self: stretch; border-radius: 3px; background: var(--linha); }
+.fila li.err .faixa { background: var(--err); }
+.fila li.warn .faixa { background: #e3a33a; }
+.fila strong { display: block; }
+.fila .detalhe { color: var(--apagado); font-size: 13.5px; }
+.fila .acao-sug { margin-top: 3px; font-size: 13px; color: var(--inc); }
+.fila .alvo { text-align: right; font-size: 12.5px; color: var(--apagado); white-space: nowrap; }
+.fila .alvo b { display: block; color: var(--tinta); font-size: 13.5px; }
+.fila li.info { opacity: 0.7; }
+
+/* cascata */
+.degrau { display: grid; grid-template-columns: 90px 1fr 124px; gap: 10px; align-items: center; padding: 4px 0; font-size: 13.5px; }
+.degrau .trilho { position: relative; height: 16px; }
+.degrau .b { position: absolute; top: 0; bottom: 0; border-radius: 4px; }
+.degrau.base .b { background: #d9c8b6; }
+.degrau.mais .b { background: var(--brasa); }
+.degrau.menos .b { background: var(--err); opacity: .65; }
+.degrau.total { border-top: 1px dashed var(--linha); margin-top: 4px; padding-top: 8px; font-weight: 700; }
+.degrau.total .b { background: var(--tinta); }
+.degrau .v { text-align: right; font-variant-numeric: tabular-nums; }
+.confere { display: flex; gap: 8px; align-items: center; margin-top: 10px; padding: 9px 12px; border-radius: 10px; background: var(--inc-f); color: var(--inc); font-size: 13.5px; }
+.diag { list-style: none; margin: 0; padding: 0; }
+.diag li { display: grid; grid-template-columns: 78px 1fr 22px; gap: 10px; align-items: center; padding: 4px 0; cursor: pointer; }
+.diag .mini { display: flex; height: 8px; border-radius: 4px; overflow: hidden; background: #f3ece4; }
+.diag .mini i { display: block; }
+.diag .n { text-align: right; color: var(--apagado); font-variant-numeric: tabular-nums; }
+
+/* ---------- Matriz ---------- */
+.ferramentas { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; padding: 0 18px 12px; }
+.busca-local { border: 1px solid var(--linha); border-radius: 10px; padding: 7px 10px; min-width: 220px; background: var(--creme); font: inherit; }
+label.check { display: inline-flex; align-items: center; gap: 6px; color: var(--apagado); }
+table.matriz { border-collapse: separate; border-spacing: 4px; min-width: 960px; width: 100%; }
+.matriz th { font-weight: 600; text-align: left; color: var(--apagado); padding: 4px 6px; white-space: nowrap; font-size: 13px; }
+.matriz th.col { text-align: center; color: var(--tinta); border-radius: 8px; }
+.matriz th.col.mira { background: var(--brasa-fundo); }
+.matriz td.prod { padding: 6px 10px 6px 4px; white-space: nowrap; border-radius: 8px; }
+.matriz td.prod b { display: block; font-weight: 600; }
+.matriz td.prod span { color: var(--apagado); font-size: 12.5px; }
+.matriz tr.mira td.prod { background: var(--brasa-fundo); }
+.cel { height: 50px; min-width: 92px; width: 100%; border-radius: 9px; border: 0; display: grid; place-content: center; text-align: center; font-size: 13px; line-height: 1.25; font-variant-numeric: tabular-nums; position: relative; }
+.cel small { font-size: 11.5px; opacity: .85; }
+.cel.ok { background: var(--inc-f); color: var(--inc); }
+.cel.warn { background: var(--mix-f); color: var(--mix); }
+.cel.err { background: var(--err-f); color: var(--err); font-weight: 600; }
+.cel.hyp { background: repeating-linear-gradient(135deg, var(--mix-f) 0 7px, #fdf6e6 7px 14px); color: var(--mix); }
+.cel.na { background: radial-gradient(#e2d7cb 1px, transparent 1.3px) 0 0 / 8px 8px, #fbf8f4; color: #b2a495; }
+.cel:hover { box-shadow: inset 0 0 0 2px var(--tinta); }
+.cel[aria-pressed="true"] { box-shadow: inset 0 0 0 3px var(--brasa-forte); }
+.cel.apagada { opacity: .22; }
+.cel .ponto { position: absolute; top: 5px; right: 6px; width: 7px; height: 7px; border-radius: 50%; background: currentColor; }
+.matriz tfoot td { padding: 8px 6px 0; text-align: center; font-size: 12.5px; color: var(--apagado); border-top: 2px solid var(--tinta); font-variant-numeric: tabular-nums; }
+.matriz tfoot td.prod { text-align: left; color: var(--tinta); font-weight: 600; }
+.matriz tfoot b { display: block; color: var(--tinta); font-size: 13.5px; }
+.legenda { display: flex; flex-wrap: wrap; gap: 14px; padding: 4px 18px 16px; color: var(--apagado); font-size: 12.5px; }
+.legenda i { display: inline-block; width: 16px; height: 11px; border-radius: 3px; margin-right: 5px; vertical-align: -1px; }
+.inspetor { position: fixed; right: 0; bottom: 0; left: var(--nav); background: var(--branco); border-top: 2px solid var(--tinta); box-shadow: 0 -12px 30px rgba(42, 31, 24, .1); display: grid; grid-template-columns: 250px minmax(0, 1.3fr) minmax(0, 1fr); max-height: 44vh; transform: translateY(105%); visibility: hidden; transition: transform .22s ease, left .25s ease, visibility 0s linear .22s; z-index: 25; }
+body.recolhido .inspetor { left: var(--nav-rail); }
+.inspetor.aberto { transform: none; visibility: visible; transition: transform .22s ease, left .25s ease, visibility 0s; }
+.inspetor section { padding: 14px 18px; overflow: auto; }
+.inspetor section + section { border-left: 1px solid var(--linha); }
+.inspetor h3 { margin: 0 0 2px; font-size: 16px; }
+.inspetor h4 { margin: 0 0 8px; font-size: 12.5px; color: var(--apagado); font-weight: 600; }
+.inspetor .sub { margin: 0 0 10px; color: var(--apagado); }
+.inspetor .fecha { position: absolute; top: 10px; right: 14px; }
+.navcel { display: flex; gap: 6px; margin-top: 10px; }
+.navcel button { border: 1px solid var(--linha); background: var(--branco); border-radius: 8px; padding: 3px 9px; }
+.passo { display: grid; grid-template-columns: 1fr auto; gap: 2px 12px; padding: 7px 0; border-bottom: 1px dashed var(--linha); }
+.passo span { color: var(--apagado); font-size: 13px; grid-column: 1; }
+.passo b { grid-row: 1 / span 2; grid-column: 2; align-self: center; font-variant-numeric: tabular-nums; }
+.ocorr { border-radius: 10px; padding: 10px 12px; margin-bottom: 8px; }
+.ocorr.err { background: var(--err-f); }
+.ocorr.warn { background: var(--mix-f); }
+.ocorr p { margin: 4px 0 0; }
+.ocorr .acao-sug { color: var(--inc); font-weight: 600; }
+
+/* ---------- Gaveta ---------- */
+.veu { position: fixed; inset: 0; background: rgba(42, 31, 24, .28); opacity: 0; pointer-events: none; transition: opacity .18s; z-index: 40; }
+.gaveta { position: fixed; top: 0; right: 0; bottom: 0; width: min(560px, 100%); background: var(--branco); border-left: 1px solid var(--linha); transform: translateX(100%); transition: transform .22s ease; z-index: 41; display: flex; flex-direction: column; }
+body.gaveta-aberta .veu { opacity: 1; pointer-events: auto; }
+body.gaveta-aberta .gaveta { transform: none; }
+.gaveta > header { display: flex; gap: 12px; align-items: start; padding: 16px 20px 12px; border-bottom: 1px solid var(--linha); }
+.gaveta h3 { margin: 0; font-size: 18px; }
+.gaveta header p { margin: 2px 0 0; color: var(--apagado); font-size: 13.5px; }
+.gaveta header .btn { margin-left: auto; }
+.gaveta .corpo-g { padding: 14px 20px 30px; overflow: auto; }
+.gaveta h4 { margin: 18px 0 8px; font-size: 14px; }
+.grade-trib { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.grade-trib div { border: 1px solid var(--linha); border-radius: 10px; padding: 7px 10px; display: flex; gap: 8px; align-items: center; font-size: 13.5px; }
+.grade-trib div span:last-child { margin-left: auto; color: var(--apagado); }
+.bola { display: inline-block; width: 10px; height: 10px; border-radius: 50%; flex: none; }
+.bola.ok { background: var(--inc); } .bola.warn, .bola.hyp { background: #e3a33a; } .bola.err { background: var(--err); } .bola.na { border: 1.5px dashed #c9bbad; }
+pre.xml-mini { background: var(--torra); color: #f3e7da; border-radius: 10px; padding: 12px 14px; font: 12.5px/1.6 var(--mono); overflow: auto; }
+pre.xml-mini mark { background: var(--brasa); color: var(--torra); border-radius: 3px; padding: 0 2px; }
+
+/* ---------- Pecas da base ---------- */
+.base { display: grid; grid-template-columns: 74px minmax(0, 1fr); gap: 8px 12px; align-items: center; }
+.base .trib { font-weight: 600; }
+.pecas { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.peca { display: inline-flex; align-items: center; gap: 5px; padding: 4px 9px; border-radius: 7px; font-size: 13px; border: 1.5px solid transparent; white-space: nowrap; }
+.peca.merc { background: var(--tinta); color: #fff; }
+.peca.inc { background: var(--inc-f); color: var(--inc); }
+.peca.exc { background: var(--exc-f); color: var(--exc); text-decoration: line-through; text-decoration-thickness: 1.5px; }
+.peca.mix { background: var(--mix-f); color: var(--mix); border-color: #e7b45c; border-style: dashed; font-weight: 600; }
+.peca.nob { color: #a79789; border: 1.5px dotted #cbbcae; }
+.peca.red { background: var(--brasa-fundo); color: var(--brasa-forte); }
+.peca .sinal { font-family: var(--mono); font-weight: 700; }
+.peca .qt { font-size: 11.5px; }
+.leg-pecas { display: flex; flex-wrap: wrap; gap: 8px 14px; margin-top: 10px; color: var(--apagado); font-size: 12.5px; }
+.leg-pecas .peca { padding: 1px 6px; font-size: 12px; }
+
+/* abas internas */
+.abas { display: flex; gap: 4px; padding: 0 14px; border-bottom: 1px solid var(--linha); overflow-x: auto; }
+.abas button { border: 0; background: none; padding: 10px 12px; border-bottom: 2px solid transparent; color: var(--apagado); white-space: nowrap; font-weight: 600; }
+.abas button[aria-selected="true"] { color: var(--tinta); border-bottom-color: var(--brasa-forte); }
+.regime { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; margin: 14px 0; }
+.regime div { border: 1px solid var(--linha); border-radius: 12px; padding: 10px 12px; }
+.regime small { display: block; color: var(--apagado); font-size: 12px; }
+.regime b { font-size: 18px; font-variant-numeric: tabular-nums; }
+
+/* ST */
+.cartoes-st { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+.passos-st { display: grid; gap: 8px; margin: 10px 0; }
+.passos-st div { display: grid; grid-template-columns: auto 1fr auto; gap: 10px; align-items: center; border: 1px solid var(--linha); border-radius: 10px; padding: 8px 10px; }
+.passos-st small { color: var(--apagado); display: block; }
+
+/* XML */
+.xml-visor { display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: 20px; align-items: start; }
+.codigo { background: var(--torra); color: #eadccd; border-radius: 14px; padding: 12px 0; font: 12.5px/1.7 var(--mono); overflow: auto; max-height: 72vh; }
+.codigo .l { display: grid; grid-template-columns: 52px 14px 1fr; padding-right: 16px; white-space: pre; }
+.codigo .l .nr { color: #8f7a68; text-align: right; padding-right: 8px; user-select: none; }
+.codigo .l .mk { width: 6px; border-radius: 3px; margin: 3px 0; }
+.codigo .l.err .mk { background: #f08a7e; }
+.codigo .l.warn .mk { background: #f0c35e; }
+.codigo .l.foco { background: rgba(240, 163, 94, .22); }
+.codigo .tg { color: #f0a35e; }
+.codigo .at { color: #d9c4ae; }
+.codigo .tx { color: #fff; }
+.marcas { list-style: none; margin: 0; padding: 0; }
+.marcas li { padding: 9px 10px; border-radius: 10px; cursor: pointer; display: grid; gap: 2px; }
+.marcas li:hover { background: var(--brasa-fundo); }
+.marcas li small { color: var(--apagado); }
+
+/* Relatorio */
+.relatorio { background: var(--branco); border: 1px solid var(--linha); border-radius: 14px; padding: 18px 20px; font: 13px/1.6 var(--mono); white-space: pre-wrap; max-height: 70vh; overflow: auto; }
+
+/* ---------- Lote ---------- */
+.kpis { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 1px; background: var(--linha); border: 1px solid var(--linha); border-radius: 14px; overflow: hidden; }
+.kpis div { background: var(--branco); padding: 12px 14px; }
+.kpis small { display: block; color: var(--apagado); font-size: 12px; }
+.kpis b { font-size: 20px; font-variant-numeric: tabular-nums; }
+.cen { width: 100%; text-align: left; border: 0; background: none; border-radius: 10px; padding: 7px 8px; display: grid; grid-template-columns: 46px minmax(0, 1fr) 92px; gap: 4px 10px; align-items: center; }
+.cen:hover { background: var(--creme); }
+.cen[aria-pressed="true"] { background: var(--brasa-fundo); box-shadow: inset 0 0 0 1.5px var(--brasa); }
+.cen .id { font-family: var(--mono); font-size: 12px; color: var(--apagado); }
+.cen .rot { font-size: 13px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.cen .rot code { background: var(--creme); border-radius: 4px; padding: 0 4px; }
+.cen .barra { grid-column: 2; height: 7px; border-radius: 4px; background: #f2ebe3; overflow: hidden; }
+.cen .barra i { display: block; height: 100%; background: #d9b896; border-radius: 4px; }
+.cen[aria-pressed="true"] .barra i { background: var(--brasa-forte); }
+.cen .val { grid-row: 1 / span 2; grid-column: 3; text-align: right; font-size: 13px; font-variant-numeric: tabular-nums; }
+.cen .val small { display: block; color: var(--apagado); font-size: 12px; }
+.mv { display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: var(--mix); margin-right: 6px; vertical-align: 1px; }
+.me { display: inline-block; width: 8px; height: 8px; border-radius: 2px; background: var(--err); margin-right: 6px; vertical-align: 1px; }
+.grupo-cen h3 { margin: 8px 8px 4px; font-size: 12.5px; color: var(--apagado); font-weight: 600; }
+.ficha .tit { display: flex; align-items: center; gap: 10px; }
+.ficha .idf { font-family: var(--mono); background: var(--tinta); color: #fff; border-radius: 8px; padding: 3px 8px; font-size: 13px; }
+.ficha .grande { font-size: 21px; font-weight: 700; letter-spacing: -0.02em; }
+.chaveg { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1px; background: var(--linha); border: 1px solid var(--linha); border-radius: 12px; overflow: hidden; margin-top: 12px; }
+.chaveg div { background: var(--branco); padding: 7px 10px; }
+.chaveg small { display: block; color: var(--apagado); font-size: 12px; }
+.chaveg b { font-family: var(--mono); font-weight: 400; font-size: 13px; }
+.numeros { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; margin: 14px 0 4px; }
+.numeros small { display: block; color: var(--apagado); font-size: 12px; }
+.numeros b { font-size: 17px; font-variant-numeric: tabular-nums; }
+.ficha h4 { margin: 18px 0 8px; font-size: 14px; }
+.ficha h4 span { color: var(--apagado); font-weight: 400; font-size: 13px; }
+.obs { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.obs .caixa { border: 1px solid var(--linha); border-radius: 12px; padding: 10px 12px; }
+.obs small { display: block; color: var(--apagado); margin-bottom: 4px; }
+.aliq { display: flex; flex-wrap: wrap; gap: 6px; }
+.aliq span { border-radius: 6px; padding: 2px 8px; background: var(--creme); font-variant-numeric: tabular-nums; }
+.aliq span.var { background: var(--mix-f); color: var(--mix); font-weight: 600; }
+.ncm { display: grid; grid-template-columns: 80px 1fr 30px; gap: 8px; align-items: center; font-size: 13px; }
+.ncm i { display: block; height: 6px; border-radius: 3px; background: #d9b896; }
+.ncm span:last-child { text-align: right; color: var(--apagado); }
+.barra-h { display: grid; grid-template-columns: 150px 1fr 90px; gap: 10px; align-items: center; padding: 5px 0; font-size: 13.5px; }
+.barra-h .t { height: 10px; border-radius: 5px; background: #f2ebe3; overflow: hidden; }
+.barra-h .t i { display: block; height: 100%; background: var(--brasa); border-radius: 5px; }
+.barra-h span:last-child { text-align: right; font-variant-numeric: tabular-nums; }
+.comecar { list-style: none; margin: 0; padding: 0; }
+.comecar li { display: grid; grid-template-columns: auto 1fr auto; gap: 12px; align-items: center; padding: 10px 0; border-top: 1px solid var(--linha); }
+.comecar li:first-child { border-top: 0; }
+.exportar { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+.exportar .bloco { padding: 18px; display: flex; flex-direction: column; gap: 10px; }
+.exportar .bloco h2 { font-size: 16px; }
+.exportar .bloco p { margin: 0; color: var(--apagado); }
+.exportar .bloco .btn { align-self: flex-start; margin-top: auto; }
+.exportar .destaque { grid-column: span 2; background: var(--torra); color: #eadccd; border-color: var(--torra); }
+.exportar .destaque h2 { color: #fff; }
+.exportar .destaque p { color: #c9b8a7; }
+.exportar .destaque .btn.forte { background: var(--brasa); color: var(--torra); border-color: var(--brasa); }
+.exportar .destaque label { display: flex; gap: 8px; align-items: center; }
+
+/* Paleta de comandos */
+.paleta-veu { position: fixed; inset: 0; background: rgba(42, 31, 24, .35); display: none; place-items: start center; padding-top: 12vh; z-index: 60; }
+.paleta-veu.aberta { display: grid; }
+.paleta { width: min(640px, 92vw); background: var(--branco); border-radius: 16px; box-shadow: 0 24px 60px rgba(42, 31, 24, .3); overflow: hidden; }
+.paleta input { width: 100%; border: 0; border-bottom: 1px solid var(--linha); padding: 16px 18px; font: 16px var(--sans); outline: none; }
+.paleta ul { list-style: none; margin: 0; padding: 6px; max-height: 52vh; overflow: auto; }
+.paleta li { display: grid; grid-template-columns: 78px 1fr auto; gap: 10px; padding: 9px 12px; border-radius: 10px; cursor: pointer; align-items: center; }
+.paleta li.sel, .paleta li:hover { background: var(--brasa-fundo); }
+.paleta li .tipo { font-size: 12px; color: var(--apagado); }
+.paleta li small { color: var(--apagado); }
+.paleta .dica { padding: 8px 16px; color: var(--apagado); font-size: 12.5px; border-top: 1px solid var(--linha); }
+
+/* ---------- Responsivo ---------- */
+@media (max-width: 1100px) {
+  .duas, .duas.iguais, .duas.cenarios-grade, .xml-visor, .cartoes-st { grid-template-columns: minmax(0, 1fr); }
+  .kpis { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .exportar { grid-template-columns: minmax(0, 1fr); }
+  .exportar .destaque { grid-column: auto; }
+}
+@media (max-width: 760px) {
+  .app, body.recolhido .app { grid-template-columns: minmax(0, 1fr); background: var(--creme); }
+  nav.menu, body.recolhido nav.menu { position: fixed; top: 0; left: 0; right: 0; height: auto; width: auto; flex-direction: row; flex-wrap: wrap; align-items: center; padding: 10px 12px; transition: transform .25s ease; }
+  body.recolhido nav.menu { transform: translateY(-100%); }
+  .menu .contexto, .menu .rodape, .menu .grupo-titulo, .menu .alfinete { display: none !important; }
+  .menu ul { grid-auto-flow: column; overflow-x: auto; width: 100%; }
+  .menu li button { grid-template-columns: 20px auto; }
+  .menu .badge { display: none; }
+  .modo { margin-left: auto; }
+  main.conteudo { padding-top: var(--nav-h, 104px); }
+  .contexto-barra { top: var(--nav-h, 104px); padding: 10px 14px; transition: top .25s ease; }
+  body.recolhido .contexto-barra { top: 0; }
+  .contexto-barra .direita .btn:not(.forte) { display: none; }
+  .tela { padding: 8px 14px 60px; }
+  .veredito { grid-template-columns: minmax(0, 1fr); }
+  .fatos, .chaveg, .numeros, .regime { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .fila li { grid-template-columns: 5px minmax(0, 1fr); }
+  .fila .alvo { grid-column: 2; text-align: left; }
+  .inspetor, body.recolhido .inspetor { left: 0; grid-template-columns: minmax(0, 1fr); max-height: 70vh; }
+  .inspetor section + section { border-left: 0; border-top: 1px solid var(--linha); }
+  .obs { grid-template-columns: minmax(0, 1fr); }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { transition: none !important; animation: none !important; }
+  html { scroll-behavior: auto; }
+}
+
+/* ---------- Faixa de situacao (substitui o carimbo) ---------- */
+.situacao { padding: 16px 20px 18px; border-left: 5px solid var(--inc); }
+.situacao.err { border-left-color: var(--err); }
+.situacao.warn { border-left-color: #e3a33a; }
+.sit-topo { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 14px; align-items: center; padding-bottom: 14px; margin-bottom: 14px; border-bottom: 1px solid var(--linha); }
+.sit-marca { width: 34px; height: 34px; border-radius: 50%; background: var(--inc-f); position: relative; }
+.sit-marca::after { content: ""; position: absolute; inset: 11px; border-radius: 50%; background: var(--inc); }
+.situacao.err .sit-marca { background: var(--err-f); } .situacao.err .sit-marca::after { background: var(--err); }
+.situacao.warn .sit-marca { background: var(--mix-f); } .situacao.warn .sit-marca::after { background: #e3a33a; }
+.sit-texto b { display: block; font-size: 18px; letter-spacing: -0.01em; }
+.sit-texto span { color: var(--apagado); }
+.regua { display: flex; gap: 3px; align-items: stretch; }
+.regua .seg { width: 30px; height: 34px; border: 0; border-radius: 6px; display: grid; place-items: end center; padding-bottom: 3px; font-size: 11px; font-variant-numeric: tabular-nums; }
+.regua .seg.ok { background: var(--inc-f); color: var(--inc); }
+.regua .seg.warn, .regua .seg.hyp { background: var(--mix-f); color: var(--mix); }
+.regua .seg.err { background: var(--err); color: #fff; font-weight: 700; }
+.regua .seg:hover { box-shadow: inset 0 0 0 2px var(--tinta); }
+.situacao .fatos { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+
+/* ---------- Barra de contexto em duas linhas + abas de notas ---------- */
+.contexto-barra { flex-direction: column; align-items: stretch; gap: 8px; }
+.linha-barra { display: flex; align-items: center; gap: 12px; min-width: 0; }
+.botao-menu { border: 1px solid var(--linha); background: var(--branco); border-radius: 10px; width: 36px; height: 34px; display: grid; place-items: center; flex: none; }
+.botao-menu:hover { border-color: var(--brasa); }
+.abas-docs { display: flex; gap: 6px; align-items: center; overflow-x: auto; padding-bottom: 2px; }
+.abas-docs[hidden] { display: none; }
+.aba-doc { display: flex; align-items: center; border: 1px solid var(--linha); background: var(--branco); border-radius: 10px; flex: none; }
+.aba-doc.atual { border-color: var(--tinta); box-shadow: inset 0 -3px 0 var(--brasa); }
+.aba-ir { border: 0; background: none; display: flex; align-items: center; gap: 7px; padding: 6px 4px 6px 10px; font-weight: 600; white-space: nowrap; }
+.aba-ir small { font-weight: 400; color: var(--apagado); }
+.aba-x { border: 0; background: none; color: var(--apagado); width: 26px; height: 26px; border-radius: 7px; margin-right: 3px; font-size: 16px; line-height: 1; }
+.aba-x:hover { background: var(--err-f); color: var(--err); }
+.aba-nova { border: 1px dashed var(--linha); background: none; border-radius: 10px; padding: 6px 12px; color: var(--apagado); white-space: nowrap; flex: none; }
+.aba-nova:hover { border-color: var(--brasa); color: var(--tinta); }
+.menu .fechar-menu { margin-left: auto; }
+.menu .fechar-menu + .alfinete { margin-left: 0; }
+.menu .rodape { cursor: pointer; }
+
+/* ---------- Painel de entrada do XML ---------- */
+.entrada-veu { position: fixed; inset: 0; background: rgba(42, 31, 24, .35); display: none; place-items: center; z-index: 55; padding: 16px; }
+.entrada-veu.aberta { display: grid; }
+.entrada { width: min(760px, 100%); background: var(--branco); border-radius: 18px; box-shadow: 0 24px 60px rgba(42, 31, 24, .3); overflow: hidden; }
+.entrada > header { display: flex; align-items: center; gap: 12px; padding: 16px 20px 8px; }
+.entrada > header h2 { margin: 0; font-size: 18px; }
+.entrada > header .btn { margin-left: auto; }
+.entrada .abas { padding: 0 16px; }
+.entrada-corpo { padding: 16px 20px 18px; }
+.entrada-corpo[hidden] { display: none; }
+.entrada textarea { width: 100%; height: 280px; resize: vertical; border: 1px solid var(--linha); border-radius: 12px; padding: 12px 14px; font: 12.5px/1.6 var(--mono); background: var(--creme); color: var(--tinta); }
+.entrada textarea:focus { outline: 2px solid var(--brasa-forte); outline-offset: 1px; background: var(--branco); }
+.entrada-rodape { display: flex; align-items: center; gap: 12px; margin-top: 10px; }
+.entrada-rodape span { color: var(--apagado); font-size: 13px; }
+.entrada-rodape span.ok { color: var(--inc); font-weight: 600; }
+.entrada-rodape span.erro { color: var(--err); font-weight: 600; }
+.entrada-rodape .btn { margin-left: auto; }
+.entrada-rodape .btn:disabled { opacity: .45; cursor: not-allowed; }
+.entrada-rodape .btn.forte kbd { background: transparent; color: #d9c8b6; border-color: #6b5545; }
+.dica-colar { margin: 12px 0 0; color: var(--apagado); font-size: 13px; }
+.soltar-arquivo { display: grid; place-items: center; gap: 4px; border: 2px dashed var(--linha); border-radius: 14px; padding: 48px 20px; color: var(--apagado); text-align: center; cursor: pointer; background: var(--creme); }
+.soltar-arquivo b { color: var(--tinta); font-size: 16px; }
+.soltar-arquivo:hover { border-color: var(--brasa); }
+
+@media (max-width: 760px) {
+  .sit-topo { grid-template-columns: auto minmax(0, 1fr); }
+  .regua { grid-column: 1 / -1; flex-wrap: wrap; }
+  .situacao .fatos { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .botao-menu { display: none; }
+}
+
+.barra-acoes { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: -4px 0 14px; }
+.barra-acoes span { color: var(--apagado); font-size: 13px; margin-left: 4px; }
+
+</style>
+</head>
+<body>
+<div class="app">
+  <nav class="menu" id="menu" aria-label="Navegacao principal">
+    <div class="topo-menu">
+      <span class="logo"><img src="data:image/png;base64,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" alt="" width="26" height="26" /></span>
+      <span class="nome">Leitor Fiscal</span>
+      <button class="alfinete fechar-menu" id="fecharMenu" aria-expanded="true" title="Fechar menu lateral" aria-label="Fechar menu lateral">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 6-6 6 6 6"/></svg>
+      </button>
+      <button class="alfinete" id="alfinete" aria-pressed="false" title="Fixar o menu aberto" aria-label="Fixar o menu aberto">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 17v5M9 3h6l-1 6 3 3H7l3-3z"/></svg>
+      </button>
+    </div>
+    <div class="modo" role="group" aria-label="Modo">
+      <button data-modo="nota" aria-pressed="true">Nota</button>
+      <button data-modo="lote" aria-pressed="false">Lote</button>
+    </div>
+    <div class="contexto" id="menuContexto"></div>
+    <ul id="menuLista"></ul>
+    <div class="rodape" id="menuRodape"></div>
+  </nav>
+
+  <main class="conteudo" id="conteudo">
+    <div class="contexto-barra" id="barra">
+      <div class="linha-barra">
+        <button class="botao-menu" id="botaoMenu" aria-expanded="true" aria-controls="menu" title="Abrir ou fechar o menu lateral" aria-label="Abrir ou fechar o menu lateral">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
+        </button>
+        <span class="trilha" id="trilha"></span>
+        <span id="seloBarra"></span>
+        <div class="direita">
+          <button class="btn" id="abrirPaleta">Buscar <kbd>Ctrl K</kbd></button>
+          <button class="btn forte" id="acaoPrincipal"></button>
+        </div>
+      </div>
+      <div class="abas-docs" id="abasDocs" role="tablist" aria-label="Notas abertas"></div>
+    </div>
+
+    <!-- telas da nota -->
+    <section class="tela" id="t-nota-geral"></section>
+    <section class="tela" id="t-nota-matriz"></section>
+    <section class="tela" id="t-nota-totais"></section>
+    <section class="tela" id="t-nota-tributos"></section>
+    <section class="tela" id="t-nota-st"></section>
+    <section class="tela" id="t-nota-importacao"></section>
+    <section class="tela" id="t-nota-partes"></section>
+    <section class="tela" id="t-nota-xml"></section>
+    <section class="tela" id="t-nota-relatorio"></section>
+    <!-- telas do lote -->
+    <section class="tela" id="t-lote-geral"></section>
+    <section class="tela" id="t-lote-cenarios"></section>
+    <section class="tela" id="t-lote-ocorrencias"></section>
+    <section class="tela" id="t-lote-documentos"></section>
+    <section class="tela" id="t-lote-exportar"></section>
+  </main>
+</div>
+
+<div class="inspetor" id="inspetor" aria-live="polite">
+  <button class="btn fecha" id="fechaInspetor">Fechar <kbd>Esc</kbd></button>
+  <section id="iCel"></section>
+  <section id="iCalc"></section>
+  <section id="iOcorr"></section>
+</div>
+
+<div class="veu" id="veu"></div>
+<aside class="gaveta" id="gaveta" aria-label="Detalhe do item" aria-hidden="true">
+  <header><div><h3 id="gTitulo"></h3><p id="gSub"></p></div><button class="btn" id="fechaGaveta">Fechar <kbd>Esc</kbd></button></header>
+  <div class="corpo-g" id="gCorpo"></div>
+</aside>
+
+<div class="entrada-veu" id="entradaVeu">
+  <div class="entrada" role="dialog" aria-label="Abrir XML">
+    <header><h2>Abrir XML para analise</h2><button class="btn" id="entradaFechar">Fechar <kbd>Esc</kbd></button></header>
+    <div class="abas" id="entradaAbas" role="tablist"><button role="tab" data-e="colar" aria-selected="true">Colar XML</button><button role="tab" data-e="arquivo" aria-selected="false">Arquivo</button></div>
+    <div class="entrada-corpo" id="entradaColar">
+      <textarea id="entradaTexto" spellcheck="false" placeholder="Cole aqui o XML da NF-e ou NFS-e (Ctrl+V)"></textarea>
+      <div class="entrada-rodape"><span id="entradaInfo">Cole o XML completo da NF-e ou NFS-e.</span><button class="btn forte" id="entradaAnalisar" disabled>Analisar em nova aba <kbd>Ctrl Enter</kbd></button></div>
+      <p class="dica-colar">Dica: fora desta caixa, um <kbd>Ctrl V</kbd> com o XML copiado ja abre a analise direto.</p>
+    </div>
+    <div class="entrada-corpo" id="entradaArquivo" hidden>
+      <label class="soltar-arquivo" for="entradaArquivoInput"><b>Escolher arquivos .xml</b>ou arraste aqui · varios arquivos abrem em varias abas</label>
+      <input id="entradaArquivoInput" type="file" accept=".xml,text/xml" multiple hidden />
+      <p class="dica-colar">Para dezenas de notas de uma vez, use o modo <b>Lote</b>.</p>
+    </div>
+  </div>
+</div>
+
+<div class="paleta-veu" id="paletaVeu">
+  <div class="paleta" role="dialog" aria-label="Busca rapida">
+    <input id="paletaQ" placeholder="Tela, item, NCM, CFOP, cenario ou regra" autocomplete="off" />
+    <ul id="paletaRes"></ul>
+    <div class="dica">↑ ↓ escolher · Enter abrir · Esc fechar</div>
+  </div>
+</div>
+
+<script>
+// Dados ficticios no formato do modelo do leitor (xml-analyzer.js).
+let NOTA = {
+  numero: "201", serie: "1", modelo: "55", emissao: "25/11/2026 09:00", natureza: "Venda de producao",
+  chave: "3526 1111 2223 3300 0181 5500 1000 0002 0110 0000 2010",
+  operacao: "Saida", finalidade: "Normal", idDest: "1 · interna", protocolo: "135260000000001",
+  emitente: { nome: "Industria Sintetica Ltda", doc: "11.222.333/0001-81", uf: "SP", crt: "3 · Regime normal" },
+  destinatario: { nome: "Cliente Sintetico Ltda", doc: "44.555.666/0001-99", uf: "SP", ie: "Contribuinte" },
+  totais: { vProd: 4930.00, vDesc: 50.00, vFrete: 180.00, vIPI: 190.00, vST: 125.92, vICMS: 842.04, vPIS: 65.49, vCOFINS: 301.58, vIBS: 3.89, vCBS: 38.86, vNF: 5375.92 },
+  conferencias: [
+    { rotulo: "vProd (itens com indTot=1)", status: "ok", informado: 4930.00, calculado: 4930.00 },
+    { rotulo: "vNF", status: "ok", informado: 5375.92, calculado: 5375.92 },
+    { rotulo: "vIPI", status: "ok", informado: 190.00, calculado: 190.00 },
+    { rotulo: "vFrete", status: "ok", informado: 180.00, calculado: 180.00 },
+  ],
+};
+
+// status por tributo: ok | warn | err | na (nao se aplica) | hyp (hipotese)
+let ITENS = [
+  { n: 1, cod: "BH-200", desc: "Bomba hidraulica 2cv", ncm: "84137080", cfop: "5101", cst: "00", vProd: 1000.00,
+    trib: { ICMS: ["ok", "18%", 189.00], ST: ["na"], IPI: ["ok", "10%", 105.00], PIS: ["ok", "1,65%", 14.21], COFINS: ["ok", "7,6%", 65.44], IBSCBS: ["ok", "000", 9.50], cBenef: ["na"] },
+    base: "Mercadoria - Desconto + Frete (IPI fora)", calc: [
+      ["Base ICMS", "1.000,00 - 50,00 + 100,00", "1.050,00"], ["ICMS 18%", "1.050,00 x 18%", "189,00"], ["Base PIS/COFINS", "1.050,00 - 189,00 (ICMS excluido)", "861,00"]] },
+  { n: 2, cod: "FT-090", desc: "Filtro de linha industrial", ncm: "84219900", cfop: "5101", cst: "00", vProd: 500.00,
+    trib: { ICMS: ["ok", "18%", 99.00], ST: ["na"], IPI: ["ok", "10%", 55.00], PIS: ["ok", "1,65%", 7.44], COFINS: ["ok", "7,6%", 34.28], IBSCBS: ["ok", "000", 4.75], cBenef: ["na"] },
+    base: "Mercadoria + Frete (IPI fora)", calc: [["Base ICMS", "500,00 + 50,00", "550,00"], ["ICMS 18%", "550,00 x 18%", "99,00"]] },
+  { n: 3, cod: "PF-M8", desc: "Parafuso sextavado M8 (cx 500)", ncm: "73181500", cfop: "5101", cst: "20", vProd: 300.00,
+    trib: { ICMS: ["ok", "18% · red. 40%", 35.64], ST: ["na"], IPI: ["na"], PIS: ["ok", "1,65%", 4.86], COFINS: ["ok", "7,6%", 22.37], IBSCBS: ["ok", "000", 3.30], cBenef: ["warn", "ausente"] },
+    base: "(Mercadoria + Frete) x (1 - 40%)", calc: [["Base ICMS", "(300,00 + 30,00) x 60%", "198,00"], ["ICMS 18%", "198,00 x 18%", "35,64"]] },
+  { n: 4, cod: "RF-350", desc: "Refrigerante lata 350ml (fardo)", ncm: "22021000", cfop: "5405", cst: "10", vProd: 1200.00,
+    trib: { ICMS: ["ok", "18%", 216.00], ST: ["hyp", "MVA 40% inferida", 86.40], IPI: ["na"], PIS: ["ok", "1,65%", 16.24], COFINS: ["ok", "7,6%", 74.80], IBSCBS: ["ok", "000", 12.00], cBenef: ["ok", "SP000000"] },
+    base: "Mercadoria", calc: [["Base ST", "1.200,00 x (1 + 40%)", "1.680,00"], ["ICMS presumido", "1.680,00 x 18%", "302,40"], ["ICMS-ST", "302,40 - 216,00", "86,40"]] },
+  { n: 5, cod: "AG-500", desc: "Agua mineral 500ml (fardo)", ncm: "22011000", cfop: "5405", cst: "10", vProd: 480.00,
+    trib: { ICMS: ["ok", "18%", 86.40], ST: ["ok", "Pauta", 39.52], IPI: ["na"], PIS: ["ok", "1,65%", 6.50], COFINS: ["ok", "7,6%", 29.91], IBSCBS: ["ok", "000", 4.80], cBenef: ["ok", "SP000000"] },
+    base: "Mercadoria", calc: [["Base ST (pauta)", "declarada", "699,56"], ["ICMS-ST", "699,56 x 18% - 86,40", "39,52"]] },
+  { n: 6, cod: "LV-112", desc: "Manual tecnico impresso", ncm: "49019900", cfop: "5102", cst: "40", vProd: 250.00,
+    trib: { ICMS: ["na", "isento"], ST: ["na"], IPI: ["na"], PIS: ["ok", "0%", 0], COFINS: ["ok", "0%", 0], IBSCBS: ["ok", "400", 0], cBenef: ["err", "SEM CBENEF"] },
+    base: "-", calc: [["cBenef", "SEM CBENEF emitido em 25/11/2026", "desativado desde 01/07/2026"]] },
+  { n: 7, cod: "AC-44", desc: "Acoplamento elastico 44mm", ncm: "84833090", cfop: "5101", cst: "00", vProd: 600.00,
+    trib: { ICMS: ["ok", "18%", 108.00], ST: ["na"], IPI: ["ok", "5%", 30.00], PIS: ["ok", "1,65%", 8.12], COFINS: ["ok", "7,6%", 37.39], IBSCBS: ["warn", "000", 6.00], cBenef: ["na"] },
+    base: "Mercadoria", vprodAlerta: true, calc: [["qCom x vUnCom", "3 x 199,90", "599,70"], ["vProd informado", "", "600,00"], ["Diferenca", "", "0,30"]] },
+  { n: 8, cod: "KT-01", desc: "Kit de vedacao", ncm: "40169300", cfop: "5101", cst: "00", vProd: 600.00,
+    trib: { ICMS: ["ok", "18%", 108.00], ST: ["na"], IPI: ["ok", "0%", 0], PIS: ["ok", "1,65%", 8.12], COFINS: ["ok", "7,6%", 37.39], IBSCBS: ["ok", "200 · 200034", 2.40], cBenef: ["na"] },
+    base: "Mercadoria", calc: [["Base ICMS", "600,00", "600,00"], ["ICMS 18%", "600,00 x 18%", "108,00"]] },
+];
+
+// Ocorrencias estruturadas, como o leitor emite (ruleId, severity, item...)
+let OCORRENCIAS = [
+  { ruleId: "CBENEF.SEM_CBENEF_DESATIVADO", sev: "err", titulo: "SEM CBENEF desativado", item: 6, tributo: "cBenef",
+    detalhe: "A SEFAZ-SP desativou o codigo SEM CBENEF a partir de 01/07/2026, e a nota foi emitida em 25/11/2026.", acao: "Informar o cBenef da tabela SP para CST 40 no cadastro do produto." },
+  { ruleId: "ITEM.VPROD_QCOM_VUNCOM", sev: "warn", titulo: "vProd diverge de qCom x vUnCom", item: 7, tributo: "ICMS",
+    detalhe: "3 x 199,90 = 599,70; informado 600,00 (diferenca de 0,30).", acao: "Conferir arredondamento do preco unitario na emissao." },
+  { ruleId: "CBENEF.AUSENTE", sev: "warn", titulo: "cBenef ausente", item: 3, tributo: "cBenef",
+    detalhe: "CST 20 indica reducao da base de calculo. Para emitente de SP, o codigo de beneficio e esperado.", acao: "Cadastrar o cBenef correspondente a reducao de 40%." },
+  { ruleId: "ST.MVA_INFERIDA", sev: "warn", titulo: "MVA inferida (hipotese)", item: 4, tributo: "ST",
+    detalhe: "A MVA de 40% foi deduzida da propria base ST; o imposto confere, mas a base nao foi conferida de forma independente.", acao: "Confirmar a MVA do NCM 22021000 na legislacao de SP." },
+  { ruleId: "IBSCBS.CCLASSTRIB_FORMATO", sev: "warn", titulo: "cClassTrib sem verificacao de existencia", item: 7, tributo: "IBSCBS",
+    detalhe: "Formato valido; a existencia na tabela oficial nao e verificada localmente.", acao: "Conferir na tabela vigente de cClassTrib." },
+  { ruleId: "SCHEMA.NFE_DETECTADO", sev: "info", titulo: "Schema NF-e 4.00 detectado", item: null, tributo: null, detalhe: "Leitura local de estrutura, chave, totais e grupos tributarios.", acao: "" },
+  { ruleId: "CBENEF.SP_TABELA", sev: "info", titulo: "Tabela cBenef SP versao 20260626", item: null, tributo: null, detalhe: "Validacao local baseada na tabela SEFAZ-SP.", acao: "" },
+];
+
+let XML_TRECHO = {
+  6: `<det nItem="6">
+  <prod>
+    <cProd>LV-112</cProd>
+    <xProd>Manual tecnico impresso</xProd>
+    <NCM>49019900</NCM>
+    <cBenef>SEM CBENEF</cBenef>
+    <CFOP>5102</CFOP>
+  </prod>
+  <imposto><ICMS><ICMS40><CST>40</CST></ICMS40></ICMS></imposto>
+</det>`,
+};
+
+// ===================== Utilitarios =====================
+const $ = (id) => document.getElementById(id);
+const brl = (v) => (v || 0).toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
+const brl0 = (v) => (v || 0).toLocaleString("pt-BR", { style: "currency", currency: "BRL", maximumFractionDigits: 0 });
+const num = (v) => (v || 0).toLocaleString("pt-BR", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+const esc = (s) => String(s === undefined || s === null ? "" : s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const ROT_SEV = { err: "Erro", warn: "Alerta", info: "Info" };
+const ROT_ST = { ok: "Confere", warn: "Atencao", err: "Bloqueio", hyp: "Hipotese", na: "Nao se aplica" };
+
+const ICONES = {
+  radar: '<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4"/><path d="M12 3v5"/>',
+  grade: '<rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/>',
+  soma: '<path d="M18 5H6l6 7-6 7h12"/>',
+  pct: '<path d="M19 5 5 19"/><circle cx="7" cy="7" r="2.5"/><circle cx="17" cy="17" r="2.5"/>',
+  camadas: '<path d="m12 3 9 5-9 5-9-5z"/><path d="m3 13 9 5 9-5"/>',
+  navio: '<path d="M3 17c2 2 4 2 6 0s4-2 6 0 4 2 6 0"/><path d="M5 14 4 10h16l-1 4"/><path d="M8 10V6h8v4"/>',
+  pessoas: '<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.5 3.3-5.5 6.5-5.5s5.7 2 6.5 5.5"/><path d="M16 4.5a3.5 3.5 0 0 1 0 7M18 14.8c1.8.8 3 2.6 3.5 5.2"/>',
+  codigo: '<path d="m8 8-4 4 4 4M16 8l4 4-4 4M14 5l-4 14"/>',
+  doc: '<path d="M7 3h7l5 5v13H7z"/><path d="M14 3v5h5M10 13h6M10 17h6"/>',
+  mapa: '<path d="M4 6h10M4 12h16M4 18h7"/>',
+  alerta: '<path d="M12 4 2.5 20h19z"/><path d="M12 10v4M12 17v.5"/>',
+  docs: '<path d="M8 3h8l4 4v12H8z"/><path d="M4 7v14h12"/>',
+  baixar: '<path d="M12 4v11M7 10l5 5 5-5M4 20h16"/>',
+};
+const icone = (k) => `<svg viewBox="0 0 24 24" aria-hidden="true">${ICONES[k]}</svg>`;
+
+// ===================== Estado e rotas =====================
+const ESTADO = { modo: "nota", tela: "geral" };
+const OCORR_ATIVAS = () => OCORRENCIAS.filter((o) => o.sev !== "info");
+const MENU = {
+  nota: [
+    { t: "geral", r: "Visao geral", i: "radar", badge: () => ({ n: OCORR_ATIVAS().length, alerta: true }) },
+    { t: "matriz", r: "Itens × tributos", i: "grade", badge: () => ({ n: ITENS.length }) },
+    { t: "totais", r: "Totais", i: "soma", badge: () => ({ n: "ok" }) },
+    { t: "tributos", r: "Tributos", i: "pct" },
+    { t: "st", r: "ST e MVA", i: "camadas", badge: () => ({ n: ITENS.filter((i) => i.trib.ST[0] !== "na").length }) },
+    { t: "importacao", r: "Importacao", i: "navio", badge: () => ({ n: "-" }) },
+    { t: "partes", r: "Partes", i: "pessoas" },
+    { t: "xml", r: "XML", i: "codigo" },
+    { t: "relatorio", r: "Relatorio", i: "doc" },
+  ],
+  lote: [
+    { t: "geral", r: "Visao geral", i: "radar" },
+    { t: "cenarios", r: "Cenarios", i: "mapa", badge: () => ({ n: CEN.length }) },
+    { t: "ocorrencias", r: "Ocorrencias", i: "alerta", badge: () => ({ n: OCORR_LOTE.filter((o) => o.sev === "err").length, alerta: true }) },
+    { t: "documentos", r: "Documentos", i: "docs", badge: () => ({ n: LOTE.notas }) },
+    { t: "exportar", r: "Exportar", i: "baixar" },
+  ],
+};
+const RENDER = {}; // preenchido por nota.js e lote.js
+const renderizadas = new Set();
+
+function renderMenu() {
+  document.querySelectorAll(".modo button").forEach((b) => b.setAttribute("aria-pressed", b.dataset.modo === ESTADO.modo));
+  $("menuContexto").innerHTML = ESTADO.modo === "nota"
+    ? `<small>Nota em analise</small><b>NF ${NOTA.numero}/${NOTA.serie} · ${NOTA.emitente.nome}</b>`
+    : `<small>Lote em analise</small><b>${LOTE.nome}</b>`;
+  $("menuLista").innerHTML = MENU[ESTADO.modo].map((m) => {
+    const b = m.badge ? m.badge() : null;
+    return `<li><button data-t="${m.t}" aria-current="${m.t === ESTADO.tela ? "page" : "false"}" title="${m.r}">${icone(m.i)}<span class="rotulo">${m.r}</span>${b && b.n !== 0 ? `<span class="badge ${b.alerta ? "alerta" : ""}">${b.n}</span>` : "<span></span>"}</button></li>`;
+  }).join("");
+  $("menuLista").querySelectorAll("button").forEach((b) => b.onclick = () => ir(ESTADO.modo, b.dataset.t));
+  $("menuRodape").innerHTML = ESTADO.modo === "nota" ? "<b>Abrir XML</b>colar, arquivo ou Ctrl+V" : "<b>Adicionar XMLs</b>arraste arquivos ou uma pasta";
+  $("menuRodape").onclick = ESTADO.modo === "nota" ? () => abrirEntrada() : null;
+}
+
+function renderBarra() {
+  const item = MENU[ESTADO.modo].find((m) => m.t === ESTADO.tela);
+  if (ESTADO.modo === "nota") {
+    const c = { err: 0, warn: 0 };
+    OCORRENCIAS.forEach((o) => { if (c[o.sev] !== undefined) c[o.sev]++; });
+    $("trilha").innerHTML = `Nota <b>${NOTA.numero}/${NOTA.serie}</b> · ${item.r}`;
+    $("seloBarra").innerHTML = c.err || c.warn
+      ? [c.err ? `<span class="selo err">${c.err} bloqueio</span>` : "", c.warn ? `<span class="selo warn">${c.warn} atencao</span>` : ""].join(" ")
+      : `<span class="selo ok">sem pendencias</span>`;
+    $("acaoPrincipal").textContent = "Abrir XML";
+  } else {
+    $("trilha").innerHTML = `Lote <b>${LOTE.nome}</b> · ${item.r}`;
+    $("seloBarra").innerHTML = `<span class="selo warn">${CEN.filter((c) => c.var || temVarBase(c)).length} cenarios com variacao</span>`;
+    $("acaoPrincipal").textContent = "Gerar relatorio .md";
+  }
+  if (typeof renderAbas === "function") renderAbas();
+  setTimeout(() => typeof medirMenu === "function" && medirMenu(), 0);
+}
+
+function ir(modo, tela, depois) {
+  const mudouModo = modo !== ESTADO.modo;
+  ESTADO.modo = modo;
+  ESTADO.tela = tela;
+  fecharInspetor();
+  document.querySelectorAll(".tela").forEach((s) => s.classList.toggle("ativa", s.id === `t-${modo}-${tela}`));
+  const chave = `${modo}-${tela}`;
+  if (!renderizadas.has(chave) && RENDER[chave]) { RENDER[chave]($(`t-${chave}`)); renderizadas.add(chave); }
+  renderMenu();
+  renderBarra();
+  if (mudouModo || !depois) window.scrollTo({ top: 0, behavior: "auto" });
+  history.replaceState(null, "", `#${chave}`);
+  if (depois) setTimeout(depois, 30);
+}
+
+document.querySelectorAll(".modo button").forEach((b) => b.onclick = () => ir(b.dataset.modo, "geral"));
+$("acaoPrincipal").onclick = () => { if (ESTADO.modo === "lote") ir("lote", "exportar"); else abrirEntrada(); };
+
+// ===================== Menu que some e volta =====================
+let ultimoY = 0;
+let acumulado = 0;   // deslocamento acumulado na mesma direcao
+let travaAte = 0;    // ignora a rolagem causada pelo proprio recolhimento
+let fixado = false;
+function mudarMenu(recolher) {
+  if (document.body.classList.contains("recolhido") === recolher) return;
+  document.body.classList.toggle("recolhido", recolher);
+  travaAte = Date.now() + 450; // duracao da transicao + folga
+  acumulado = 0;
+}
+function aoRolar() {
+  const y = window.scrollY;
+  document.body.classList.toggle("rolou", y > 8);
+  const delta = y - ultimoY;
+  ultimoY = y;
+  if (fixado) return;
+  if (y < 60) { mudarMenu(false); return; }
+  // ao recolher, a pagina muda de altura e o navegador corrige a rolagem:
+  // essa correcao nao e o usuario rolando, entao e ignorada
+  if (Date.now() < travaAte) return;
+  acumulado = Math.sign(delta) === Math.sign(acumulado) ? acumulado + delta : delta;
+  if (acumulado > 40 && y > 120) mudarMenu(true);
+  else if (acumulado < -40) mudarMenu(false);
+}
+window.addEventListener("scroll", aoRolar, { passive: true });
+// no celular o menu vira barra no topo: a barra de contexto fica logo abaixo dele
+function medirMenu() { document.documentElement.style.setProperty("--nav-h", `${$("menu").offsetHeight}px`); }
+window.addEventListener("resize", medirMenu);
+setTimeout(medirMenu, 0);
+// quando o usuario fechou o menu pelo botao, passar o mouse nao reabre
+$("menu").addEventListener("mouseenter", () => { if (!fixado) document.body.classList.add("espiar"); });
+$("menu").addEventListener("mouseleave", () => document.body.classList.remove("espiar"));
+$("menu").addEventListener("focusin", () => document.body.classList.add("espiar"));
+$("menu").addEventListener("focusout", (e) => { if (!$("menu").contains(e.relatedTarget)) document.body.classList.remove("espiar"); });
+$("alfinete").onclick = () => {
+  fixado = !fixado;
+  $("alfinete").setAttribute("aria-pressed", fixado);
+  $("alfinete").title = fixado ? "Liberar o menu para recolher na rolagem" : "Fixar o menu aberto";
+  if (fixado) mudarMenu(false);
+};
+
+// ===================== Gaveta (detalhe do item) =====================
+function abrirGaveta(titulo, sub, corpo) {
+  $("gTitulo").textContent = titulo;
+  $("gSub").innerHTML = sub;
+  $("gCorpo").innerHTML = corpo;
+  document.body.classList.add("gaveta-aberta");
+  $("gaveta").setAttribute("aria-hidden", "false");
+  $("fechaGaveta").focus({ preventScroll: true });
+}
+function fecharGaveta() {
+  if (document.activeElement) document.activeElement.blur();
+  document.body.classList.remove("gaveta-aberta");
+  $("gaveta").setAttribute("aria-hidden", "true");
+}
+$("fechaGaveta").onclick = fecharGaveta;
+$("veu").onclick = fecharGaveta;
+
+// ===================== Inspetor (matriz) =====================
+function fecharInspetor() {
+  $("inspetor").classList.remove("aberto");
+  if (typeof limparSelecaoMatriz === "function") limparSelecaoMatriz();
+}
+$("fechaInspetor").onclick = fecharInspetor;
+
+// ===================== Busca rapida (Ctrl+K) =====================
+function indiceBusca() {
+  const telas = Object.entries(MENU).flatMap(([modo, itens]) => itens.map((m) => ({ tipo: modo === "nota" ? "Tela da nota" : "Tela do lote", titulo: m.r, sub: "", texto: `${m.r} ${modo}`, ir: () => ir(modo, m.t) })));
+  const itens = ITENS.map((it) => ({ tipo: "Item", titulo: `${it.n}. ${it.desc}`, sub: `NCM ${it.ncm} · CFOP ${it.cfop}`, texto: `${it.n} ${it.desc} ${it.ncm} ${it.cfop} ${it.cod} cst ${it.cst}`, ir: () => ir("nota", "geral", () => abrirItem(it.n)) }));
+  const regras = OCORRENCIAS.filter((o) => o.sev !== "info").map((o) => ({ tipo: "Ocorrencia", titulo: o.titulo, sub: o.ruleId, texto: `${o.ruleId} ${o.titulo}`, ir: () => ir("nota", "geral", () => o.item && abrirItem(o.item)) }));
+  const cenarios = CEN.map((c) => ({ tipo: "Cenario", titulo: `${c.id} · ${c.grupo} · CFOP ${c.cfop} CST ${c.cst}`, sub: c.uf, texto: `${c.id} ${c.grupo} cfop ${c.cfop} cst ${c.cst} ${c.uf} ${c.cBenef} ${c.ncms.map((n) => n[0]).join(" ")}`, ir: () => ir("lote", "cenarios", () => abrirCenario(c.id)) }));
+  const regrasLote = OCORR_LOTE.map((o) => ({ tipo: "Regra no lote", titulo: o.titulo, sub: `${o.ruleId} · ${o.notas} notas`, texto: `${o.ruleId} ${o.titulo}`, ir: () => ir("lote", "ocorrencias") }));
+  return [...telas, ...itens, ...regras, ...cenarios, ...regrasLote];
+}
+let indice = [];
+let selPaleta = 0;
+let achados = [];
+function buscar() {
+  const q = $("paletaQ").value.trim().toLowerCase().split(/\s+/).filter(Boolean);
+  achados = indice.filter((x) => q.every((t) => x.texto.toLowerCase().includes(t))).slice(0, 14);
+  selPaleta = Math.min(selPaleta, Math.max(achados.length - 1, 0));
+  $("paletaRes").innerHTML = achados.map((x, i) => `<li class="${i === selPaleta ? "sel" : ""}" data-i="${i}"><span class="tipo">${x.tipo}</span><span>${esc(x.titulo)}</span><small>${esc(x.sub)}</small></li>`).join("")
+    || `<li><span></span><span>Nada encontrado. Tente um CFOP, CST, NCM, numero do item ou nome de regra.</span><small></small></li>`;
+  $("paletaRes").querySelectorAll("li[data-i]").forEach((li) => li.onclick = () => escolher(+li.dataset.i));
+}
+function escolher(i) { const x = achados[i]; fecharPaleta(); if (x) x.ir(); }
+function abrirPaleta() { indice = indiceBusca(); $("paletaVeu").classList.add("aberta"); $("paletaQ").value = ""; selPaleta = 0; buscar(); $("paletaQ").focus(); }
+function fecharPaleta() { $("paletaVeu").classList.remove("aberta"); }
+$("abrirPaleta").onclick = abrirPaleta;
+$("paletaVeu").onclick = (e) => { if (e.target.id === "paletaVeu") fecharPaleta(); };
+$("paletaQ").oninput = () => { selPaleta = 0; buscar(); };
+
+// ===================== Teclado global =====================
+const TECLADO = []; // telas registram seus atalhos: fn(evento) -> true se tratou
+document.addEventListener("keydown", (e) => {
+  if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") { e.preventDefault(); abrirPaleta(); return; }
+  if ($("paletaVeu").classList.contains("aberta")) {
+    if (e.key === "Escape") fecharPaleta();
+    else if (e.key === "ArrowDown") { e.preventDefault(); selPaleta = Math.min(selPaleta + 1, achados.length - 1); buscar(); }
+    else if (e.key === "ArrowUp") { e.preventDefault(); selPaleta = Math.max(selPaleta - 1, 0); buscar(); }
+    else if (e.key === "Enter") { e.preventDefault(); escolher(selPaleta); }
+    return;
+  }
+  if (e.key === "Escape") {
+    if ($("entradaVeu").classList.contains("aberta")) return fecharEntrada();
+    if (document.body.classList.contains("gaveta-aberta")) return fecharGaveta();
+    if ($("inspetor").classList.contains("aberto")) return fecharInspetor();
+  }
+  if (["INPUT", "TEXTAREA", "SELECT"].includes(e.target.tagName)) return;
+  if ((e.key === "[" ) && !e.ctrlKey) { alternarMenu(); return; }
+  for (const fn of TECLADO) if (fn(e)) return;
+});
+
+// ===================== Dados do lote (ficticios, formato do batch-analyzer) =====================
+const LOTE = { nome: "Cliente Exemplo · nov/2026", notas: 240, itens: 1912, valor: 1843920.55, falhas: 2, duplicatas: 3, periodo: "01/11/2026 a 30/11/2026", emitentes: 1 };
+const B = (inc = [], exc = [], mix = [], nob = []) => ({ inc, exc, mix, nob });
+const CEN = [
+  { id: "C001", grupo: "Venda interna", cfop: "5101", cst: "00", origem: "0", uf: "SP → SP", crt: "3", idDest: "1", indIEDest: "1", indFinal: "0", cBenef: "-", ipi: "50", pis: "01", ibs: "000 / 000001",
+    notas: 162, itens: 988, valor: 812450.30, icms: 146241.05, aliq: ["18"], var: false,
+    bases: { ICMS: B(["Frete", "- Desconto"], ["IPI"], [], ["Seguro"]), IPI: B(["Frete", "- Desconto"], [], [], ["Seguro"]), PIS: B(["Frete", "- Desconto", "- ICMS"], ["IPI"]), COFINS: B(["Frete", "- Desconto", "- ICMS"], ["IPI"]) },
+    ncms: [["84137080", 312], ["84219900", 244], ["84833090", 190], ["40169300", 120]], ocorr: [["warn", "ITEM.VPROD_QCOM_VUNCOM", "vProd diverge de qCom x vUnCom", 11]] },
+  { id: "C002", grupo: "Venda interna", cfop: "5101", cst: "00", origem: "0", uf: "SP → SP", crt: "3", idDest: "1", indIEDest: "9", indFinal: "1", cBenef: "-", ipi: "50", pis: "01", ibs: "000 / 000001",
+    notas: 38, itens: 201, valor: 214330.10, icms: 38579.42, aliq: ["18"], var: false,
+    bases: { ICMS: B(["Frete", "- Desconto"], [], [["IPI", 132, 69]], ["Seguro"]), IPI: B(["Frete"], [], [], ["Desconto", "Seguro"]), PIS: B(["Frete", "- ICMS"], ["IPI"]), COFINS: B(["Frete", "- ICMS"], ["IPI"]) },
+    ncms: [["84137080", 98], ["84219900", 61], ["40169300", 42]], ocorr: [["warn", "BASE.MISTA", "IPI ora dentro, ora fora da base do ICMS", 22]] },
+  { id: "C003", grupo: "Substituicao tributaria", cfop: "5405", cst: "10", origem: "0", uf: "SP → SP", crt: "3", idDest: "1", indIEDest: "1", indFinal: "0", modBCST: "4", cBenef: "SP000000", ipi: "-", pis: "04", ibs: "000 / 000001",
+    notas: 44, itens: 310, valor: 286110.75, icms: 51499.93, aliq: ["18"], var: false, st: "MVA 40% inferida em 280 itens",
+    bases: { ICMS: B([], [], [], ["Frete", "Desconto", "IPI"]) }, ncms: [["22021000", 210], ["22011000", 100]], ocorr: [["warn", "ST.MVA_INFERIDA", "MVA inferida (hipotese)", 280]] },
+  { id: "C004", grupo: "Venda interna", cfop: "5101", cst: "20", origem: "0", uf: "SP → SP", crt: "3", idDest: "1", indIEDest: "1", indFinal: "0", cBenef: "-", ipi: "50", pis: "01", ibs: "000 / 000001",
+    notas: 27, itens: 140, valor: 96220.00, icms: 10392.00, aliq: ["18"], red: ["40", "61,11"], var: true,
+    bases: { ICMS: B(["Frete"], ["IPI"], [], ["Desconto"]), PIS: B(["Frete", "- ICMS"], ["IPI"]) }, ncms: [["73181500", 88], ["73182200", 52]], ocorr: [["warn", "CBENEF.AUSENTE", "cBenef ausente", 140]] },
+  { id: "C005", grupo: "Interestadual", cfop: "6101", cst: "00", origem: "0", uf: "SP → MG", crt: "3", idDest: "2", indIEDest: "1", indFinal: "0", cBenef: "-", ipi: "50", pis: "01", ibs: "000 / 000001",
+    notas: 21, itens: 133, valor: 188400.40, icms: 22608.05, aliq: ["12", "4"], var: true,
+    bases: { ICMS: B(["Frete", "- Desconto"], ["IPI"]), IPI: B(["Frete", "- Desconto"]), PIS: B(["Frete", "- Desconto", "- ICMS"], ["IPI"]) }, ncms: [["84137080", 70], ["84833090", 63]], ocorr: [] },
+  { id: "C006", grupo: "Interestadual", cfop: "6108", cst: "00", origem: "0", uf: "SP → RJ", crt: "3", idDest: "2", indIEDest: "9", indFinal: "1", cBenef: "-", ipi: "50", pis: "01", ibs: "000 / 000001",
+    notas: 9, itens: 31, valor: 41290.00, icms: 4954.80, aliq: ["12"], var: false, difal: true,
+    bases: { ICMS: B(["Frete", "IPI"], [], [], ["Desconto"]), PIS: B(["Frete", "- ICMS"], ["IPI"]) }, ncms: [["84137080", 31]], ocorr: [["warn", "DIFAL.NAO_CONFERIDO", "DIFAL lido, ainda nao conferido", 31]] },
+  { id: "C007", grupo: "Venda interna", cfop: "5102", cst: "40", origem: "0", uf: "SP → SP", crt: "3", idDest: "1", indIEDest: "1", indFinal: "0", cBenef: "SEM CBENEF", ipi: "-", pis: "06", ibs: "400 / 400001",
+    notas: 12, itens: 12, valor: 3000.00, icms: 0, aliq: ["0"], var: false, bases: {}, ncms: [["49019900", 12]], ocorr: [["err", "CBENEF.SEM_CBENEF_DESATIVADO", "SEM CBENEF desativado", 12]] },
+  { id: "C008", grupo: "Devolucao", cfop: "1202", cst: "00", origem: "0", uf: "SP → SP", crt: "3", idDest: "1", indIEDest: "1", indFinal: "0", cBenef: "-", ipi: "50", pis: "98", ibs: "000 / 000001",
+    notas: 6, itens: 18, valor: 9120.00, icms: 1641.60, aliq: ["18"], var: false, bases: { ICMS: B(["Frete"], ["IPI"]) }, ncms: [["84219900", 18]], ocorr: [] },
+  { id: "C009", grupo: "Substituicao tributaria", cfop: "5405", cst: "60", origem: "0", uf: "SP → SP", crt: "3", idDest: "1", indIEDest: "1", indFinal: "0", cBenef: "-", ipi: "-", pis: "04", ibs: "000 / 000001",
+    notas: 15, itens: 66, valor: 22880.00, icms: 0, aliq: [], var: false, bases: {}, ncms: [["22021000", 66]], ocorr: [] },
+  { id: "C010", grupo: "Venda interna", cfop: "5101", cst: "00", origem: "1", uf: "SP → SP", crt: "3", idDest: "1", indIEDest: "1", indFinal: "0", cBenef: "-", ipi: "50", pis: "01", ibs: "200 / 200034",
+    notas: 5, itens: 13, valor: 70119.00, icms: 12621.42, aliq: ["18"], var: false, bases: { ICMS: B(["Frete"], ["IPI"]), PIS: B(["Frete", "- ICMS"], ["IPI"]) }, ncms: [["85044090", 13]], ocorr: [["warn", "IBSCBS.CCLASSTRIB_FORMATO", "cClassTrib sem verificacao de existencia", 13]] },
+];
+const OCORR_LOTE = [
+  { sev: "err", ruleId: "CBENEF.SEM_CBENEF_DESATIVADO", titulo: "SEM CBENEF desativado", notas: 12, ocorr: 12, cenarios: ["C007"] },
+  { sev: "err", ruleId: "NFE.CHAVE_DV", titulo: "Digito da chave nao confere", notas: 2, ocorr: 2, cenarios: ["C001"] },
+  { sev: "warn", ruleId: "ST.MVA_INFERIDA", titulo: "MVA inferida (hipotese)", notas: 44, ocorr: 280, cenarios: ["C003"] },
+  { sev: "warn", ruleId: "CBENEF.AUSENTE", titulo: "cBenef ausente", notas: 27, ocorr: 140, cenarios: ["C004"] },
+  { sev: "warn", ruleId: "BASE.MISTA", titulo: "Componente misto na base do ICMS", notas: 22, ocorr: 22, cenarios: ["C002"] },
+  { sev: "warn", ruleId: "DIFAL.NAO_CONFERIDO", titulo: "DIFAL lido, ainda nao conferido", notas: 9, ocorr: 31, cenarios: ["C006"] },
+  { sev: "warn", ruleId: "IBSCBS.CCLASSTRIB_FORMATO", titulo: "cClassTrib sem verificacao de existencia", notas: 5, ocorr: 13, cenarios: ["C010"] },
+  { sev: "warn", ruleId: "ITEM.VPROD_QCOM_VUNCOM", titulo: "vProd diverge de qCom x vUnCom", notas: 9, ocorr: 11, cenarios: ["C001"] },
+  { sev: "info", ruleId: "TOTAL.ISS_CALCULADO.NAO_CONFERIDO", titulo: "Nao conferido: ISS calculado", notas: 0, ocorr: 0, cenarios: [] },
+];
+const DOCS = Array.from({ length: 36 }, (_, i) => {
+  const n = 1001 + i * 7;
+  const status = i === 5 || i === 21 ? "falha" : i === 12 || i === 30 || i === 33 ? "duplicata" : "ok";
+  const err = i % 11 === 3 ? 1 : 0;
+  const warn = (i * 7) % 5 === 1 ? 2 : (i % 4 === 0 ? 1 : 0);
+  return { arquivo: `NFe3526111122233300018155001${String(n).padStart(9, "0")}.xml`, numero: status === "falha" ? "-" : String(n), emissao: `${String(1 + (i % 28)).padStart(2, "0")}/11/2026`, destino: ["SP", "SP", "SP", "MG", "RJ", "SP"][i % 6], valor: status === "falha" ? 0 : 1800 + ((i * 7919) % 42000), itens: status === "falha" ? 0 : 2 + (i % 12), err, warn, status, motivo: status === "falha" ? "XML invalido: tag de fechamento ausente" : status === "duplicata" ? `Mesma chave de NF ${n - 7}` : "" };
+});
+const temVarBase = (c) => Object.values(c.bases).some((b) => b.mix.length);
+const temErro = (c) => c.ocorr.some((o) => o[0] === "err");
+
+// ===================== Visao geral do lote =====================
+RENDER["lote-geral"] = (el) => {
+  const porGrupo = {};
+  CEN.forEach((c) => { porGrupo[c.grupo] = (porGrupo[c.grupo] || 0) + c.valor; });
+  const maxG = Math.max(...Object.values(porGrupo));
+  const atencao = [
+    ...CEN.filter(temErro).map((c) => ["err", `${c.id}: ${c.ocorr[0][2]}`, `${c.notas} notas · ${c.uf}`, c.id]),
+    ...CEN.filter(temVarBase).map((c) => ["warn", `${c.id}: base do ICMS mista (IPI)`, "falta um campo na chave ou ha erro de cadastro", c.id]),
+    ...CEN.filter((c) => c.var).map((c) => ["warn", `${c.id}: ${c.aliq.length > 1 ? `aliquotas ${c.aliq.join("% e ")}%` : `reducoes ${c.red.join("% e ")}%`} no mesmo cenario`, `CFOP ${c.cfop} · CST ${c.cst}`, c.id]),
+    ...CEN.filter((c) => c.st).map((c) => ["warn", `${c.id}: ${c.st}`, "confirmar MVA na legislacao", c.id]),
+  ];
+  el.innerHTML = `
+    <div class="titulo"><h1>Visao geral do lote</h1><p>${LOTE.periodo} · ${LOTE.emitentes} emitente</p></div>
+    <div class="kpis">
+      <div><small>Notas analisadas</small><b>${LOTE.notas}</b></div><div><small>Itens</small><b>${LOTE.itens.toLocaleString("pt-BR")}</b></div>
+      <div><small>Valor total</small><b>${brl0(LOTE.valor)}</b></div><div><small>Cenarios</small><b>${CEN.length}</b></div>
+      <div><small>Com variacao</small><b>${CEN.filter((c) => c.var || temVarBase(c)).length}</b></div><div><small>Falhas / duplicatas</small><b>${LOTE.falhas} / ${LOTE.duplicatas}</b></div>
+    </div>
+    <div class="duas" style="margin-top:20px">
+      <section class="bloco"><header><h2>Por onde comecar</h2><p>do mais grave ao que so precisa de confirmacao</p></header>
+        <div class="corpo"><ul class="comecar">${atencao.map(([s, t, sub, id]) => `<li><span class="sev ${s}">${ROT_SEV[s]}</span><span><b>${esc(t)}</b><br><span style="color:var(--apagado);font-size:13px">${esc(sub)}</span></span><button class="btn" data-c="${id}">Abrir</button></li>`).join("")}</ul></div>
+      </section>
+      <div class="pilha">
+        <section class="bloco"><header><h2>Valor por tipo de operacao</h2></header>
+          <div class="corpo">${Object.entries(porGrupo).sort((a, b) => b[1] - a[1]).map(([g, v]) => `<div class="barra-h"><span>${g}</span><span class="t"><i style="width:${v / maxG * 100}%"></i></span><span>${brl0(v)}</span></div>`).join("")}</div>
+        </section>
+        <section class="bloco"><header><h2>Regras mais frequentes</h2><p class="acao"><button class="btn" id="verOcorr">Ver todas</button></p></header>
+          <div class="corpo"><table class="tab"><tbody>${OCORR_LOTE.filter((o) => o.sev !== "info").slice(0, 5).map((o) => `<tr><td><span class="sev ${o.sev}">${ROT_SEV[o.sev]}</span></td><td>${esc(o.titulo)}</td><td class="dir">${o.notas} notas</td></tr>`).join("")}</tbody></table></div>
+        </section>
+      </div>
+    </div>`;
+  el.querySelectorAll("[data-c]").forEach((b) => b.onclick = () => ir("lote", "cenarios", () => abrirCenario(b.dataset.c)));
+  $("verOcorr").onclick = () => ir("lote", "ocorrencias");
+};
+
+// ===================== Cenarios =====================
+let filtroCen = "todos";
+let cenAtual = "C002";
+RENDER["lote-cenarios"] = (el) => {
+  el.innerHTML = `
+    <div class="titulo"><h1>Cenarios fiscais</h1><p>Itens com a mesma chave fiscal. Aliquota, reducao, MVA e NCM nao separam cenarios: aparecem como variacao.</p></div>
+    <div class="duas cenarios-grade">
+      <section class="bloco"><header><h2>Mapa do lote</h2><p>barra = participacao no valor</p></header>
+        <div class="filtros" id="filtrosCen" style="padding:0 18px 10px"></div><div id="mapaCen" style="padding:0 10px 12px"></div></section>
+      <section class="bloco"><div class="corpo ficha" id="fichaCen" style="padding-top:16px"></div></section>
+    </div>`;
+  renderFiltrosCen();
+  abrirCenario(cenAtual);
+};
+const FILTROS_CEN = [["todos", "Todos"], ["atencao", "Com variacao ou erro"], ["st", "Com ST"], ["inter", "Interestaduais"]];
+function cenVisiveis() {
+  return CEN.filter((c) => filtroCen === "todos" || (filtroCen === "atencao" && (c.var || temVarBase(c) || temErro(c))) || (filtroCen === "st" && ["10", "60", "70", "30"].includes(c.cst)) || (filtroCen === "inter" && c.cfop.startsWith("6")));
+}
+function renderFiltrosCen() {
+  $("filtrosCen").innerHTML = FILTROS_CEN.map(([k, r]) => `<button data-f="${k}" aria-pressed="${filtroCen === k}">${r}</button>`).join("");
+  $("filtrosCen").querySelectorAll("button").forEach((b) => b.onclick = () => { filtroCen = b.dataset.f; renderFiltrosCen(); renderMapaCen(); });
+}
+function renderMapaCen() {
+  const max = Math.max(...CEN.map((c) => c.valor));
+  const vis = cenVisiveis();
+  const grupos = [...new Set(vis.map((c) => c.grupo))];
+  $("mapaCen").innerHTML = grupos.map((g) => `<div class="grupo-cen"><h3>${g}</h3>${vis.filter((c) => c.grupo === g).map((c) => `
+    <button class="cen" data-id="${c.id}" aria-pressed="${c.id === cenAtual}">
+      <span class="id">${c.id}</span>
+      <span class="rot">${temErro(c) ? '<i class="me"></i>' : ""}${c.var || temVarBase(c) ? '<i class="mv"></i>' : ""}CFOP <code>${c.cfop}</code> CST <code>${c.cst}</code> ${c.uf}${c.cBenef !== "-" ? ` <code>${c.cBenef}</code>` : ""}${c.indFinal === "1" ? " · consumidor final" : ""}</span>
+      <span class="val">${brl0(c.valor)}<small>${c.notas} notas</small></span>
+      <span class="barra"><i style="width:${Math.max(c.valor / max * 100, 1.5)}%"></i></span>
+    </button>`).join("")}</div>`).join("") || `<div class="vazio">Nenhum cenario neste filtro.</div>`;
+  $("mapaCen").querySelectorAll(".cen").forEach((b) => b.onclick = () => {
+    abrirCenario(b.dataset.id);
+    // em tela estreita a ficha fica abaixo do mapa: leva o analista ate ela
+    if (window.matchMedia("(max-width: 1100px)").matches) $("fichaCen").scrollIntoView({ behavior: "smooth", block: "start" });
+  });
+}
+function abrirCenario(id) {
+  cenAtual = id;
+  if (!$("mapaCen")) return;
+  renderMapaCen();
+  const c = CEN.find((x) => x.id === id);
+  const chave = [["CFOP", c.cfop], ["Origem / CST", `${c.origem} / ${c.cst}`], ["UF", c.uf], ["CRT", c.crt], ["idDest", c.idDest], ["indIEDest", c.indIEDest], ["indFinal", c.indFinal], ["cBenef", c.cBenef], ["CST IPI", c.ipi], ["CST PIS/COFINS", c.pis], ["IBS/CBS", c.ibs], ["modBCST", c.modBCST || "-"]];
+  const bases = Object.entries(c.bases);
+  const maxN = Math.max(...c.ncms.map((n) => n[1]));
+  $("fichaCen").innerHTML = `
+    <div class="tit"><span class="idf">${c.id}</span><span class="grande">${c.grupo} · CFOP ${c.cfop}</span></div>
+    <p style="margin:6px 0 0;color:var(--apagado)">${c.notas} notas e ${c.itens} itens com a mesma chave fiscal${c.var ? " · aliquota ou reducao variando" : ""}${temVarBase(c) ? " · composicao de base variando" : ""}</p>
+    <div class="chaveg">${chave.map(([k, v]) => `<div><small>${k}</small><b>${esc(v)}</b></div>`).join("")}</div>
+    <div class="numeros"><div><small>Valor dos itens</small><b>${brl(c.valor)}</b></div><div><small>ICMS</small><b>${brl(c.icms)}</b></div><div><small>Participacao no lote</small><b>${(c.valor / LOTE.valor * 100).toLocaleString("pt-BR", { maximumFractionDigits: 1 })}%</b></div><div><small>Itens por nota</small><b>${(c.itens / c.notas).toLocaleString("pt-BR", { maximumFractionDigits: 1 })}</b></div></div>
+    <h4>Como a base foi montada nas notas <span>evidencia, nao regra</span></h4>
+    ${bases.length ? `<div class="base">${bases.map(([t, b]) => `<span class="trib">${t}</span><div class="pecas">${pecasBase(b)}</div>`).join("")}</div>${LEGENDA_PECAS}` : `<p style="color:var(--apagado);margin:0">Sem base de ICMS, IPI, PIS ou COFINS a reproduzir neste cenario.</p>`}
+    <h4>O que variou dentro do cenario</h4>
+    <div class="obs">
+      <div class="caixa"><small>Aliquotas de ICMS observadas</small><div class="aliq">${c.aliq.map((a) => `<span class="${c.aliq.length > 1 ? "var" : ""}">${a}%</span>`).join("") || "<span>-</span>"}${(c.red || []).map((r) => `<span class="var">red. ${r}%</span>`).join("")}</div>${c.st ? `<small style="margin-top:8px">ST</small><div>${c.st}</div>` : ""}${c.difal ? `<small style="margin-top:8px">DIFAL</small><div>Presente em todos os itens</div>` : ""}</div>
+      <div class="caixa"><small>NCMs mais frequentes (itens)</small>${c.ncms.map(([n, q]) => `<div class="ncm"><code>${n}</code><i style="width:${q / maxN * 100}%"></i><span>${q}</span></div>`).join("")}</div>
+    </div>
+    <h4>Ocorrencias neste cenario</h4>
+    ${c.ocorr.length ? `<table class="tab"><tbody>${c.ocorr.map(([s, r, t, n]) => `<tr><td><span class="sev ${s}">${ROT_SEV[s]}</span></td><td>${esc(t)} <code>${r}</code></td><td class="dir">${n} itens</td></tr>`).join("")}</tbody></table>` : `<p style="color:var(--apagado);margin:0">Nenhuma ocorrencia.</p>`}
+    <h4>Notas de exemplo <span>abrem a analise da nota</span></h4>
+    <div class="chips"><button class="chip" data-nota>NF 201/1</button><button class="chip" data-nota>NF 1101/1</button><button class="chip" data-nota>NF 1188/1</button></div>`;
+  $("fichaCen").querySelectorAll("[data-nota]").forEach((b) => b.onclick = () => ir("nota", "geral"));
+}
+
+// ===================== Ocorrencias do lote =====================
+let filtroOcLote = null;
+RENDER["lote-ocorrencias"] = (el) => {
+  el.innerHTML = `
+    <div class="titulo"><h1>Ocorrencias por regra</h1><p>Cada regra uma vez, com quantas notas afeta e em quais cenarios aparece.</p></div>
+    <section class="bloco"><div class="ferramentas" style="padding-top:14px"><div class="filtros" id="filtroOc"></div></div>
+      <div class="rolavel" style="padding:0 8px 8px"><table class="tab" id="tabOc"></table></div></section>`;
+  renderOcLote();
+};
+function renderOcLote() {
+  $("filtroOc").innerHTML = [[null, "Todas"], ["err", "Erros"], ["warn", "Alertas"], ["info", "Informativas"]].map(([k, r]) => `<button data-f="${k}" aria-pressed="${filtroOcLote === k}">${r}</button>`).join("");
+  $("filtroOc").querySelectorAll("button").forEach((b) => b.onclick = () => { filtroOcLote = b.dataset.f === "null" ? null : b.dataset.f; renderOcLote(); });
+  const lista = OCORR_LOTE.filter((o) => !filtroOcLote || o.sev === filtroOcLote);
+  $("tabOc").innerHTML = `<thead><tr><th>Severidade</th><th>Regra</th><th>Descricao</th><th class="dir">Notas</th><th class="dir">Ocorrencias</th><th>Cenarios</th></tr></thead>
+    <tbody>${lista.map((o) => `<tr><td><span class="sev ${o.sev}">${ROT_SEV[o.sev]}</span></td><td><code>${o.ruleId}</code></td><td>${esc(o.titulo)}</td><td class="dir">${o.notas}</td><td class="dir">${o.ocorr}</td><td>${o.cenarios.map((c) => `<button class="chip" data-c="${c}">${c}</button>`).join(" ") || "-"}</td></tr>`).join("")}</tbody>`;
+  $("tabOc").querySelectorAll("[data-c]").forEach((b) => b.onclick = () => ir("lote", "cenarios", () => abrirCenario(b.dataset.c)));
+}
+
+// ===================== Documentos =====================
+let filtroDoc = "todos";
+RENDER["lote-documentos"] = (el) => {
+  el.innerHTML = `
+    <div class="titulo"><h1>Documentos</h1><p>${LOTE.notas} notas analisadas, ${LOTE.falhas} falhas e ${LOTE.duplicatas} duplicatas ignoradas na soma.</p></div>
+    <section class="bloco"><div class="ferramentas" style="padding-top:14px"><div class="filtros" id="filtroDoc"></div><input class="busca-local" id="buscaDoc" placeholder="Numero, arquivo ou UF" style="margin-left:auto" /></div>
+      <div class="rolavel" style="padding:0 8px 8px"><table class="tab" id="tabDoc"></table></div>
+      <p style="margin:0 18px 16px;color:var(--apagado);font-size:13px">Mostrando uma amostra de 36 documentos neste prototipo.</p></section>`;
+  $("buscaDoc").oninput = renderDocs;
+  renderDocs();
+};
+function renderDocs() {
+  $("filtroDoc").innerHTML = [["todos", "Todos"], ["pendencia", "Com pendencia"], ["falha", "Falhas"], ["duplicata", "Duplicatas"]].map(([k, r]) => `<button data-f="${k}" aria-pressed="${filtroDoc === k}">${r}</button>`).join("");
+  $("filtroDoc").querySelectorAll("button").forEach((b) => b.onclick = () => { filtroDoc = b.dataset.f; renderDocs(); });
+  const q = $("buscaDoc").value.trim().toLowerCase();
+  const lista = DOCS.filter((d) => (filtroDoc === "todos" || (filtroDoc === "pendencia" && d.status === "ok" && (d.err || d.warn)) || d.status === filtroDoc) && (!q || [d.numero, d.arquivo, d.destino].join(" ").toLowerCase().includes(q)));
+  $("tabDoc").innerHTML = `<thead><tr><th>Situacao</th><th>Nota</th><th>Emissao</th><th>Destino</th><th class="dir">Itens</th><th class="dir">Valor</th><th>Pendencias</th><th>Arquivo</th></tr></thead>
+    <tbody>${lista.map((d) => `<tr class="clicavel" data-ok="${d.status === "ok"}"><td>${d.status === "ok" ? `<span class="sev ok">Analisada</span>` : d.status === "falha" ? `<span class="sev err">Falha</span>` : `<span class="sev info">Duplicata</span>`}</td>
+      <td>${d.numero === "-" ? "-" : `NF ${d.numero}/1`}</td><td>${d.emissao}</td><td><span class="uf">${d.destino}</span></td><td class="dir">${d.itens || "-"}</td><td class="dir">${d.valor ? brl(d.valor) : "-"}</td>
+      <td>${d.status !== "ok" ? `<span style="color:var(--apagado)">${esc(d.motivo)}</span>` : `${d.err ? `<span class="sev err">${d.err} erro</span> ` : ""}${d.warn ? `<span class="sev warn">${d.warn} alerta</span>` : ""}${!d.err && !d.warn ? `<span style="color:var(--apagado)">-</span>` : ""}`}</td>
+      <td style="color:var(--apagado);font-size:12.5px;max-width:240px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(d.arquivo)}</td></tr>`).join("") || `<tr><td colspan="8" class="vazio">Nenhum documento com esse filtro.</td></tr>`}</tbody>`;
+  $("tabDoc").querySelectorAll("tr[data-ok='true']").forEach((tr) => tr.onclick = () => ir("nota", "geral"));
+}
+
+// ===================== Exportar =====================
+RENDER["lote-exportar"] = (el) => {
+  el.innerHTML = `
+    <div class="titulo"><h1>Exportar</h1><p>Para planilha, para a IA de analise fiscal ou para guardar junto do projeto.</p></div>
+    <div class="exportar">
+      <section class="bloco destaque"><h2>Relatorio .md para IA</h2>
+        <p>Dados do lote, dicionario dos campos, sinais calculados e JSON estruturado (formato 2). Envie para a IA junto com a skill de analise.</p>
+        <label><input type="checkbox" checked /> Anonimizar nomes, CNPJ/CPF e arquivos</label>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:auto"><button class="btn forte">Gerar relatorio .md</button><button class="btn" style="background:transparent;color:#fff;border-color:#6b5545">Baixar skill de analise (v1.1.0)</button></div>
+      </section>
+      <section class="bloco"><h2>Cenarios (CSV)</h2><p>Uma linha por cenario, com chave, valores, aliquotas, evidencia de base e variacao. Abre direto no Excel.</p><button class="btn">Exportar cenarios</button></section>
+      <section class="bloco"><h2>Ocorrencias (CSV)</h2><p>Uma linha por regra, com notas afetadas e exemplos.</p><button class="btn">Exportar ocorrencias</button></section>
+      <section class="bloco"><h2>Documentos (CSV)</h2><p>Todas as notas do lote, com falhas e duplicatas marcadas.</p><button class="btn">Exportar documentos</button></section>
+      <section class="bloco"><h2>Pelo terminal</h2><p>Mesma saida, para pastas grandes: <code>node scripts/lote.js &lt;pasta&gt;</code></p></section>
+    </div>`;
+};
+
+// ===================== Telas da nota =====================
+const COLS = [["ICMS", "ICMS"], ["ST", "ICMS ST"], ["IPI", "IPI"], ["PIS", "PIS"], ["COFINS", "COFINS"], ["IBSCBS", "IBS/CBS"], ["cBenef", "cBenef"]];
+const ORDEM_SEV = { err: 0, warn: 1, info: 2 };
+const NOTA_BASES = {
+  ICMS: { inc: ["Frete", "- Desconto"], exc: ["IPI"], mix: [], nob: ["Seguro", "Outras despesas"], red: "item 3: reducao de 40%" },
+  IPI: { inc: ["Frete", "- Desconto"], exc: [], mix: [], nob: ["Seguro", "Outras despesas"] },
+  PIS: { inc: ["Frete", "- Desconto", "- ICMS"], exc: ["IPI"], mix: [], nob: ["Seguro", "Outras despesas"] },
+  COFINS: { inc: ["Frete", "- Desconto", "- ICMS"], exc: ["IPI"], mix: [], nob: ["Seguro", "Outras despesas"] },
+};
+
+function pecasBase(b) {
+  const p = (cls, r, extra = "") => {
+    const neg = r.startsWith("- ");
+    const nome = neg ? r.slice(2) : r;
+    const sinal = cls === "inc" ? (neg ? "−" : "+") : cls === "mix" ? "±" : "";
+    return `<span class="peca ${cls}">${sinal ? `<span class="sinal">${sinal}</span>` : ""}${esc(nome)}${extra}</span>`;
+  };
+  return `<span class="peca merc">Mercadoria</span>` + b.inc.map((r) => p("inc", r)).join("")
+    + (b.mix || []).map(([r, i, e]) => p("mix", r, ` <span class="qt">${i} incluem · ${e} excluem</span>`)).join("")
+    + b.exc.map((r) => p("exc", r)).join("") + (b.nob || []).map((r) => p("nob", r)).join("")
+    + (b.red ? `<span class="peca red">${esc(b.red)}</span>` : "");
+}
+const LEGENDA_PECAS = `<div class="leg-pecas"><span><span class="peca inc">incluido</span></span><span><span class="peca exc">nao inclui</span></span><span><span class="peca mix">misto</span> investigar</span><span><span class="peca nob">nao observado</span> definir na regra</span></div>`;
+
+// ---------- Visao geral (Triagem) ----------
+let filtroSev = null;
+let filaAtiva = 0;
+function filaAtual() {
+  return OCORRENCIAS.filter((o) => !filtroSev || o.sev === filtroSev).sort((a, b) => ORDEM_SEV[a.sev] - ORDEM_SEV[b.sev]);
+}
+
+RENDER["nota-geral"] = (el) => {
+  const c = { err: 0, warn: 0, info: 0 };
+  OCORRENCIAS.forEach((o) => c[o.sev]++);
+  const t = NOTA.totais;
+  el.innerHTML = `
+    <div class="titulo"><h1>Visao geral</h1><p>O principal primeiro: veredito, pendencias e se os totais fecham.</p></div>
+    <section class="bloco situacao ${c.err ? "err" : c.warn ? "warn" : "ok"}" aria-label="Situacao da nota">
+      <div class="sit-topo">
+        <span class="sit-marca" aria-hidden="true"></span>
+        <div class="sit-texto"><b>${c.err ? `${c.err} bloqueio impede a validacao da nota` : c.warn ? "Nota valida, com pontos de atencao" : "Nota sem pendencias"}</b>
+          <span>${c.err || c.warn ? `${c.warn} pontos de atencao · ${new Set(OCORRENCIAS.filter((o) => o.item && o.sev !== "info").map((o) => o.item)).size} de ${ITENS.length} itens envolvidos` : `${ITENS.length} itens e ${NOTA.conferencias.length} conferencias de totais sem diferenca`}</span></div>
+        <div class="regua" aria-label="Situacao por item">${ITENS.map((it) => { const pior = ["err", "warn", "hyp"].find((s) => Object.values(it.trib).some((t) => t[0] === s) || OCORRENCIAS.some((o) => o.item === it.n && o.sev === s)) || "ok"; return `<button class="seg ${pior}" data-n="${it.n}" title="Item ${it.n} · ${esc(it.desc)} · ${ROT_ST[pior]}"><span>${it.n}</span></button>`; }).join("")}</div>
+      </div>
+      <div class="fatos">
+        <div><small>Nota</small><b>NF ${NOTA.numero} / serie ${NOTA.serie}</b></div>
+        <div><small>Emissao</small><b>${NOTA.emissao}</b></div>
+        <div><small>Valor da nota</small><b class="num">${brl(t.vNF)}</b></div>
+        <div><small>Operacao</small><b><span class="uf">SP</span> saida interna <span class="uf">SP</span></b></div>
+        <div style="grid-column: span 2"><small>Emitente</small><b>${NOTA.emitente.nome}</b> <span style="color:var(--apagado)">CRT 3</span></div>
+        <div style="grid-column: span 2"><small>Destinatario</small><b>${NOTA.destinatario.nome}</b> <span style="color:var(--apagado)">contribuinte</span></div>
+        <div class="chips" style="grid-column: 1 / -1" id="chipsSev"></div>
+      </div>
+    </section>
+    <div class="duas" style="margin-top:20px">
+      <section class="bloco" aria-label="Fila de atencao">
+        <header><h2>O que precisa de voce</h2><p>Do mais grave ao informativo</p><p class="acao"><kbd>j</kbd> <kbd>k</kbd> navegar · <kbd>Enter</kbd> abrir</p></header>
+        <ul class="fila" id="fila"></ul>
+      </section>
+      <div class="pilha">
+        <section class="bloco" aria-label="Conciliacao">
+          <header><h2>Da mercadoria ao total</h2><p class="acao"><button class="btn" data-ir="totais">Ver totais</button></p></header>
+          <div class="corpo" id="cascataGeral"></div>
+        </section>
+        <section class="bloco" aria-label="Onde estao os problemas">
+          <header><h2>Onde estao os problemas</h2><p>por tributo · clique para ver na matriz</p></header>
+          <div class="corpo"><ul class="diag" id="diagGeral"></ul></div>
+        </section>
+      </div>
+    </div>`;
+  el.querySelector('[data-ir="totais"]').onclick = () => ir("nota", "totais");
+  el.querySelectorAll(".regua .seg").forEach((sg) => sg.onclick = () => abrirItem(+sg.dataset.n));
+  renderChipsSev();
+  renderFila();
+  $("cascataGeral").innerHTML = cascata(false);
+  renderDiag($("diagGeral"));
+};
+
+function renderChipsSev() {
+  const c = { err: 0, warn: 0 };
+  OCORRENCIAS.forEach((o) => { if (c[o.sev] !== undefined) c[o.sev]++; });
+  const chips = [["err", `${c.err} bloqueio`], ["warn", `${c.warn} atencao`]].filter(([k]) => c[k]);
+  $("chipsSev").innerHTML = chips.map(([k, r]) => `<button class="selo ${k}" style="border:0;cursor:pointer;${filtroSev === k ? "box-shadow:inset 0 0 0 2px currentColor" : ""}" data-f="${k}">${r}</button>`).join("")
+    + `<span class="selo ok">${NOTA.conferencias.length} conferencias de totais ok</span>`;
+  $("chipsSev").querySelectorAll("button").forEach((b) => b.onclick = () => { filtroSev = filtroSev === b.dataset.f ? null : b.dataset.f; filaAtiva = 0; renderChipsSev(); renderFila(); });
+}
+
+function renderFila() {
+  const lista = filaAtual();
+  filaAtiva = Math.max(0, Math.min(filaAtiva, lista.length - 1));
+  $("fila").innerHTML = lista.map((o, i) => {
+    const it = o.item ? ITENS.find((x) => x.n === o.item) : null;
+    return `<li class="${o.sev} ${i === filaAtiva ? "ativo" : ""}" data-i="${i}">
+      <span class="faixa"></span>
+      <div><strong>${esc(o.titulo)}</strong><div class="detalhe">${esc(o.detalhe)}</div>${o.acao ? `<div class="acao-sug">${esc(o.acao)}</div>` : ""}</div>
+      <div class="alvo">${it ? `<b>Item ${it.n}</b>${esc(it.desc.slice(0, 24))}` : `<b>Nota</b>${ROT_SEV[o.sev]}`}<div><code>${o.ruleId}</code></div></div>
+    </li>`;
+  }).join("") || `<li class="vazio"><span></span><span>Nada nesta gravidade.</span></li>`;
+  $("fila").querySelectorAll("li[data-i]").forEach((li) => li.onclick = () => { filaAtiva = +li.dataset.i; renderFila(); const o = filaAtual()[filaAtiva]; if (o.item) abrirItem(o.item); });
+}
+
+TECLADO.push((e) => {
+  if (ESTADO.modo !== "nota" || ESTADO.tela !== "geral" || document.body.classList.contains("gaveta-aberta")) return false;
+  const lista = filaAtual();
+  if (e.key === "j") { filaAtiva = Math.min(filaAtiva + 1, lista.length - 1); renderFila(); return true; }
+  if (e.key === "k") { filaAtiva = Math.max(filaAtiva - 1, 0); renderFila(); return true; }
+  if (e.key === "Enter" && e.target === document.body) { e.preventDefault(); const o = lista[filaAtiva]; if (o && o.item) abrirItem(o.item); return true; }
+  return false;
+});
+
+function cascata(grande) {
+  const t = NOTA.totais;
+  const passos = [["Mercadoria", t.vProd, "base"], ["Desconto", -t.vDesc, "menos"], ["Frete", t.vFrete, "mais"], ["IPI", t.vIPI, "mais"], ["ICMS ST", t.vST, "mais"]];
+  const max = t.vNF * 1.02;
+  let acum = 0;
+  const linhas = passos.map(([r, v, k]) => {
+    const ini = k === "base" ? 0 : v < 0 ? acum + v : acum;
+    acum += v;
+    return `<div class="degrau ${k}"><span>${r}</span><div class="trilho"><div class="b" style="left:${ini / max * 100}%;width:${Math.max(Math.abs(v) / max * 100, 0.7)}%"></div></div><span class="v">${v < 0 ? "− " : k === "base" ? "" : "+ "}${brl(Math.abs(v))}</span></div>`;
+  }).join("");
+  return linhas + `<div class="degrau total"><span>Total NF</span><div class="trilho"><div class="b" style="left:0;width:${t.vNF / max * 100}%"></div></div><span class="v">${brl(t.vNF)}</span></div>
+    <div class="confere"><span class="bola ok"></span> A soma reproduz o vNF informado${grande ? "" : `; ${NOTA.conferencias.length} conferencias sem diferenca`}.</div>`;
+}
+
+function renderDiag(el) {
+  el.innerHTML = COLS.map(([k, r], j) => {
+    const c = { ok: 0, warn: 0, err: 0, hyp: 0, na: 0 };
+    ITENS.forEach((it) => c[it.trib[k][0]]++);
+    const tot = ITENS.length;
+    const prob = c.warn + c.err + c.hyp;
+    const seg = (n, cor) => n ? `<i style="width:${n / tot * 100}%;background:${cor}"></i>` : "";
+    return `<li data-j="${j}"><span>${r}</span><span class="mini">${seg(c.err, "#c8473d")}${seg(c.warn + c.hyp, "#e3a33a")}${seg(c.ok, "#7fbf9c")}</span><span class="n">${prob || ""}</span></li>`;
+  }).join("");
+  el.querySelectorAll("li").forEach((li) => li.onclick = () => ir("nota", "matriz", () => { $("soProblema").checked = true; renderMatriz(); }));
+}
+
+function abrirItem(n) {
+  const it = ITENS.find((x) => x.n === n);
+  const ocorr = OCORRENCIAS.filter((o) => o.item === n);
+  const nomes = { IBSCBS: "IBS/CBS" };
+  abrirGaveta(`Item ${it.n} · ${it.desc}`,
+    `<code>${it.cod}</code> · NCM <code>${it.ncm}</code> · CFOP <code>${it.cfop}</code> · CST <code>${it.cst}</code> · ${brl(it.vProd)}`,
+    `${ocorr.map((o) => `<div class="ocorr ${o.sev}"><b>${esc(o.titulo)}</b> <code>${o.ruleId}</code><p>${esc(o.detalhe)}</p>${o.acao ? `<p class="acao-sug">${esc(o.acao)}</p>` : ""}</div>`).join("") || `<div class="ocorr" style="background:var(--inc-f)">Nenhuma pendencia neste item.</div>`}
+     <h4>Tributos do item</h4>
+     <div class="grade-trib">${COLS.map(([k, r]) => { const t = it.trib[k]; return `<div><span class="bola ${t[0]}"></span><span>${nomes[k] || r}</span><span>${esc(t[1] || "nao se aplica")}${t[2] ? ` · ${brl(t[2])}` : ""}</span></div>`; }).join("")}</div>
+     <h4>Como o leitor chegou aqui</h4>
+     ${it.calc.map(([a, b, c]) => `<div class="passo">${esc(a)}<b>${esc(c)}</b><span>${esc(b)}</span></div>`).join("")}
+     <p style="color:var(--apagado)">Composicao da base: ${esc(it.base)}</p>
+     <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px">
+       <button class="btn" id="gMatriz">Ver na matriz</button>
+       <button class="btn" id="gXml">Ver no XML</button>
+     </div>
+     ${XML_TRECHO[n] ? `<h4>Trecho do XML</h4><pre class="xml-mini">${esc(XML_TRECHO[n]).replace("&lt;cBenef&gt;SEM CBENEF&lt;/cBenef&gt;", "<mark>&lt;cBenef&gt;SEM CBENEF&lt;/cBenef&gt;</mark>")}</pre>` : ""}`);
+  $("gMatriz").onclick = () => { fecharGaveta(); ir("nota", "matriz", () => selecionarCel(ITENS.indexOf(it), Math.max(0, COLS.findIndex(([k]) => it.trib[k][0] === "err" || it.trib[k][0] === "warn" || it.trib[k][0] === "hyp")))); };
+  $("gXml").onclick = () => { fecharGaveta(); ir("nota", "xml", () => focarLinhaItem(n)); };
+}
+
+// ---------- Itens x tributos (Raio-X) ----------
+let modoCel = "status";
+let selCel = null;
+function limparSelecaoMatriz() { selCel = null; if ($("matriz")) renderMatriz(); }
+
+RENDER["nota-matriz"] = (el) => {
+  el.innerHTML = `
+    <div class="titulo"><h1>Itens × tributos</h1><p>Cada celula e um tributo de um item. Clique para ver o calculo; setas andam pela matriz.</p></div>
+    <section class="bloco">
+      <div class="ferramentas" style="padding-top:14px">
+        <div class="filtros" id="modosCel">
+          <button data-m="status" aria-pressed="true">Situacao</button>
+          <button data-m="valor" aria-pressed="false">Valor</button>
+          <button data-m="aliquota" aria-pressed="false">Aliquota e codigo</button>
+        </div>
+        <label class="check"><input type="checkbox" id="soProblema" /> Destacar so o que tem problema</label>
+        <input class="busca-local" id="buscaItens" placeholder="Filtrar por produto, NCM ou CFOP" style="margin-left:auto" />
+      </div>
+      <div class="rolavel" style="padding:0 14px"><table class="matriz" id="matriz"></table></div>
+      <div class="legenda">
+        <span><i style="background:var(--inc-f)"></i>confere</span><span><i style="background:var(--mix-f)"></i>atencao</span>
+        <span><i style="background:repeating-linear-gradient(135deg,var(--mix-f) 0 4px,#fdf6e6 4px 8px)"></i>hipotese</span>
+        <span><i style="background:var(--err-f)"></i>bloqueio</span><span><i style="background:radial-gradient(#d8ccbf 1px,transparent 1.3px) 0 0/5px 5px,#fbf8f4;border:1px solid var(--linha)"></i>nao se aplica</span>
+      </div>
+    </section>`;
+  $("modosCel").querySelectorAll("button").forEach((b) => b.onclick = () => { modoCel = b.dataset.m; $("modosCel").querySelectorAll("button").forEach((x) => x.setAttribute("aria-pressed", x === b)); renderMatriz(); });
+  $("soProblema").onchange = renderMatriz;
+  $("buscaItens").oninput = renderMatriz;
+  renderMatriz();
+};
+
+function conteudoCel(t) {
+  const [st, txt, val] = t;
+  if (st === "na") return txt ? `<small>${esc(txt)}</small>` : "";
+  if (modoCel === "valor") return val !== undefined ? num(val) : `<small>${esc(txt)}</small>`;
+  if (modoCel === "aliquota") return esc(txt || "-");
+  return `${ROT_ST[st]}${txt && st !== "ok" ? `<small>${esc(txt)}</small>` : ""}`;
+}
+
+function renderMatriz() {
+  if (!$("matriz")) return;
+  const so = $("soProblema").checked;
+  const q = $("buscaItens").value.trim().toLowerCase();
+  const [sl, sc] = selCel || [-1, -1];
+  const visiveis = ITENS.map((it, i) => [it, i]).filter(([it]) => !q || [it.desc, it.ncm, it.cfop, it.cod].join(" ").toLowerCase().includes(q));
+  const head = `<thead><tr><th>Item</th>${COLS.map(([, r], j) => `<th class="col ${j === sc ? "mira" : ""}">${r}</th>`).join("")}</tr></thead>`;
+  const body = visiveis.map(([it, i]) => `<tr class="${i === sl ? "mira" : ""}"><td class="prod"><b>${it.n}. ${esc(it.desc)}</b><span><code>${it.ncm}</code> · CFOP <code>${it.cfop}</code> · CST <code>${it.cst}</code> · ${brl(it.vProd)}</span></td>
+    ${COLS.map(([k], j) => {
+      const t = it.trib[k];
+      const temOcorr = OCORRENCIAS.some((o) => o.item === it.n && o.tributo === k);
+      const apagada = so && (t[0] === "ok" || t[0] === "na");
+      return `<td><button class="cel ${t[0]} ${apagada ? "apagada" : ""}" data-i="${i}" data-j="${j}" aria-pressed="${i === sl && j === sc}" aria-label="Item ${it.n}, ${COLS[j][1]}: ${ROT_ST[t[0]]}">${temOcorr ? '<span class="ponto"></span>' : ""}${conteudoCel(t)}</button></td>`;
+    }).join("")}</tr>`).join("");
+  const somas = COLS.map(([k]) => ITENS.reduce((s, it) => s + (it.trib[k][2] || 0), 0));
+  const foot = `<tfoot><tr><td class="prod">Soma dos itens</td>${COLS.map(([k], j) => k === "cBenef" ? "<td></td>" : `<td><b>${num(somas[j])}</b>bate com o total</td>`).join("")}</tr></tfoot>`;
+  $("matriz").innerHTML = head + `<tbody>${body || `<tr><td colspan="8" class="vazio">Nenhum item com esse filtro.</td></tr>`}</tbody>` + foot;
+  $("matriz").querySelectorAll(".cel").forEach((b) => b.onclick = () => selecionarCel(+b.dataset.i, +b.dataset.j));
+}
+
+function selecionarCel(i, j) {
+  selCel = [i, j];
+  renderMatriz();
+  const it = ITENS[i];
+  const [k, r] = COLS[j];
+  const t = it.trib[k];
+  const ocorr = OCORRENCIAS.filter((o) => o.item === it.n && (o.tributo === k || (k === "ICMS" && it.vprodAlerta && o.ruleId === "ITEM.VPROD_QCOM_VUNCOM")));
+  $("iCel").innerHTML = `<h4>Celula</h4><h3>${r} · item ${it.n}</h3><p class="sub">${esc(it.desc)}</p>
+    <div class="cel ${t[0]}" style="height:44px">${ROT_ST[t[0]]}${t[1] ? `<small>${esc(t[1])}</small>` : ""}</div>
+    <div class="navcel"><button data-d="-1,0" aria-label="Item anterior">↑</button><button data-d="1,0" aria-label="Proximo item">↓</button><button data-d="0,-1" aria-label="Tributo anterior">←</button><button data-d="0,1" aria-label="Proximo tributo">→</button><button id="iGaveta">Item completo</button></div>`;
+  const passos = ["ICMS", "ST", "cBenef"].includes(k) || (k === "PIS" && it.calc.length > 2) ? it.calc : [[r, t[1] || "-", t[2] !== undefined ? num(t[2]) : "-"]];
+  $("iCalc").innerHTML = `<h4>Como o leitor chegou aqui</h4>${passos.map(([a, b, c]) => `<div class="passo">${esc(a)}<b>${esc(c)}</b><span>${esc(b)}</span></div>`).join("")}<p class="sub" style="margin-top:8px">Base no item: ${esc(it.base)}</p>`;
+  $("iOcorr").innerHTML = `<h4>O que fazer</h4>${ocorr.map((o) => `<div class="ocorr ${o.sev}"><b>${esc(o.titulo)}</b> <code>${o.ruleId}</code><p>${esc(o.detalhe)}</p><p class="acao-sug">${esc(o.acao)}</p></div>`).join("") || `<p class="sub">Nenhuma pendencia nesta celula.</p>`}`;
+  $("iCel").querySelectorAll("[data-d]").forEach((b) => b.onclick = () => moverCel(...b.dataset.d.split(",").map(Number)));
+  $("iGaveta").onclick = () => abrirItem(it.n);
+  $("inspetor").classList.add("aberto");
+}
+
+function moverCel(di, dj) {
+  if (!selCel) return selecionarCel(0, 0);
+  selecionarCel(Math.min(Math.max(selCel[0] + di, 0), ITENS.length - 1), Math.min(Math.max(selCel[1] + dj, 0), COLS.length - 1));
+  const alvo = document.querySelector(`.cel[data-i="${selCel[0]}"][data-j="${selCel[1]}"]`);
+  if (alvo) alvo.focus({ preventScroll: true });
+}
+TECLADO.push((e) => {
+  if (ESTADO.modo !== "nota" || ESTADO.tela !== "matriz") return false;
+  const mapa = { ArrowUp: [-1, 0], ArrowDown: [1, 0], ArrowLeft: [0, -1], ArrowRight: [0, 1] };
+  if (mapa[e.key]) { e.preventDefault(); moverCel(...mapa[e.key]); return true; }
+  return false;
+});
+
+// ---------- Totais ----------
+RENDER["nota-totais"] = (el) => {
+  const t = NOTA.totais;
+  const campos = [["vProd", "Valor dos produtos"], ["vDesc", "Desconto"], ["vFrete", "Frete"], ["vIPI", "IPI"], ["vST", "ICMS ST"], ["vICMS", "ICMS"], ["vPIS", "PIS"], ["vCOFINS", "COFINS"], ["vIBS", "IBS"], ["vCBS", "CBS"], ["vNF", "Total da nota"]];
+  const extra = [{ rotulo: "Valor liquido / ISS", status: "na", motivo: "So se aplica a NFS-e" }];
+  el.innerHTML = `
+    <div class="titulo"><h1>Totais</h1><p>Cada conferencia diz se confere, se diverge ou por que nao foi possivel conferir.</p></div>
+    <div class="duas">
+      <section class="bloco"><header><h2>Conferencias</h2><p>${NOTA.conferencias.length} de ${NOTA.conferencias.length} sem diferenca</p></header>
+        <div class="corpo"><table class="tab"><thead><tr><th>Conferencia</th><th>Situacao</th><th class="dir">Informado</th><th class="dir">Calculado</th><th class="dir">Diferenca</th></tr></thead>
+        <tbody>${NOTA.conferencias.map((c) => `<tr><td>${esc(c.rotulo)}</td><td><span class="sev ok">Confere</span></td><td class="dir">${brl(c.informado)}</td><td class="dir">${brl(c.calculado)}</td><td class="dir">${brl(c.informado - c.calculado)}</td></tr>`).join("")}
+        ${extra.map((c) => `<tr><td>${c.rotulo}</td><td><span class="sev info">Nao se aplica</span></td><td colspan="3" style="color:var(--apagado)">${c.motivo}</td></tr>`).join("")}</tbody></table>
+        <p style="color:var(--apagado);font-size:13px;margin:10px 0 0">vProd soma so os itens com indTot=1 (regra W07-10). Diferencas ate R$ 0,01 sao aceitas.</p></div>
+      </section>
+      <section class="bloco"><header><h2>Da mercadoria ao total</h2></header><div class="corpo">${cascata(true)}</div></section>
+    </div>
+    <section class="bloco" style="margin-top:20px"><header><h2>Grupo ICMSTot</h2><p>como esta no XML</p></header>
+      <div class="corpo"><div class="kpis" style="grid-template-columns:repeat(6,minmax(0,1fr))">${campos.map(([k, r]) => `<div><small>${r} <code>${k}</code></small><b>${num(t[k])}</b></div>`).join("")}</div></div>
+    </section>`;
+};
+
+// ---------- Tributos ----------
+let abaTributo = "ICMS";
+RENDER["nota-tributos"] = (el) => {
+  el.innerHTML = `
+    <div class="titulo"><h1>Tributos</h1><p>Por tributo: como a base foi montada nesta nota, valores por CST e o regime do IBS/CBS.</p></div>
+    <section class="bloco">
+      <div class="abas" role="tablist" id="abasTrib">${["ICMS", "IPI", "PIS", "COFINS", "IBS/CBS"].map((a) => `<button role="tab" aria-selected="${a === abaTributo}" data-a="${a}">${a}</button>`).join("")}</div>
+      <div class="corpo" id="corpoTrib" style="padding-top:16px"></div>
+    </section>`;
+  $("abasTrib").querySelectorAll("button").forEach((b) => b.onclick = () => { abaTributo = b.dataset.a; $("abasTrib").querySelectorAll("button").forEach((x) => x.setAttribute("aria-selected", x === b)); renderAbaTributo(); });
+  renderAbaTributo();
+};
+
+function renderAbaTributo() {
+  const chave = abaTributo === "IBS/CBS" ? "IBSCBS" : abaTributo;
+  const grupos = new Map();
+  ITENS.forEach((it) => {
+    const t = it.trib[chave];
+    if (t[0] === "na") return;
+    const cod = chave === "ICMS" || chave === "IBSCBS" ? (chave === "ICMS" ? it.cst : String(t[1]).split(" ")[0]) : chave === "IPI" ? "50" : chave === "PIS" || chave === "COFINS" ? (t[1] === "0%" ? "06" : "01") : "-";
+    const g = grupos.get(cod) || { cod, itens: 0, valor: 0, aliq: new Set() };
+    g.itens += 1; g.valor += t[2] || 0; g.aliq.add(String(t[1]).split(" ·")[0]);
+    grupos.set(cod, g);
+  });
+  const tabela = `<table class="tab"><thead><tr><th>${chave === "IBSCBS" ? "CST" : "CST/CSOSN"}</th><th>Aliquotas</th><th class="dir">Itens</th><th class="dir">Valor</th></tr></thead><tbody>${[...grupos.values()].map((g) => `<tr><td><code>${g.cod}</code></td><td>${[...g.aliq].join(" / ")}</td><td class="dir">${g.itens}</td><td class="dir">${brl(g.valor)}</td></tr>`).join("")}</tbody></table>`;
+  if (chave === "IBSCBS") {
+    $("corpoTrib").innerHTML = `
+      <p style="margin:0;color:var(--apagado)">Emitida em 2026: periodo de teste da Reforma (art. 343 da LC 214/2025).</p>
+      <div class="regime"><div><small>IBS UF</small><b>0,1%</b></div><div><small>IBS municipal</small><b>0%</b></div><div><small>CBS</small><b>0,9%</b></div><div><small>Total IBS + CBS na nota</small><b>${brl(NOTA.totais.vIBS + NOTA.totais.vCBS)}</b></div></div>
+      ${tabela}
+      <p style="color:var(--apagado);font-size:13px">cClassTrib e validado por formato e coerencia com o CST; a existencia na tabela oficial nao e verificada localmente.</p>`;
+    return;
+  }
+  const base = NOTA_BASES[chave];
+  $("corpoTrib").innerHTML = `
+    <h4 style="margin:0 0 10px">Como a base foi montada nesta nota <span style="color:var(--apagado);font-weight:400">evidencia, nao regra</span></h4>
+    <div class="base"><span class="trib">${chave}</span><div class="pecas">${pecasBase(base)}</div></div>
+    ${LEGENDA_PECAS}
+    <h4 style="margin:22px 0 8px">Valores por codigo</h4>${tabela}`;
+}
+
+// ---------- ST e MVA ----------
+RENDER["nota-st"] = (el) => {
+  const st = ITENS.filter((it) => it.trib.ST[0] !== "na" && it.n in { 4: 1, 5: 1 } && NOTA.numero === "201");
+  if (!st.length) { el.innerHTML = `<div class="titulo"><h1>ST e MVA</h1></div><section class="bloco"><div class="vazio"><b>Esta nota nao tem substituicao tributaria</b>Quando houver ICMS ST, cada item aparece aqui com a modalidade, a base e o imposto conferidos separadamente.</div></section>`; return; }
+  const det = {
+    4: { modo: "4 · Margem de Valor Agregado", status: ["hyp", "Hipotese"], base: ["hyp", "Hipotese", "MVA de 40% inferida da propria base ST"], valor: ["ok", "Confere", "302,40 − 216,00 = 86,40"] },
+    5: { modo: "5 · Pauta", status: ["ok", "Confere"], base: ["na", "Declarada", "Base de pauta declarada no XML; MVA nao se aplica"], valor: ["ok", "Confere", "699,56 × 18% − 86,40 = 39,52"] },
+  };
+  el.innerHTML = `
+    <div class="titulo"><h1>ST e MVA</h1><p>${st.length} itens com substituicao tributaria. Base e imposto sao conferidos separadamente.</p></div>
+    <div class="cartoes-st">${st.map((it) => { const d = det[it.n]; return `
+      <section class="bloco"><header><h2>Item ${it.n} · ${esc(it.desc)}</h2><p class="acao"><span class="sev ${d.status[0] === "hyp" ? "warn" : "ok"}">${d.status[1]}</span></p></header>
+        <div class="corpo">
+          <div class="chips"><span class="chip">modBCST <b>${d.modo}</b></span><span class="chip">NCM <code>${it.ncm}</code></span><span class="chip">CFOP <code>${it.cfop}</code></span></div>
+          <div class="passos-st">
+            <div><span class="bola ${d.base[0]}"></span><span><b>Base ST</b><small>${d.base[2]}</small></span><span class="sev ${d.base[0] === "hyp" ? "warn" : d.base[0] === "na" ? "info" : "ok"}">${d.base[1]}</span></div>
+            <div><span class="bola ${d.valor[0]}"></span><span><b>Valor do ICMS ST</b><small>${d.valor[2]}</small></span><span class="sev ok">${d.valor[1]}</span></div>
+          </div>
+          ${it.calc.map(([a, b, c]) => `<div class="passo">${esc(a)}<b>${esc(c)}</b><span>${esc(b)}</span></div>`).join("")}
+          ${it.n === 4 ? `<div class="ocorr warn" style="margin-top:10px"><b>Confirme a MVA</b><p>O imposto confere, mas a base so foi reconstruida a partir dela mesma. Confira a MVA do NCM ${it.ncm} na legislacao de SP.</p></div>` : ""}
+        </div>
+      </section>`; }).join("")}</div>`;
+};
+
+// ---------- Importacao ----------
+RENDER["nota-importacao"] = (el) => {
+  el.innerHTML = `
+    <div class="titulo"><h1>Importacao</h1></div>
+    <section class="bloco"><div class="vazio"><b>Esta nota nao tem declaracao de importacao</b>Quando houver DI e adicoes, aqui aparecem os numeros, o valor aduaneiro e a conferencia do II com o total da nota.</div></section>`;
+};
+
+// ---------- Partes ----------
+RENDER["nota-partes"] = (el) => {
+  const parte = (titulo, p, linhas) => `<section class="bloco"><header><h2>${titulo}</h2></header><div class="corpo">
+    <div style="font-size:18px;font-weight:700">${esc(p.nome)}</div><div style="color:var(--apagado);margin-bottom:12px"><code>${p.doc}</code></div>
+    <div class="chaveg" style="grid-template-columns:repeat(2,minmax(0,1fr))">${linhas.map(([k, v]) => `<div><small>${k}</small><b>${esc(v)}</b></div>`).join("")}</div></div></section>`;
+  el.innerHTML = `
+    <div class="titulo"><h1>Partes</h1><p>Quem emitiu, quem recebeu e o que isso muda na tributacao.</p></div>
+    <div class="duas iguais">
+      ${parte("Emitente", NOTA.emitente, [["UF", NOTA.emitente.uf], ["CRT", NOTA.emitente.crt], ["IE", "111.111.111.111"], ["Municipio", "Sao Paulo"]])}
+      ${parte("Destinatario", NOTA.destinatario, [["UF", NOTA.destinatario.uf], ["indIEDest", "1 · contribuinte"], ["IE", "222.222.222.222"], ["indFinal", "0 · nao e consumidor final"]])}
+    </div>
+    <section class="bloco" style="margin-top:20px"><header><h2>Leitura da operacao</h2></header><div class="corpo">
+      <div class="chips"><span class="chip">idDest <b>1 · interna</b></span><span class="chip">tpNF <b>1 · saida</b></span><span class="chip">finNFe <b>1 · normal</b></span><span class="chip">indPres <b>1 · presencial</b></span></div>
+      <p style="color:var(--apagado);margin:12px 0 0">Operacao interna entre contribuintes de SP: sem DIFAL; IPI fora da base do ICMS e coerente com destinatario contribuinte.</p>
+    </div></section>`;
+};
+
+// ---------- XML ----------
+let LINHAS_XML = [];
+function gerarLinhasXml() {
+  const L = [];
+  const add = (nivel, txt, marca) => L.push({ txt: "  ".repeat(nivel) + txt, ...marca });
+  add(0, '<nfeProc versao="4.00" xmlns="http://www.portalfiscal.inf.br/nfe">');
+  add(1, "<NFe>");
+  add(2, '<infNFe Id="NFe35261111222333000181550010000002011000002010" versao="4.00">');
+  add(3, "<ide>"); add(4, "<nNF>201</nNF>"); add(4, "<serie>1</serie>"); add(4, "<dhEmi>2026-11-25T09:00:00-03:00</dhEmi>"); add(4, "<tpNF>1</tpNF>"); add(4, "<idDest>1</idDest>"); add(3, "</ide>");
+  add(3, "<emit>"); add(4, "<CNPJ>11222333000181</CNPJ>"); add(4, "<xNome>Industria Sintetica Ltda</xNome>"); add(4, "<CRT>3</CRT>"); add(3, "</emit>");
+  add(3, "<dest>"); add(4, "<CNPJ>44555666000199</CNPJ>"); add(4, "<xNome>Cliente Sintetico Ltda</xNome>"); add(4, "<indIEDest>1</indIEDest>"); add(3, "</dest>");
+  ITENS.forEach((it) => {
+    add(3, `<det nItem="${it.n}">`, { item: it.n });
+    add(4, "<prod>", it.n === 3 ? { sev: "warn", regra: "CBENEF.AUSENTE", item: 3 } : { item: it.n });
+    add(5, `<cProd>${it.cod}</cProd>`); add(5, `<xProd>${it.desc}</xProd>`); add(5, `<NCM>${it.ncm}</NCM>`);
+    if (it.trib.cBenef[1] && it.trib.cBenef[0] !== "warn") add(5, `<cBenef>${it.trib.cBenef[1]}</cBenef>`, it.n === 6 ? { sev: "err", regra: "CBENEF.SEM_CBENEF_DESATIVADO", item: 6 } : {});
+    add(5, `<CFOP>${it.cfop}</CFOP>`);
+    if (it.n === 7) { add(5, "<qCom>3.0000</qCom>"); add(5, "<vUnCom>199.9000</vUnCom>"); }
+    add(5, `<vProd>${it.vProd.toFixed(2)}</vProd>`, it.n === 7 ? { sev: "warn", regra: "ITEM.VPROD_QCOM_VUNCOM", item: 7 } : {});
+    add(4, "</prod>");
+    add(4, "<imposto>");
+    add(5, `<ICMS><ICMS${it.cst}><CST>${it.cst}</CST>${it.trib.ICMS[2] ? `<vICMS>${it.trib.ICMS[2].toFixed(2)}</vICMS>` : ""}</ICMS${it.cst}></ICMS>`);
+    if (it.n === 4) add(5, "<vBCST>1680.00</vBCST><pICMSST>18.00</pICMSST><vICMSST>86.40</vICMSST>", { sev: "warn", regra: "ST.MVA_INFERIDA", item: 4 });
+    if (it.n === 7) add(5, "<IBSCBS><CST>000</CST><cClassTrib>000001</cClassTrib></IBSCBS>", { sev: "warn", regra: "IBSCBS.CCLASSTRIB_FORMATO", item: 7 });
+    add(4, "</imposto>");
+    add(3, "</det>");
+  });
+  add(3, "<total><ICMSTot>"); add(4, `<vProd>${NOTA.totais.vProd.toFixed(2)}</vProd>`); add(4, `<vNF>${NOTA.totais.vNF.toFixed(2)}</vNF>`); add(3, "</ICMSTot></total>");
+  add(2, "</infNFe>"); add(1, "</NFe>"); add(0, "</nfeProc>");
+  return L;
+}
+
+function realce(txt) {
+  return esc(txt).replace(/(&lt;\/?)([\w:]+)((?:\s[\w:]+="[^"]*")*)(\/?&gt;)/g, (m, a, tag, attrs, b) =>
+    `<span class="tg">${a}${tag}</span>${attrs.replace(/([\w:]+)="([^"]*)"/g, '<span class="at">$1</span>="<span class="tx">$2</span>"')}<span class="tg">${b}</span>`)
+    .replace(/(&gt;)([^&<]+)(&lt;)/g, '$1<span class="tx">$2</span>$3');
+}
+
+RENDER["nota-xml"] = (el) => {
+  LINHAS_XML = gerarLinhasXml();
+  const marcas = LINHAS_XML.map((l, i) => ({ ...l, i })).filter((l) => l.sev);
+  el.innerHTML = `
+    <div class="titulo"><h1>XML</h1><p>Indentado para leitura. As marcas na margem apontam as linhas com ocorrencia.</p></div>
+    <div class="barra-acoes">
+      <button class="btn forte" id="xmlCopiar">Copiar XML</button>
+      <button class="btn" id="xmlBaixar">Baixar original</button>
+      <span>O download usa os bytes originais do arquivo, para nao invalidar a assinatura.</span>
+    </div>
+    <div class="xml-visor">
+      <div class="codigo" id="codigo">${LINHAS_XML.map((l, i) => `<div class="l ${l.sev || ""}" id="lx-${i}"><span class="nr">${i + 1}</span><span class="mk"></span><span>${realce(l.txt)}</span></div>`).join("")}</div>
+      <div class="pilha">
+        <section class="bloco"><header><h2>Linhas com ocorrencia</h2><p>${marcas.length || "nenhuma"}</p></header>
+          <ul class="marcas" style="padding:0 8px 10px">${marcas.map((m) => { const o = OCORRENCIAS.find((x) => x.ruleId === m.regra); return `<li data-l="${m.i}"><span><span class="sev ${m.sev}">${ROT_SEV[m.sev]}</span> ${esc(o ? o.titulo : m.regra)}</span><small>linha ${m.i + 1} · item ${m.item}</small></li>`; }).join("")}</ul>
+        </section>
+      </div>
+    </div>`;
+  el.querySelectorAll(".marcas li").forEach((li) => li.onclick = () => focarLinha(+li.dataset.l));
+  $("xmlCopiar").onclick = () => confirmar($("xmlCopiar"), "Copiado");
+};
+
+function focarLinha(i) {
+  document.querySelectorAll(".codigo .l.foco").forEach((x) => x.classList.remove("foco"));
+  const linha = $(`lx-${i}`);
+  if (!linha) return;
+  linha.classList.add("foco");
+  const box = $("codigo");
+  box.scrollTo({ top: linha.offsetTop - box.clientHeight / 3, behavior: "smooth" });
+}
+function focarLinhaItem(n) {
+  const i = LINHAS_XML.findIndex((l) => l.item === n && l.sev) >= 0 ? LINHAS_XML.findIndex((l) => l.item === n && l.sev) : LINHAS_XML.findIndex((l) => l.item === n);
+  focarLinha(i);
+}
+
+// ---------- Relatorio (mesmo formato do lote) ----------
+// A nota vira um "lote de 1 documento": mesmo formato .md, mesma skill de analise.
+let anonimizarNota = true;
+
+function relatorioNotaMd(anon) {
+  const t = NOTA.totais;
+  const emit = anon ? "E1" : `E1 - ${NOTA.emitente.nome} (${NOTA.emitente.doc})`;
+  const dest = anon ? "D1" : `D1 - ${NOTA.destinatario.nome} (${NOTA.destinatario.doc})`;
+  const ref = anon ? `NF ${NOTA.numero}/${NOTA.serie} [Doc 1]` : `NF ${NOTA.numero}/${NOTA.serie} (${ABAS.find((a) => a.id === abaAtual).arquivo})`;
+  // cenarios = itens agrupados pela chave fiscal
+  const grupos = new Map();
+  ITENS.forEach((it) => {
+    const k = `${it.cfop}|${it.cst}|${it.trib.IBSCBS[1] || "-"}|${it.trib.cBenef[1] && it.trib.cBenef[0] !== "warn" ? it.trib.cBenef[1] : "-"}`;
+    const g = grupos.get(k) || { cfop: it.cfop, cst: it.cst, ibs: it.trib.IBSCBS[1] || "-", cbenef: k.split("|")[3], itens: 0, valor: 0, aliq: new Set(), ncm: new Set(), base: new Set() };
+    g.itens += 1; g.valor += it.vProd; g.ncm.add(it.ncm); g.base.add(it.base);
+    if (it.trib.ICMS[0] !== "na") g.aliq.add(String(it.trib.ICMS[1]).split(" ·")[0]);
+    grupos.set(k, g);
+  });
+  const cen = [...grupos.values()].map((g, i) => ({ id: `C${String(i + 1).padStart(3, "0")}`, ...g }));
+  const ativos = OCORRENCIAS.filter((o) => o.sev !== "info");
+  const rot = { err: "Erro", warn: "Alerta", info: "Info" };
+  const L = [];
+  L.push("---", "tipo: relatorio-lote-leitor-xml", "formato_versao: 2", `gerado_em: "2026-12-09T22:56:00-03:00"`, "origem: nota-avulsa",
+    "skill_analise: analise-fiscal-lote-leitor-xml", `anonimizado: ${anon}`, "arquivos: 1", "documentos_analisados: 1", "falhas: 0", "duplicatas: 0",
+    `itens: ${ITENS.length}`, `cenarios: ${cen.length}`, `valor_total: ${t.vNF.toFixed(2)}`, "---", "");
+  L.push(`# Relatorio de analise - ${ref}`, "");
+  L.push("## Como ler este relatorio", "", "Dicionario dos dados. Nota avulsa no mesmo formato do relatorio de lote (um lote de 1 documento): o metodo de analise fica na skill `analise-fiscal-lote-leitor-xml`, compativel com formato_versao 2.", "",
+    "- **Cenario fiscal:** itens com a mesma chave (CFOP, CST, cBenef, CST IBS/CBS...). Aliquotas e NCM aparecem como valores observados.",
+    "- **\"Nao conferido\"** nao e o mesmo que correto. **MVA inferida** e hipotese.", anon ? "- **Anonimizacao:** emitente E1, destinatario D1, documento `Doc 1`. UFs, CFOP, CST e valores sao reais." : "- **Atencao:** contem nomes, CNPJ/CPF e nome de arquivo reais.", "");
+  L.push("## Resumo", "", "| Indicador | Valor |", "| --- | --- |", `| Documento | ${ref} |`, `| Emissao | ${NOTA.emissao} |`, `| Emitente | ${emit} · ${NOTA.emitente.uf} · CRT 3 |`, `| Destinatario | ${dest} · ${NOTA.destinatario.uf} |`, `| Itens | ${ITENS.length} |`, `| Valor da nota | ${brl(t.vNF)} |`, `| Conferencias de totais | ${NOTA.conferencias.length} ok |`, "");
+  L.push("## Sinais para analise", "", ativos.length ? ativos.map((o) => `- ${rot[o.sev]} \`${o.ruleId}\`${o.item ? ` no item ${o.item}` : ""}: ${o.detalhe}`).join("\n") : "_Nenhum sinal automatico._", "");
+  L.push("## Cenarios fiscais", "", "| Cenario | CFOP | CST ICMS | cBenef | IBS/CBS | Itens | Valor itens | Aliq. ICMS |", "| --- | --- | --- | --- | --- | --- | --- | --- |",
+    ...cen.map((c) => `| ${c.id} | ${c.cfop} | ${c.cst} | ${c.cbenef} | ${c.ibs} | ${c.itens} | ${brl(c.valor)} | ${[...c.aliq].join(" / ") || "-"} |`), "");
+  L.push("### Detalhe por cenario", "", ...cen.flatMap((c) => [`#### ${c.id}`, "", `- Chave: CFOP \`${c.cfop}\`, CST \`${c.cst}\`, cBenef \`${c.cbenef}\`, IBS/CBS \`${c.ibs}\``, `- NCMs: ${[...c.ncm].join(", ")}`, `- Composicao da base (evidencia): ${[...c.base].join(" | ")}`, ""]));
+  L.push("## Ocorrencias por regra", "", "| Severidade | Regra | Descricao | Item |", "| --- | --- | --- | --- |", ...OCORRENCIAS.map((o) => `| ${rot[o.sev]} | \`${o.ruleId}\` | ${o.titulo} | ${o.item || "-"} |`), "");
+  L.push("## Dados estruturados (JSON)", "", "```json", JSON.stringify({ formato_versao: "2", origem: "nota-avulsa", cenarios: cen.map((c) => ({ id: c.id, chave: { cfop: c.cfop, cstIcms: c.cst, cBenef: c.cbenef, ibsCbs: c.ibs }, itens: c.itens, valor: c.valor, aliquotasIcms: [...c.aliq], ncms: [...c.ncm] })), ocorrencias: OCORRENCIAS.map((o) => ({ ruleId: o.ruleId, severidade: o.sev, item: o.item })) }, null, 2), "```");
+  return L.join("\n");
+}
+
+RENDER["nota-relatorio"] = (el) => {
+  el.innerHTML = `
+    <div class="titulo"><h1>Relatorio</h1><p>Mesmo formato do relatorio de lote: a nota entra como um lote de 1 documento, e a mesma skill analisa os dois.</p></div>
+    <div class="exportar" style="grid-template-columns:minmax(0,2fr) minmax(0,1fr)">
+      <section class="bloco destaque" style="grid-column:auto"><h2>Relatorio .md para IA</h2>
+        <p>Dados da nota, dicionario dos campos, sinais, cenarios por item e JSON estruturado (formato 2). Envie para a IA junto com a skill de analise.</p>
+        <label><input type="checkbox" id="anonNota" ${anonimizarNota ? "checked" : ""} /> Anonimizar nomes, CNPJ/CPF e arquivo</label>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:auto">
+          <button class="btn forte" id="relBaixar">Gerar relatorio .md</button>
+          <button class="btn" id="relCopiar" style="background:transparent;color:#fff;border-color:#6b5545">Copiar</button>
+          <button class="btn" style="background:transparent;color:#fff;border-color:#6b5545">Baixar skill de analise (v1.1.0)</button>
+        </div>
+      </section>
+      <section class="bloco"><h2>Comparar com outras notas</h2><p>Abriu varias notas em abas? Leve todas para o modo Lote e gere um relatorio unico com os cenarios agrupados.</p><button class="btn" id="relLote">Analisar as ${ABAS.length} abas como lote</button></section>
+    </div>
+    <h2 style="font-size:15px;margin:22px 0 10px">Previa do relatorio</h2>
+    <div class="relatorio" id="relPrevia"></div>`;
+  const atualizar = () => { $("relPrevia").textContent = relatorioNotaMd(anonimizarNota); };
+  $("anonNota").onchange = (e) => { anonimizarNota = e.target.checked; atualizar(); };
+  $("relCopiar").onclick = () => confirmar($("relCopiar"), "Copiado");
+  $("relBaixar").onclick = () => confirmar($("relBaixar"), "Baixado");
+  $("relLote").onclick = () => ir("lote", "geral");
+  atualizar();
+};
+
+// confirma a acao no proprio botao, sem alert
+function confirmar(botao, texto) {
+  const original = botao.textContent;
+  botao.textContent = `${texto} ✓`;
+  setTimeout(() => { botao.textContent = original; }, 1400);
+}
+
+// ===================== Varias notas abertas em abas =====================
+// Cada aba guarda o seu proprio conjunto (nota, itens, ocorrencias, trecho XML).
+// Trocar de aba troca os dados e redesenha as telas da nota.
+const NOTA_LIMPA = () => ({
+  nota: {
+    numero: "202", serie: "1", modelo: "55", emissao: "26/11/2026 14:10", natureza: "Venda de mercadoria",
+    chave: "3526 1111 2223 3300 0181 5500 1000 0002 0210 0000 2020",
+    operacao: "Saida", finalidade: "Normal", idDest: "1 · interna", protocolo: "135260000000002",
+    emitente: { nome: "Industria Sintetica Ltda", doc: "11.222.333/0001-81", uf: "SP", crt: "3 · Regime normal" },
+    destinatario: { nome: "Distribuidora Modelo SA", doc: "77.888.999/0001-10", uf: "SP", ie: "Contribuinte" },
+    totais: { vProd: 1850.00, vDesc: 0, vFrete: 60.00, vIPI: 95.50, vST: 0, vICMS: 343.80, vPIS: 25.85, vCOFINS: 119.06, vIBS: 1.91, vCBS: 17.19, vNF: 2005.50 },
+    conferencias: [
+      { rotulo: "vProd (itens com indTot=1)", status: "ok", informado: 1850.00, calculado: 1850.00 },
+      { rotulo: "vNF", status: "ok", informado: 2005.50, calculado: 2005.50 },
+      { rotulo: "vIPI", status: "ok", informado: 95.50, calculado: 95.50 },
+      { rotulo: "vFrete", status: "ok", informado: 60.00, calculado: 60.00 },
+    ],
+  },
+  itens: [
+    { n: 1, cod: "BH-200", desc: "Bomba hidraulica 2cv", ncm: "84137080", cfop: "5101", cst: "00", vProd: 1000.00,
+      trib: { ICMS: ["ok", "18%", 185.40], ST: ["na"], IPI: ["ok", "5%", 51.50], PIS: ["ok", "1,65%", 13.94], COFINS: ["ok", "7,6%", 64.20], IBSCBS: ["ok", "000", 10.30], cBenef: ["na"] },
+      base: "Mercadoria + Frete (IPI fora)", calc: [["Base ICMS", "1.000,00 + 30,00", "1.030,00"], ["ICMS 18%", "1.030,00 x 18%", "185,40"]] },
+    { n: 2, cod: "FT-090", desc: "Filtro de linha industrial", ncm: "84219900", cfop: "5101", cst: "00", vProd: 600.00,
+      trib: { ICMS: ["ok", "18%", 111.60], ST: ["na"], IPI: ["ok", "7%", 44.00], PIS: ["ok", "1,65%", 8.40], COFINS: ["ok", "7,6%", 38.67], IBSCBS: ["ok", "000", 6.20], cBenef: ["na"] },
+      base: "Mercadoria + Frete (IPI fora)", calc: [["Base ICMS", "600,00 + 20,00", "620,00"], ["ICMS 18%", "620,00 x 18%", "111,60"]] },
+    { n: 3, cod: "KT-01", desc: "Kit de vedacao", ncm: "40169300", cfop: "5101", cst: "00", vProd: 250.00,
+      trib: { ICMS: ["ok", "18%", 46.80], ST: ["na"], IPI: ["ok", "0%", 0], PIS: ["ok", "1,65%", 3.51], COFINS: ["ok", "7,6%", 16.19], IBSCBS: ["ok", "000", 2.60], cBenef: ["na"] },
+      base: "Mercadoria + Frete", calc: [["Base ICMS", "250,00 + 10,00", "260,00"], ["ICMS 18%", "260,00 x 18%", "46,80"]] },
+  ],
+  ocorr: [
+    { ruleId: "SCHEMA.NFE_DETECTADO", sev: "info", titulo: "Schema NF-e 4.00 detectado", item: null, tributo: null, detalhe: "Leitura local de estrutura, chave, totais e grupos tributarios.", acao: "" },
+  ],
+  xml: {},
+});
+
+const ABAS = [
+  { id: "a1", nota: NOTA, itens: ITENS, ocorr: OCORRENCIAS, xml: XML_TRECHO, arquivo: "NFe...0002011000002010.xml" },
+  { id: "a2", ...NOTA_LIMPA(), arquivo: "NFe...0002021000002020.xml" },
+];
+let abaAtual = "a1";
+let contadorAbas = 2;
+
+function situacaoAba(aba) {
+  if (aba.ocorr.some((o) => o.sev === "err")) return "err";
+  if (aba.ocorr.some((o) => o.sev === "warn")) return "warn";
+  return "ok";
+}
+
+function trocarAba(id) {
+  const aba = ABAS.find((a) => a.id === id);
+  if (!aba) return;
+  abaAtual = id;
+  NOTA = aba.nota; ITENS = aba.itens; OCORRENCIAS = aba.ocorr; XML_TRECHO = aba.xml;
+  filaAtiva = 0; filtroSev = null; selCel = null;
+  [...renderizadas].filter((k) => k.startsWith("nota-")).forEach((k) => renderizadas.delete(k));
+  ir("nota", ESTADO.modo === "nota" ? ESTADO.tela : "geral");
+}
+
+function fecharAba(id) {
+  if (ABAS.length === 1) return abrirEntrada();
+  const i = ABAS.findIndex((a) => a.id === id);
+  ABAS.splice(i, 1);
+  if (abaAtual === id) trocarAba(ABAS[Math.max(0, i - 1)].id);
+  else renderBarra();
+}
+
+function renderAbas() {
+  const el = $("abasDocs");
+  el.hidden = ESTADO.modo !== "nota";
+  if (el.hidden) return;
+  el.innerHTML = ABAS.map((a) => `<div class="aba-doc ${a.id === abaAtual ? "atual" : ""}" role="tab" aria-selected="${a.id === abaAtual}">
+      <button class="aba-ir" data-id="${a.id}" title="${esc(a.arquivo)}"><span class="bola ${situacaoAba(a)}"></span>NF ${esc(a.nota.numero)}/${esc(a.nota.serie)}<small>${esc(a.nota.destinatario.nome.split(" ")[0])}</small></button>
+      <button class="aba-x" data-x="${a.id}" aria-label="Fechar NF ${esc(a.nota.numero)}">×</button>
+    </div>`).join("") + `<button class="aba-nova" id="abaNova" title="Abrir outro XML (ou cole com Ctrl+V)">+ Novo XML</button>`;
+  el.querySelectorAll(".aba-ir").forEach((b) => b.onclick = () => trocarAba(b.dataset.id));
+  el.querySelectorAll(".aba-x").forEach((b) => b.onclick = () => fecharAba(b.dataset.x));
+  $("abaNova").onclick = abrirEntrada;
+}
+
+// ===================== Entrada do XML: colar ou arquivo =====================
+let modoEntrada = "colar";
+function abrirEntrada() {
+  $("entradaVeu").classList.add("aberta");
+  renderEntrada();
+  setTimeout(() => $("entradaTexto") && $("entradaTexto").focus(), 30);
+}
+function fecharEntrada() { $("entradaVeu").classList.remove("aberta"); }
+function renderEntrada() {
+  $("entradaAbas").querySelectorAll("button").forEach((b) => b.setAttribute("aria-selected", b.dataset.e === modoEntrada));
+  $("entradaColar").hidden = modoEntrada !== "colar";
+  $("entradaArquivo").hidden = modoEntrada !== "arquivo";
+}
+$("entradaAbas").querySelectorAll("button").forEach((b) => b.onclick = () => { modoEntrada = b.dataset.e; renderEntrada(); });
+$("entradaFechar").onclick = fecharEntrada;
+$("entradaVeu").onclick = (e) => { if (e.target.id === "entradaVeu") fecharEntrada(); };
+$("entradaTexto").oninput = () => {
+  const t = $("entradaTexto").value.trim();
+  const ok = /^<\?xml|^</.test(t) && /<(NFe|nfeProc|Nfse|NFSe|CompNfse|DPS)\b/.test(t);
+  $("entradaInfo").textContent = !t ? "Cole o XML completo da NF-e ou NFS-e." : ok ? `XML reconhecido · ${t.length.toLocaleString("pt-BR")} caracteres` : "Isso nao parece um XML de NF-e ou NFS-e.";
+  $("entradaInfo").className = !t ? "" : ok ? "ok" : "erro";
+  $("entradaAnalisar").disabled = !ok;
+};
+$("entradaAnalisar").onclick = () => { abrirXml($("entradaTexto").value, "colado.xml"); };
+$("entradaTexto").onkeydown = (e) => { if ((e.ctrlKey || e.metaKey) && e.key === "Enter" && !$("entradaAnalisar").disabled) $("entradaAnalisar").click(); };
+$("entradaArquivoInput").onchange = async (e) => { for (const f of e.target.files) abrirXml(await f.text(), f.name); e.target.value = ""; };
+
+// No prototipo: le o cabecalho do XML colado (numero, serie, partes, total) e
+// usa itens ilustrativos. Na ferramenta real, quem analisa e o xml-analyzer.js.
+function abrirXml(texto, arquivo) {
+  const doc = new DOMParser().parseFromString(texto, "application/xml");
+  const pega = (tag, raiz) => { const n = (raiz || doc).getElementsByTagNameNS("*", tag)[0] || (raiz || doc).getElementsByTagName(tag)[0]; return n ? n.textContent.trim() : ""; };
+  const emit = doc.getElementsByTagNameNS("*", "emit")[0];
+  const dest = doc.getElementsByTagNameNS("*", "dest")[0];
+  const base = NOTA_LIMPA();
+  const numero = pega("nNF") || pega("Numero") || pega("nNFSe") || String(300 + contadorAbas);
+  base.nota.numero = numero;
+  base.nota.serie = pega("serie") || "1";
+  if (emit && pega("xNome", emit)) base.nota.emitente.nome = pega("xNome", emit);
+  if (dest && pega("xNome", dest)) base.nota.destinatario.nome = pega("xNome", dest);
+  const vnf = parseFloat(pega("vNF"));
+  if (vnf) base.nota.totais.vNF = vnf;
+  const dh = pega("dhEmi");
+  if (dh) base.nota.emissao = `${dh.slice(8, 10)}/${dh.slice(5, 7)}/${dh.slice(0, 4)} ${dh.slice(11, 16)}`;
+  base.ocorr.push({ ruleId: "PROTOTIPO.ITENS_ILUSTRATIVOS", sev: "info", titulo: "Itens ilustrativos neste prototipo", item: null, tributo: null, detalhe: "O cabecalho veio do XML colado; os itens sao de exemplo. Na ferramenta real, toda a analise vem do XML.", acao: "" });
+  contadorAbas += 1;
+  const id = `a${contadorAbas}`;
+  ABAS.push({ id, ...base, arquivo });
+  fecharEntrada();
+  $("entradaTexto").value = "";
+  $("entradaTexto").oninput();
+  trocarAba(id);
+}
+
+// Ctrl+V com um XML em qualquer lugar abre como nova aba
+document.addEventListener("paste", (e) => {
+  if (["INPUT", "TEXTAREA"].includes(e.target.tagName)) return;
+  const t = (e.clipboardData || window.clipboardData).getData("text");
+  if (t && /<(NFe|nfeProc|Nfse|NFSe|CompNfse|DPS)\b/.test(t)) { e.preventDefault(); abrirXml(t, "colado.xml"); }
+});
+
+// ===================== Botao para fechar/abrir o menu =====================
+function alternarMenu() {
+  const recolher = !document.body.classList.contains("recolhido");
+  fixado = recolher; // recolhido a mao fica recolhido ate abrir de novo
+  $("alfinete").setAttribute("aria-pressed", "false");
+  mudarMenu(recolher);
+  document.body.classList.remove("espiar");
+  $("botaoMenu").setAttribute("aria-expanded", String(!recolher));
+  $("fecharMenu").setAttribute("aria-expanded", String(!recolher));
+}
+$("botaoMenu").onclick = alternarMenu;
+$("fecharMenu").onclick = alternarMenu;
+
+// ===================== Inicio =====================
+const inicial = (location.hash || "#nota-geral").slice(1).split("-");
+ir(inicial[0] === "lote" ? "lote" : "nota", inicial[1] || "geral");
+// o endereco (#nota-xml, #lote-cenarios...) funciona como link direto para a tela
+window.addEventListener("hashchange", () => {
+  const [modo, tela] = location.hash.slice(1).split("-");
+  if (MENU[modo] && MENU[modo].some((m) => m.t === tela) && (modo !== ESTADO.modo || tela !== ESTADO.tela)) ir(modo, tela);
+});
+
+</script>
+</body>
+</html>

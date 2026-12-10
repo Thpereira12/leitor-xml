@@ -1,0 +1,428 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Conceito 1 · Triagem — Leitor Fiscal</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/atkinson-hyperlegible@5/400.css" />
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/atkinson-hyperlegible@5/700.css" />
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/jetbrains-mono@5/400.css" />
+<style>
+  :root {
+    --papel: #f8f5f0;
+    --folha: #ffffff;
+    --tinta: #2b2420;
+    --tinta-2: #6e6157;
+    --linha: #e8ded2;
+    --carimbo: #d9711c;
+    --carimbo-fundo: #fdf0e4;
+    --bloqueio: #b3261e;
+    --bloqueio-fundo: #fbe9e7;
+    --atencao: #9a6008;
+    --atencao-fundo: #fdf3dc;
+    --ok: #2e7556;
+    --ok-fundo: #e5f3ec;
+    --sans: "Atkinson Hyperlegible", "Segoe UI", system-ui, sans-serif;
+    --mono: "JetBrains Mono", "Cascadia Mono", Consolas, monospace;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--papel); color: var(--tinta); font: 15px/1.45 var(--sans); }
+  button { font: inherit; color: inherit; }
+  :focus-visible { outline: 3px solid var(--carimbo); outline-offset: 2px; border-radius: 6px; }
+  code, .mono { font-family: var(--mono); font-size: 0.86em; }
+
+  /* Barra superior: so o essencial */
+  .barra { display: flex; align-items: center; gap: 16px; padding: 10px 24px; background: var(--folha); border-bottom: 1px solid var(--linha); position: sticky; top: 0; z-index: 5; }
+  .marca { font-weight: 700; letter-spacing: -0.01em; }
+  .arquivo { color: var(--tinta-2); }
+  .barra .acoes { margin-left: auto; display: flex; gap: 8px; }
+  .btn { border: 1px solid var(--linha); background: var(--folha); border-radius: 8px; padding: 7px 12px; cursor: pointer; }
+  .btn:hover { border-color: var(--carimbo); }
+  .btn.primario { background: var(--tinta); color: #fff; border-color: var(--tinta); }
+  .busca { border: 1px solid var(--linha); border-radius: 8px; padding: 7px 10px; min-width: 240px; background: var(--papel); }
+  kbd { font-family: var(--mono); font-size: 0.75em; border: 1px solid var(--linha); border-bottom-width: 2px; border-radius: 4px; padding: 0 4px; color: var(--tinta-2); background: var(--folha); }
+
+  main { max-width: 1320px; margin: 0 auto; padding: 22px 24px 60px; }
+
+  /* Veredito: o carimbo e a unica peca "alta" da tela */
+  .veredito { display: grid; grid-template-columns: auto 1fr; gap: 28px; align-items: center; padding: 22px 26px; background: var(--folha); border: 1px solid var(--linha); border-radius: 14px; }
+  .carimbo { position: relative; padding: 14px 22px 12px; border: 3px solid var(--carimbo); border-radius: 10px; color: var(--carimbo); transform: rotate(-2deg); background: var(--carimbo-fundo); min-width: 250px; }
+  .carimbo::after { content: ""; position: absolute; inset: 4px; border: 1px solid var(--carimbo); border-radius: 6px; opacity: 0.5; pointer-events: none; }
+  .carimbo strong { display: block; font-size: 30px; line-height: 1.05; letter-spacing: -0.02em; }
+  .carimbo span { font-size: 14px; color: var(--tinta-2); }
+  .carimbo.bloqueio { color: var(--bloqueio); border-color: var(--bloqueio); background: var(--bloqueio-fundo); }
+  .carimbo.bloqueio::after { border-color: var(--bloqueio); }
+  .fatos { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 18px 28px; }
+  .fato small { display: block; color: var(--tinta-2); font-size: 13px; }
+  .fato b { font-size: 17px; }
+  .fato .fluxo { display: flex; align-items: center; gap: 8px; }
+  .uf { display: inline-grid; place-items: center; width: 30px; height: 24px; border-radius: 5px; background: var(--papel); border: 1px solid var(--linha); font-size: 13px; font-weight: 700; }
+  .contagem { display: flex; gap: 10px; grid-column: 1 / -1; }
+  .pilula { display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; border-radius: 999px; font-size: 14px; font-weight: 700; border: 0; cursor: pointer; }
+  .pilula.err { background: var(--bloqueio-fundo); color: var(--bloqueio); }
+  .pilula.warn { background: var(--atencao-fundo); color: var(--atencao); }
+  .pilula.ok { background: var(--ok-fundo); color: var(--ok); }
+  .pilula[aria-pressed="true"] { box-shadow: inset 0 0 0 2px currentColor; }
+
+  /* Corpo: fila de atencao + conciliacao */
+  .colunas { display: grid; grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr); gap: 20px; margin-top: 20px; align-items: start; }
+  .painel { background: var(--folha); border: 1px solid var(--linha); border-radius: 14px; }
+  .painel > header { display: flex; align-items: baseline; gap: 10px; padding: 16px 20px 10px; }
+  .painel h2 { font-size: 17px; margin: 0; }
+  .painel header p { margin: 0; color: var(--tinta-2); font-size: 13px; }
+  .painel header .dica { margin-left: auto; }
+
+  .fila { list-style: none; margin: 0; padding: 0 10px 10px; }
+  .fila li { display: grid; grid-template-columns: 6px 1fr auto; gap: 14px; align-items: center; padding: 12px 12px 12px 8px; border-radius: 10px; cursor: pointer; }
+  .fila li + li { border-top: 1px solid var(--linha); }
+  .fila li:hover, .fila li.ativo { background: var(--papel); border-top-color: transparent; }
+  .fila li.ativo + li { border-top-color: transparent; }
+  .fila .faixa { align-self: stretch; border-radius: 3px; }
+  .fila .err .faixa, .fila li.err .faixa { background: var(--bloqueio); }
+  .fila li.warn .faixa { background: #e3a33a; }
+  .fila li.info .faixa { background: var(--linha); }
+  .fila strong { display: block; }
+  .fila .detalhe { color: var(--tinta-2); font-size: 14px; }
+  .fila .alvo { text-align: right; font-size: 13px; color: var(--tinta-2); white-space: nowrap; }
+  .fila .alvo b { display: block; color: var(--tinta); font-size: 14px; }
+  .fila .acao { margin-top: 4px; font-size: 13px; color: var(--ok); }
+  .fila li.info { opacity: 0.75; }
+  .vazio { padding: 24px; color: var(--tinta-2); }
+
+  /* Conciliacao em cascata */
+  .cascata { padding: 4px 20px 18px; }
+  .degrau { display: grid; grid-template-columns: 92px 1fr 96px; gap: 10px; align-items: center; font-size: 14px; padding: 5px 0; }
+  .degrau .trilho { position: relative; height: 18px; }
+  .degrau .barra-v { position: absolute; top: 0; bottom: 0; border-radius: 4px; }
+  .degrau.base .barra-v { background: #cdbfb0; }
+  .degrau.mais .barra-v { background: var(--carimbo); }
+  .degrau.menos .barra-v { background: var(--bloqueio); opacity: 0.7; }
+  .degrau.total .barra-v { background: var(--tinta); }
+  .degrau .valor { text-align: right; font-variant-numeric: tabular-nums; }
+  .degrau.total { border-top: 1px dashed var(--linha); margin-top: 4px; padding-top: 9px; font-weight: 700; }
+  .confere { display: flex; align-items: center; gap: 8px; margin: 6px 20px 16px; padding: 10px 12px; border-radius: 10px; background: var(--ok-fundo); color: var(--ok); font-size: 14px; }
+
+  .tributos { width: calc(100% - 40px); margin: 0 20px 18px; border-collapse: collapse; font-size: 14px; }
+  .tributos td { padding: 6px 0; border-top: 1px solid var(--linha); font-variant-numeric: tabular-nums; }
+  .tributos td:last-child { text-align: right; }
+
+  /* Itens: tabela compacta com pontos de status por tributo */
+  .itens-wrap { margin-top: 20px; }
+  .itens { width: 100%; border-collapse: collapse; font-size: 14px; }
+  .itens th { text-align: left; font-weight: 400; color: var(--tinta-2); padding: 8px 10px; border-bottom: 1px solid var(--linha); white-space: nowrap; }
+  .itens td { padding: 9px 10px; border-bottom: 1px solid var(--linha); vertical-align: middle; }
+  .itens tbody tr { cursor: pointer; }
+  .itens tbody tr:hover { background: var(--papel); }
+  .itens td.num { text-align: right; font-variant-numeric: tabular-nums; }
+  .ponto { display: inline-block; width: 11px; height: 11px; border-radius: 50%; vertical-align: middle; }
+  .ponto.ok { background: var(--ok); }
+  .ponto.warn, .ponto.hyp { background: #e3a33a; }
+  .ponto.err { background: var(--bloqueio); }
+  .ponto.na { background: transparent; border: 1.5px dashed #c9bbad; }
+  .legenda { display: flex; gap: 16px; padding: 10px 20px 16px; color: var(--tinta-2); font-size: 13px; }
+
+  /* Gaveta de detalhe */
+  .veu { position: fixed; inset: 0; background: rgba(43, 36, 32, 0.25); opacity: 0; pointer-events: none; transition: opacity .18s; z-index: 9; }
+  .gaveta { position: fixed; top: 0; right: 0; bottom: 0; width: min(560px, 100%); background: var(--folha); border-left: 1px solid var(--linha); transform: translateX(100%); transition: transform .22s ease; z-index: 10; display: flex; flex-direction: column; }
+  body.aberta .veu { opacity: 1; pointer-events: auto; }
+  body.aberta .gaveta { transform: none; }
+  .gaveta header { padding: 18px 22px 12px; border-bottom: 1px solid var(--linha); display: flex; gap: 12px; align-items: start; }
+  .gaveta h3 { margin: 0; font-size: 19px; }
+  .gaveta header p { margin: 2px 0 0; color: var(--tinta-2); font-size: 14px; }
+  .gaveta .fechar { margin-left: auto; }
+  .gaveta .corpo { padding: 16px 22px 30px; overflow: auto; }
+  .gaveta h4 { margin: 20px 0 8px; font-size: 15px; }
+  .grade-trib { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
+  .grade-trib div { border: 1px solid var(--linha); border-radius: 10px; padding: 8px 10px; font-size: 14px; display: flex; gap: 8px; align-items: center; }
+  .grade-trib div span:last-child { margin-left: auto; color: var(--tinta-2); }
+  .passos { list-style: none; margin: 0; padding: 0; counter-reset: p; }
+  .passos li { counter-increment: p; display: grid; grid-template-columns: 26px 1fr auto; gap: 8px; padding: 8px 0; border-bottom: 1px dashed var(--linha); font-size: 14px; }
+  .passos li::before { content: counter(p); width: 20px; height: 20px; border-radius: 50%; background: var(--papel); display: grid; place-items: center; font-size: 12px; color: var(--tinta-2); }
+  .passos b { font-variant-numeric: tabular-nums; }
+  .problema { border-radius: 10px; padding: 12px 14px; font-size: 14px; margin-top: 8px; }
+  .problema.err { background: var(--bloqueio-fundo); }
+  .problema.warn { background: var(--atencao-fundo); }
+  .problema p { margin: 4px 0 0; }
+  .problema .acao { color: var(--ok); }
+  pre.xml { background: #2b2420; color: #f3e7da; border-radius: 10px; padding: 14px; font: 13px/1.55 var(--mono); overflow: auto; }
+  pre.xml mark { background: #d9711c; color: #fff; border-radius: 3px; padding: 0 2px; }
+
+  @media (max-width: 960px) {
+    .veredito { grid-template-columns: 1fr; }
+    .fatos { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .colunas { grid-template-columns: 1fr; }
+    .barra { flex-wrap: wrap; padding: 10px 14px; }
+    .arquivo { flex: 1 1 100%; order: 3; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 13px; }
+    .barra .acoes { margin-left: 0; flex-wrap: wrap; width: 100%; }
+    .busca { min-width: 0; flex: 1 1 100%; }
+    main { padding: 16px 12px 40px; }
+    .veredito { padding: 18px; }
+    .carimbo { min-width: 0; }
+    .fila li { grid-template-columns: 6px 1fr; }
+    .fila .alvo { grid-column: 2; text-align: left; }
+    .itens-wrap .painel { overflow-x: auto; }
+  }
+  @media (prefers-reduced-motion: reduce) { .gaveta, .veu { transition: none; } }
+</style>
+</head>
+<body>
+<div class="barra">
+  <span class="marca">Leitor Fiscal</span>
+  <span class="arquivo">NFe-35261111222333000181550010000002011000002010.xml</span>
+  <div class="acoes">
+    <input class="busca" id="busca" placeholder="Filtrar itens, NCM, CFOP   /" aria-label="Filtrar itens" />
+    <button class="btn">Ver XML</button>
+    <button class="btn">Relatorio</button>
+    <button class="btn primario">Abrir outro XML</button>
+  </div>
+</div>
+
+<main>
+  <section class="veredito" aria-label="Veredito da nota">
+    <div class="carimbo bloqueio" id="carimbo">
+      <strong>Com bloqueio</strong>
+      <span id="carimboSub"></span>
+    </div>
+    <div class="fatos">
+      <div class="fato"><small>Nota</small><b>NF 201 / serie 1</b></div>
+      <div class="fato"><small>Emissao</small><b id="fEmissao"></b></div>
+      <div class="fato"><small>Valor da nota</small><b id="fValor"></b></div>
+      <div class="fato"><small>Operacao</small><b class="fluxo"><span class="uf">SP</span> saida interna <span class="uf">SP</span></b></div>
+      <div class="fato" style="grid-column: span 2"><small>Emitente</small><b id="fEmit"></b></div>
+      <div class="fato" style="grid-column: span 2"><small>Destinatario</small><b id="fDest"></b></div>
+      <div class="contagem" id="contagem" role="group" aria-label="Filtrar fila por gravidade"></div>
+    </div>
+  </section>
+
+  <div class="colunas">
+    <section class="painel" aria-label="Fila de atencao">
+      <header>
+        <h2>O que precisa de voce</h2>
+        <p>Do mais grave ao informativo</p>
+        <p class="dica"><kbd>j</kbd> <kbd>k</kbd> navegar · <kbd>Enter</kbd> abrir</p>
+      </header>
+      <ul class="fila" id="fila"></ul>
+    </section>
+
+    <section class="painel" aria-label="Conciliacao dos totais">
+      <header><h2>Da mercadoria ao total da nota</h2></header>
+      <div class="cascata" id="cascata"></div>
+      <div class="confere" id="confere"></div>
+      <table class="tributos" id="tributos"></table>
+    </section>
+  </div>
+
+  <section class="painel itens-wrap" aria-label="Itens da nota">
+    <header><h2>Itens</h2><p id="itensResumo"></p></header>
+    <div style="overflow-x:auto">
+      <table class="itens">
+        <thead><tr><th>#</th><th>Produto</th><th>NCM</th><th>CFOP</th><th>CST</th><th style="text-align:right">Valor</th><th>ICMS</th><th>ST</th><th>IPI</th><th>PIS</th><th>COFINS</th><th>IBS/CBS</th><th>cBenef</th></tr></thead>
+        <tbody id="itens"></tbody>
+      </table>
+    </div>
+    <div class="legenda"><span><i class="ponto ok"></i> confere</span><span><i class="ponto warn"></i> atencao</span><span><i class="ponto err"></i> bloqueio</span><span><i class="ponto na"></i> nao se aplica</span></div>
+  </section>
+</main>
+
+<div class="veu" id="veu"></div>
+<aside class="gaveta" id="gaveta" aria-label="Detalhe do item" aria-hidden="true">
+  <header>
+    <div><h3 id="gTitulo"></h3><p id="gSub"></p></div>
+    <button class="btn fechar" id="fechar">Fechar <kbd>Esc</kbd></button>
+  </header>
+  <div class="corpo" id="gCorpo"></div>
+</aside>
+
+<script>
+// Dados ficticios no formato do modelo do leitor (xml-analyzer.js).
+const NOTA = {
+  numero: "201", serie: "1", modelo: "55", emissao: "25/11/2026 09:00", natureza: "Venda de producao",
+  chave: "3526 1111 2223 3300 0181 5500 1000 0002 0110 0000 2010",
+  operacao: "Saida", finalidade: "Normal", idDest: "1 · interna", protocolo: "135260000000001",
+  emitente: { nome: "Industria Sintetica Ltda", doc: "11.222.333/0001-81", uf: "SP", crt: "3 · Regime normal" },
+  destinatario: { nome: "Cliente Sintetico Ltda", doc: "44.555.666/0001-99", uf: "SP", ie: "Contribuinte" },
+  totais: { vProd: 4930.00, vDesc: 50.00, vFrete: 180.00, vIPI: 190.00, vST: 125.92, vICMS: 842.04, vPIS: 65.49, vCOFINS: 301.58, vIBS: 3.89, vCBS: 38.86, vNF: 5375.92 },
+  conferencias: [
+    { rotulo: "vProd (itens com indTot=1)", status: "ok", informado: 4930.00, calculado: 4930.00 },
+    { rotulo: "vNF", status: "ok", informado: 5375.92, calculado: 5375.92 },
+    { rotulo: "vIPI", status: "ok", informado: 190.00, calculado: 190.00 },
+    { rotulo: "vFrete", status: "ok", informado: 180.00, calculado: 180.00 },
+  ],
+};
+
+// status por tributo: ok | warn | err | na (nao se aplica) | hyp (hipotese)
+const ITENS = [
+  { n: 1, cod: "BH-200", desc: "Bomba hidraulica 2cv", ncm: "84137080", cfop: "5101", cst: "00", vProd: 1000.00,
+    trib: { ICMS: ["ok", "18%", 189.00], ST: ["na"], IPI: ["ok", "10%", 105.00], PIS: ["ok", "1,65%", 14.21], COFINS: ["ok", "7,6%", 65.44], IBSCBS: ["ok", "000", 9.50], cBenef: ["na"] },
+    base: "Mercadoria - Desconto + Frete (IPI fora)", calc: [
+      ["Base ICMS", "1.000,00 - 50,00 + 100,00", "1.050,00"], ["ICMS 18%", "1.050,00 x 18%", "189,00"], ["Base PIS/COFINS", "1.050,00 - 189,00 (ICMS excluido)", "861,00"]] },
+  { n: 2, cod: "FT-090", desc: "Filtro de linha industrial", ncm: "84219900", cfop: "5101", cst: "00", vProd: 500.00,
+    trib: { ICMS: ["ok", "18%", 99.00], ST: ["na"], IPI: ["ok", "10%", 55.00], PIS: ["ok", "1,65%", 7.44], COFINS: ["ok", "7,6%", 34.28], IBSCBS: ["ok", "000", 4.75], cBenef: ["na"] },
+    base: "Mercadoria + Frete (IPI fora)", calc: [["Base ICMS", "500,00 + 50,00", "550,00"], ["ICMS 18%", "550,00 x 18%", "99,00"]] },
+  { n: 3, cod: "PF-M8", desc: "Parafuso sextavado M8 (cx 500)", ncm: "73181500", cfop: "5101", cst: "20", vProd: 300.00,
+    trib: { ICMS: ["ok", "18% · red. 40%", 35.64], ST: ["na"], IPI: ["na"], PIS: ["ok", "1,65%", 4.86], COFINS: ["ok", "7,6%", 22.37], IBSCBS: ["ok", "000", 3.30], cBenef: ["warn", "ausente"] },
+    base: "(Mercadoria + Frete) x (1 - 40%)", calc: [["Base ICMS", "(300,00 + 30,00) x 60%", "198,00"], ["ICMS 18%", "198,00 x 18%", "35,64"]] },
+  { n: 4, cod: "RF-350", desc: "Refrigerante lata 350ml (fardo)", ncm: "22021000", cfop: "5405", cst: "10", vProd: 1200.00,
+    trib: { ICMS: ["ok", "18%", 216.00], ST: ["hyp", "MVA 40% inferida", 86.40], IPI: ["na"], PIS: ["ok", "1,65%", 16.24], COFINS: ["ok", "7,6%", 74.80], IBSCBS: ["ok", "000", 12.00], cBenef: ["ok", "SP000000"] },
+    base: "Mercadoria", calc: [["Base ST", "1.200,00 x (1 + 40%)", "1.680,00"], ["ICMS presumido", "1.680,00 x 18%", "302,40"], ["ICMS-ST", "302,40 - 216,00", "86,40"]] },
+  { n: 5, cod: "AG-500", desc: "Agua mineral 500ml (fardo)", ncm: "22011000", cfop: "5405", cst: "10", vProd: 480.00,
+    trib: { ICMS: ["ok", "18%", 86.40], ST: ["ok", "Pauta", 39.52], IPI: ["na"], PIS: ["ok", "1,65%", 6.50], COFINS: ["ok", "7,6%", 29.91], IBSCBS: ["ok", "000", 4.80], cBenef: ["ok", "SP000000"] },
+    base: "Mercadoria", calc: [["Base ST (pauta)", "declarada", "699,56"], ["ICMS-ST", "699,56 x 18% - 86,40", "39,52"]] },
+  { n: 6, cod: "LV-112", desc: "Manual tecnico impresso", ncm: "49019900", cfop: "5102", cst: "40", vProd: 250.00,
+    trib: { ICMS: ["na", "isento"], ST: ["na"], IPI: ["na"], PIS: ["ok", "0%", 0], COFINS: ["ok", "0%", 0], IBSCBS: ["ok", "400", 0], cBenef: ["err", "SEM CBENEF"] },
+    base: "-", calc: [["cBenef", "SEM CBENEF emitido em 25/11/2026", "desativado desde 01/07/2026"]] },
+  { n: 7, cod: "AC-44", desc: "Acoplamento elastico 44mm", ncm: "84833090", cfop: "5101", cst: "00", vProd: 600.00,
+    trib: { ICMS: ["ok", "18%", 108.00], ST: ["na"], IPI: ["ok", "5%", 30.00], PIS: ["ok", "1,65%", 8.12], COFINS: ["ok", "7,6%", 37.39], IBSCBS: ["warn", "000", 6.00], cBenef: ["na"] },
+    base: "Mercadoria", vprodAlerta: true, calc: [["qCom x vUnCom", "3 x 199,90", "599,70"], ["vProd informado", "", "600,00"], ["Diferenca", "", "0,30"]] },
+  { n: 8, cod: "KT-01", desc: "Kit de vedacao", ncm: "40169300", cfop: "5101", cst: "00", vProd: 600.00,
+    trib: { ICMS: ["ok", "18%", 108.00], ST: ["na"], IPI: ["ok", "0%", 0], PIS: ["ok", "1,65%", 8.12], COFINS: ["ok", "7,6%", 37.39], IBSCBS: ["ok", "200 · 200034", 2.40], cBenef: ["na"] },
+    base: "Mercadoria", calc: [["Base ICMS", "600,00", "600,00"], ["ICMS 18%", "600,00 x 18%", "108,00"]] },
+];
+
+// Ocorrencias estruturadas, como o leitor emite (ruleId, severity, item...)
+const OCORRENCIAS = [
+  { ruleId: "CBENEF.SEM_CBENEF_DESATIVADO", sev: "err", titulo: "SEM CBENEF desativado", item: 6, tributo: "cBenef",
+    detalhe: "A SEFAZ-SP desativou o codigo SEM CBENEF a partir de 01/07/2026, e a nota foi emitida em 25/11/2026.", acao: "Informar o cBenef da tabela SP para CST 40 no cadastro do produto." },
+  { ruleId: "ITEM.VPROD_QCOM_VUNCOM", sev: "warn", titulo: "vProd diverge de qCom x vUnCom", item: 7, tributo: "ICMS",
+    detalhe: "3 x 199,90 = 599,70; informado 600,00 (diferenca de 0,30).", acao: "Conferir arredondamento do preco unitario na emissao." },
+  { ruleId: "CBENEF.AUSENTE", sev: "warn", titulo: "cBenef ausente", item: 3, tributo: "cBenef",
+    detalhe: "CST 20 indica reducao da base de calculo. Para emitente de SP, o codigo de beneficio e esperado.", acao: "Cadastrar o cBenef correspondente a reducao de 40%." },
+  { ruleId: "ST.MVA_INFERIDA", sev: "warn", titulo: "MVA inferida (hipotese)", item: 4, tributo: "ST",
+    detalhe: "A MVA de 40% foi deduzida da propria base ST; o imposto confere, mas a base nao foi conferida de forma independente.", acao: "Confirmar a MVA do NCM 22021000 na legislacao de SP." },
+  { ruleId: "IBSCBS.CCLASSTRIB_FORMATO", sev: "warn", titulo: "cClassTrib sem verificacao de existencia", item: 7, tributo: "IBSCBS",
+    detalhe: "Formato valido; a existencia na tabela oficial nao e verificada localmente.", acao: "Conferir na tabela vigente de cClassTrib." },
+  { ruleId: "SCHEMA.NFE_DETECTADO", sev: "info", titulo: "Schema NF-e 4.00 detectado", item: null, tributo: null, detalhe: "Leitura local de estrutura, chave, totais e grupos tributarios.", acao: "" },
+  { ruleId: "CBENEF.SP_TABELA", sev: "info", titulo: "Tabela cBenef SP versao 20260626", item: null, tributo: null, detalhe: "Validacao local baseada na tabela SEFAZ-SP.", acao: "" },
+];
+
+const XML_TRECHO = {
+  6: `<det nItem="6">
+  <prod>
+    <cProd>LV-112</cProd>
+    <xProd>Manual tecnico impresso</xProd>
+    <NCM>49019900</NCM>
+    <cBenef>SEM CBENEF</cBenef>
+    <CFOP>5102</CFOP>
+  </prod>
+  <imposto><ICMS><ICMS40><CST>40</CST></ICMS40></ICMS></imposto>
+</det>`,
+};
+
+const brl = (v) => v.toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
+const $ = (id) => document.getElementById(id);
+const COLS = ["ICMS", "ST", "IPI", "PIS", "COFINS", "IBSCBS", "cBenef"];
+const ROTULO = { err: "Bloqueio", warn: "Atencao", info: "Informativo" };
+let filtro = null;
+let ativo = 0;
+
+const cont = { err: 0, warn: 0, info: 0 };
+OCORRENCIAS.forEach((o) => cont[o.sev]++);
+$("carimboSub").textContent = `${cont.err} bloqueio e ${cont.warn} pontos de atencao em ${ITENS.length} itens`;
+$("fEmissao").textContent = NOTA.emissao;
+$("fValor").textContent = brl(NOTA.totais.vNF);
+$("fEmit").textContent = `${NOTA.emitente.nome} · CRT 3`;
+$("fDest").textContent = `${NOTA.destinatario.nome} · contribuinte`;
+
+function renderContagem() {
+  const itens = [["err", `${cont.err} bloqueio`], ["warn", `${cont.warn} atencao`], ["ok", `${NOTA.conferencias.length} conferencias ok`]];
+  $("contagem").innerHTML = itens.map(([k, t]) => `<button class="pilula ${k}" data-f="${k}" aria-pressed="${filtro === k}">${t}</button>`).join("");
+  $("contagem").querySelectorAll("button").forEach((b) => b.onclick = () => { filtro = filtro === b.dataset.f || b.dataset.f === "ok" ? null : b.dataset.f; renderContagem(); renderFila(); });
+}
+
+function filaAtual() {
+  const ordem = { err: 0, warn: 1, info: 2 };
+  return OCORRENCIAS.filter((o) => !filtro || o.sev === filtro).sort((a, b) => ordem[a.sev] - ordem[b.sev]);
+}
+
+function renderFila() {
+  const lista = filaAtual();
+  ativo = Math.min(ativo, lista.length - 1);
+  $("fila").innerHTML = lista.map((o, i) => {
+    const it = o.item ? ITENS.find((x) => x.n === o.item) : null;
+    return `<li class="${o.sev} ${i === ativo ? "ativo" : ""}" data-i="${i}" tabindex="-1">
+      <span class="faixa"></span>
+      <div><strong>${o.titulo}</strong><div class="detalhe">${o.detalhe}</div>${o.acao ? `<div class="acao">${o.acao}</div>` : ""}</div>
+      <div class="alvo">${it ? `<b>Item ${it.n}</b>${it.desc.slice(0, 22)}` : `<b>Nota</b>${ROTULO[o.sev]}`}<div><code>${o.ruleId}</code></div></div>
+    </li>`;
+  }).join("") || `<li class="vazio">Nada nesta gravidade.</li>`;
+  $("fila").querySelectorAll("li[data-i]").forEach((li) => li.onclick = () => { ativo = +li.dataset.i; renderFila(); abrir(filaAtual()[ativo]); });
+}
+
+function renderCascata() {
+  const t = NOTA.totais;
+  const passos = [["Mercadoria", t.vProd, "base"], ["Desconto", -t.vDesc, "menos"], ["Frete", t.vFrete, "mais"], ["IPI", t.vIPI, "mais"], ["ICMS ST", t.vST, "mais"]];
+  const max = t.vNF * 1.02;
+  let acum = 0;
+  const html = passos.map(([r, v, k]) => {
+    const ini = k === "base" ? 0 : v < 0 ? acum + v : acum;
+    const larg = Math.abs(v);
+    acum += v;
+    return `<div class="degrau ${k}"><span>${r}</span><div class="trilho"><div class="barra-v" style="left:${ini / max * 100}%;width:${Math.max(larg / max * 100, 0.6)}%"></div></div><span class="valor">${v < 0 ? "- " : k === "base" ? "" : "+ "}${brl(Math.abs(v))}</span></div>`;
+  }).join("");
+  $("cascata").innerHTML = html + `<div class="degrau total"><span>Total NF</span><div class="trilho"><div class="barra-v" style="left:0;width:${t.vNF / max * 100}%"></div></div><span class="valor">${brl(t.vNF)}</span></div>`;
+  $("confere").innerHTML = `<i class="ponto ok"></i> A soma reproduz o vNF informado. ${NOTA.conferencias.length} conferencias de totais sem diferenca.`;
+  const linhas = [["ICMS", t.vICMS], ["ICMS ST", t.vST], ["IPI", t.vIPI], ["PIS", t.vPIS], ["COFINS", t.vCOFINS], ["IBS", t.vIBS], ["CBS", t.vCBS]];
+  $("tributos").innerHTML = linhas.map(([r, v]) => `<tr><td>${r}</td><td>${brl(v)}</td></tr>`).join("");
+}
+
+function renderItens() {
+  const q = $("busca").value.trim().toLowerCase();
+  const lista = ITENS.filter((it) => !q || [it.desc, it.ncm, it.cfop, it.cod, it.cst].join(" ").toLowerCase().includes(q));
+  $("itensResumo").textContent = q ? `${lista.length} de ${ITENS.length} itens` : `${ITENS.length} itens · clique para ver o calculo`;
+  $("itens").innerHTML = lista.map((it) => `<tr data-n="${it.n}" tabindex="0">
+    <td>${it.n}</td><td>${it.desc}</td><td><code>${it.ncm}</code></td><td><code>${it.cfop}</code></td><td><code>${it.cst}</code></td><td class="num">${brl(it.vProd)}</td>
+    ${COLS.map((c) => `<td><i class="ponto ${it.trib[c][0]}" title="${c}: ${it.trib[c][1] || "nao se aplica"}"></i></td>`).join("")}
+  </tr>`).join("");
+  $("itens").querySelectorAll("tr").forEach((tr) => { tr.onclick = () => abrirItem(+tr.dataset.n); tr.onkeydown = (e) => e.key === "Enter" && abrirItem(+tr.dataset.n); });
+}
+
+function abrir(o) {
+  if (o && o.item) abrirItem(o.item, o);
+}
+
+function abrirItem(n, foco) {
+  const it = ITENS.find((x) => x.n === n);
+  const ocorr = OCORRENCIAS.filter((o) => o.item === n);
+  $("gTitulo").textContent = `Item ${it.n} · ${it.desc}`;
+  $("gSub").innerHTML = `<code>${it.cod}</code> · NCM <code>${it.ncm}</code> · CFOP <code>${it.cfop}</code> · CST <code>${it.cst}</code> · ${brl(it.vProd)}`;
+  const nomes = { IBSCBS: "IBS/CBS" };
+  $("gCorpo").innerHTML = `
+    ${ocorr.map((o) => `<div class="problema ${o.sev}"><b>${o.titulo}</b> <code>${o.ruleId}</code><p>${o.detalhe}</p>${o.acao ? `<p class="acao">${o.acao}</p>` : ""}</div>`).join("") || `<div class="problema" style="background:var(--ok-fundo)">Nenhuma pendencia neste item.</div>`}
+    <h4>Tributos do item</h4>
+    <div class="grade-trib">${COLS.map((c) => `<div><i class="ponto ${it.trib[c][0]}"></i><span>${nomes[c] || c}</span><span>${it.trib[c][1] || "nao se aplica"}${it.trib[c][2] !== undefined && it.trib[c][2] !== 0 ? ` · ${brl(it.trib[c][2])}` : ""}</span></div>`).join("")}</div>
+    <h4>Como o leitor chegou aqui</h4>
+    <ol class="passos">${it.calc.map(([r, f, v]) => `<li><span><b>${r}</b><br><span style="color:var(--tinta-2)">${f}</span></span><b>${v}</b></li>`).join("")}</ol>
+    <p style="color:var(--tinta-2);font-size:14px">Composicao da base: ${it.base}</p>
+    ${XML_TRECHO[n] ? `<h4>No XML</h4><pre class="xml">${XML_TRECHO[n].replace(/</g, "&lt;").replace("&lt;cBenef>SEM CBENEF&lt;/cBenef>", "<mark>&lt;cBenef>SEM CBENEF&lt;/cBenef></mark>")}</pre>` : ""}
+  `;
+  document.body.classList.add("aberta");
+  $("gaveta").setAttribute("aria-hidden", "false");
+  $("fechar").focus();
+}
+
+function fechar() {
+  if (document.activeElement) document.activeElement.blur();
+  document.body.classList.remove("aberta");
+  $("gaveta").setAttribute("aria-hidden", "true");
+}
+
+$("fechar").onclick = fechar;
+$("veu").onclick = fechar;
+$("busca").oninput = renderItens;
+document.addEventListener("keydown", (e) => {
+  if (e.target.tagName === "INPUT") { if (e.key === "Escape") e.target.blur(); return; }
+  const lista = filaAtual();
+  if (e.key === "Escape") fechar();
+  else if (e.key === "/") { e.preventDefault(); $("busca").focus(); }
+  else if (e.key === "j") { ativo = Math.min(ativo + 1, lista.length - 1); renderFila(); }
+  else if (e.key === "k") { ativo = Math.max(ativo - 1, 0); renderFila(); }
+  else if (e.key === "Enter" && !document.body.classList.contains("aberta") && e.target === document.body) { e.preventDefault(); abrir(lista[ativo]); }
+});
+
+renderContagem();
+renderFila();
+renderCascata();
+renderItens();
+</script>
+</body>
+</html>
