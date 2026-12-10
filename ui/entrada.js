@@ -57,8 +57,8 @@ function abrirXml(texto, arquivo, bytes) {
   };
   ABAS.push(aba);
   fecharEntrada();
-  $("xmlText").value = "";
-  infoEntrada();
+  // a caixa NAO e limpa aqui: a extensao confere se o texto continua nela
+  // para saber que a analise pegou; ela e limpa ao abrir o painel de novo
   trocarAba(aba.id, true);
   return true;
 }
@@ -112,6 +112,8 @@ function abrirEntrada(destino) {
   $("entradaAbas").hidden = destinoEntrada === "lote";
   $("entradaPastaRotulo").hidden = destinoEntrada !== "lote";
   $("entradaArquivoDica").textContent = destinoEntrada === "lote" ? "ou arraste aqui · todos entram no mesmo lote" : "ou arraste aqui · cada arquivo abre numa aba";
+  $("xmlText").value = "";
+  infoEntrada();
   $("entradaVeu").classList.add("aberta");
   renderEntrada();
   setTimeout(() => { if (modoEntrada === "colar") $("xmlText").focus(); }, 30);

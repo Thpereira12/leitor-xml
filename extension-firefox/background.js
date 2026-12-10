@@ -70,14 +70,23 @@ async function injectIntoReaderPage(xmlValue) {
     await wait(250);
     analyzeButton.click();
 
+    // So clica de novo enquanto o leitor nao tiver analisado. Se a pagina
+    // limpar a caixa depois de analisar, o selo ja mudou e o laco para; se a
+    // caixa foi limpa sem analise, preenche de novo antes de clicar.
+    const isAnalyzed = () => {
+      const validationBadge = document.getElementById("validationBadge");
+      return Boolean(validationBadge && validationBadge.textContent.trim() !== "Sem XML");
+    };
     const startedAt = Date.now();
     while (Date.now() - startedAt < 6000) {
-      const validationBadge = document.getElementById("validationBadge");
-      const wasFilled = xmlText.value === xmlValue;
-      const wasAnalyzed = validationBadge && validationBadge.textContent.trim() !== "Sem XML";
-      if (wasFilled && wasAnalyzed) break;
-      analyzeButton.click();
       await wait(500);
+      if (isAnalyzed()) break;
+      if (xmlText.value !== xmlValue) {
+        xmlText.value = xmlValue;
+        xmlText.dispatchEvent(new InputEvent("input", { bubbles: true, inputType: "insertText", data: xmlValue }));
+        xmlText.dispatchEvent(new Event("change", { bubbles: true }));
+      }
+      analyzeButton.click();
     }
 
     const overviewTab = document.querySelector('[data-tab="overview"]');
