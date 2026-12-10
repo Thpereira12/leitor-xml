@@ -44,6 +44,8 @@ O botão **Gerar relatório .md para IA** (e o `relatorio-lote.md` do `scripts/l
 
 O formato é versionado (`formato_versao: 1`) para que uma skill ou um prompt de análise possa depender dele com segurança.
 
+**Skill de análise:** `.claude/skills/analise-fiscal-lote-leitor-xml/SKILL.md` descreve como uma IA deve analisar esse relatório. Ela valida o tipo e a versão, lê as definições primeiro, separa fato de hipótese e prioriza o CFGTRIB sobre a TES. Responde num formato fixo, que termina numa proposta de configuração por cenário. O Claude Code a carrega automaticamente neste repositório, e ela pode ser instalada no Claude como skill pessoal. Se o formato do relatório mudar, atualize a skill junto.
+
 ## Verificação
 
 - 61 testes passando (15 novos de lote e relatório), em UTC e no horário de Brasília. Os testes do relatório conferem o YAML, a ordem das seções, o JSON válido, a ausência de vazamentos com anonimização, os sinais e o escape de tabela.
