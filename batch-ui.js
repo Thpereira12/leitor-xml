@@ -5,7 +5,7 @@
  */
 (function () {
   const { escapeHtml, formatMoney } = window.XmlAnalyzer;
-  const { createBatch, SCENARIO_FIELDS, scenariosCsv, occurrencesCsv, documentsCsv } = window.BatchAnalyzer;
+  const { createBatch, SCENARIO_FIELDS, scenariosCsv, occurrencesCsv, documentsCsv, batchMarkdown } = window.BatchAnalyzer;
 
   const CHUNK_SIZE = 10;
   const el = (id) => document.getElementById(id);
@@ -23,6 +23,8 @@
     exportScenarios: el("batchExportScenarios"),
     exportOccurrences: el("batchExportOccurrences"),
     exportDocuments: el("batchExportDocuments"),
+    exportMarkdown: el("batchExportMarkdown"),
+    anonymize: el("batchAnonymize"),
   };
   if (!fields.files) return;
 
@@ -35,6 +37,12 @@
   fields.exportScenarios.addEventListener("click", () => current && download("cenarios-fiscais.csv", scenariosCsv(current)));
   fields.exportOccurrences.addEventListener("click", () => current && download("ocorrencias-por-regra.csv", occurrencesCsv(current)));
   fields.exportDocuments.addEventListener("click", () => current && download("documentos-do-lote.csv", documentsCsv(current)));
+  fields.exportMarkdown.addEventListener("click", () => {
+    if (!current) return;
+    const anonimizar = fields.anonymize.checked;
+    const stamp = window.BatchAnalyzer.localIsoString().slice(0, 10);
+    download(`relatorio-lote-${stamp}.md`, batchMarkdown(current, { anonimizar }), "text/markdown;charset=utf-8");
+  });
 
   async function run(fileList) {
     const files = Array.from(fileList || []).filter((file) => /\.xml$/i.test(file.name));
@@ -98,7 +106,7 @@
   }
 
   function setExportEnabled(enabled) {
-    [fields.exportScenarios, fields.exportOccurrences, fields.exportDocuments].forEach((button) => { button.disabled = !enabled; });
+    [fields.exportScenarios, fields.exportOccurrences, fields.exportDocuments, fields.exportMarkdown].forEach((button) => { button.disabled = !enabled; });
   }
 
   function metric(label, value, important) {
@@ -184,8 +192,8 @@
     fields.failures.innerHTML = items.map((item) => `<article class="validation-item"><span class="severity ${item.severity}">${item.severity === "error" ? "Erro" : "Info"}</span><div class="validation-content"><strong>${escapeHtml(item.title)}</strong><p>${escapeHtml(item.detail)}</p></div></article>`).join("");
   }
 
-  function download(filename, content) {
-    const blob = new Blob([content], { type: "text/csv;charset=utf-8" });
+  function download(filename, content, type) {
+    const blob = new Blob([content], { type: type || "text/csv;charset=utf-8" });
     const url = URL.createObjectURL(blob);
     const link = document.createElement("a");
     link.href = url;

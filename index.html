@@ -282,6 +282,10 @@
               <input id="batchFolder" class="file-input" type="file" webkitdirectory directory multiple />
               <button id="batchClearBtn" type="button" class="secondary">Limpar lote</button>
             </div>
+            <div class="batch-actions batch-report">
+              <button id="batchExportMarkdown" type="button" class="primary-button" disabled>Gerar relatorio .md para IA</button>
+              <label class="batch-check" for="batchAnonymize"><input id="batchAnonymize" type="checkbox" checked /> Anonimizar nomes, CNPJ/CPF e arquivos</label>
+            </div>
             <progress id="batchProgress" class="batch-progress" max="1" value="0" hidden></progress>
             <div id="batchKpis" class="metrics-grid"></div>
           </div>

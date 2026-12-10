@@ -1083,3 +1083,16 @@ td .batch-sub {
   color: var(--muted);
   font-size: 0.78rem;
 }
+
+.batch-report {
+  border-top: 1px solid var(--line);
+  padding-top: 12px;
+}
+
+.batch-actions label.batch-check {
+  gap: 6px;
+  padding: 0 4px;
+  font-weight: 600;
+  color: var(--muted);
+  cursor: pointer;
+}

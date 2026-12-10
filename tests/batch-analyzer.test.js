@@ -103,3 +103,69 @@ test("falha de leitura do arquivo entra no lote com motivo proprio", () => {
   assert.equal(failure.tipoFalha, "read");
   assert.match(BatchAnalyzer.documentsCsv(result), /bloqueado\.xml;Falha;.*permissao negada/);
 });
+
+// ---------------------------------------------------------------------------
+// Relatorio Markdown para IA
+// ---------------------------------------------------------------------------
+function markdown(options) {
+  const files = fixtures();
+  files.push({ name: "copia.xml", text: read("nfe-pauta-indtot.xml") });
+  return BatchAnalyzer.batchMarkdown(BatchAnalyzer.analyzeBatch(files), { geradoEm: "2026-12-09T21:30:00-03:00", ...options });
+}
+
+test("relatorio .md tem front matter, secoes na ordem e JSON valido", () => {
+  const md = markdown();
+  const front = md.split("---\n")[1];
+  assert.match(front, /^tipo: relatorio-lote-leitor-xml$/m);
+  assert.match(front, /^formato_versao: 1$/m);
+  assert.match(front, /^anonimizado: true$/m);
+  assert.match(front, /^periodo_inicio: "\d{4}-\d{2}-\d{2}"$/m);
+  for (const line of front.trim().split("\n")) assert.match(line, /^[a-z_]+: /, line);
+  const sections = [...md.matchAll(/^## (.+)$/gm)].map((match) => match[1]);
+  assert.deepEqual(sections, ["Como ler este relatorio", "Resumo do lote", "Perfil do lote", "Sinais para analise", "Cenarios fiscais", "Ocorrencias por regra", "Falhas e duplicatas", "Dados estruturados (JSON)", "Sugestoes de perguntas para a analise"]);
+  const json = JSON.parse(md.match(/```json\n([\s\S]*?)\n```/)[1]);
+  assert.equal(json.cenarios.length, 7);
+  assert.equal(json.resumo.duplicatas, 1);
+  assert.ok(json.cenarios.every((entry) => entry.id && entry.chave && entry.itens > 0));
+});
+
+test("relatorio anonimizado nao expoe nomes, documentos, chaves nem arquivos", () => {
+  const md = markdown();
+  for (const secret of ["INDUSTRIA EXEMPLO", "COMERCIO EXEMPLO", "12345678000199", "98765432000188", "PRESTADOR TESTE", "35261200000000000000550010000001011000001010", "nfe-pauta-indtot", "copia.xml"]) {
+    assert.ok(!md.includes(secret), secret);
+  }
+  assert.match(md, /\| E1 \|/);
+});
+
+test("relatorio sem anonimizar identifica emitentes e arquivos", () => {
+  const md = markdown({ anonimizar: false });
+  assert.match(md, /^anonimizado: false$/m);
+  assert.ok(md.includes("INDUSTRIA EXEMPLO"));
+  assert.ok(md.includes("nfe-pauta-indtot.xml"));
+});
+
+test("sinais do relatorio apontam variacao, duplicata, falha e erro recorrente", () => {
+  const base = read("nfe-pauta-indtot.xml");
+  const other = base
+    .replace("35261200000000000000550010000001011000001010", "35261200000000000000550010000001021000001020")
+    .replace("<nNF>101</nNF>", "<nNF>102</nNF>")
+    .replace("<pICMS>18.00</pICMS><vICMS>5.40</vICMS>", "<pICMS>12.00</pICMS><vICMS>3.60</vICMS>");
+  const result = BatchAnalyzer.analyzeBatch([{ name: "a.xml", text: base }, { name: "b.xml", text: other }, { name: "c.xml", text: base }, { name: "d.xml", text: "<x" }]);
+  const md = BatchAnalyzer.batchMarkdown(result, { geradoEm: "x" });
+  const signals = md.split("## Sinais para analise")[1].split("## Cenarios fiscais")[0];
+  assert.match(signals, /tem variacao: ICMS 12% \/ 18%/);
+  assert.match(signals, /Erro recorrente `NFE\.CHAVE_DV`/);
+  assert.match(signals, /1 arquivo\(s\) nao puderam ser analisados/);
+  assert.match(signals, /1 arquivo\(s\) duplicados/);
+});
+
+test("celulas de tabela escapam barra vertical e quebra de linha", () => {
+  const result = BatchAnalyzer.analyzeBatch([{ name: "x.xml", text: "<x" }]);
+  result.documentos[0].motivo = "a | b\nc";
+  const md = BatchAnalyzer.batchMarkdown(result, { geradoEm: "x" });
+  assert.ok(md.includes("a \\| b c"));
+});
+
+test("data de geracao do relatorio e local com fuso, nao UTC", () => {
+  assert.match(BatchAnalyzer.localIsoString(), /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}[+-]\d{2}:\d{2}$/);
+});

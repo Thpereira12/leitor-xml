@@ -25,9 +25,28 @@ Até aqui o leitor analisava uma nota por vez. Num levantamento de implantação
 - `scripts/lote.js`.
 - O núcleo passou a expor `idDest`, `tpNF` e `finNFe` (códigos crus) no modelo da nota. Os relatórios não mudaram.
 
+## Relatório `.md` para IA
+
+O botão **Gerar relatório .md para IA** (e o `relatorio-lote.md` do `scripts/lote.js`) produz um Markdown pensado para ser lido por uma IA de análise fiscal. A função é `batchMarkdown(result, { anonimizar })`.
+
+| Seção | Conteúdo |
+|---|---|
+| Front matter YAML | `tipo`, `formato_versao`, `gerado_em` (horário local com fuso), contagens, valor total e período de emissão |
+| Como ler este relatório | Definição de cenário, valores observados, variação, MVA inferida, status de ST, "não conferido" e limitações conhecidas |
+| Resumo e perfil | Indicadores, emitentes (UF, CRT, documentos, valor), tipo/operação/finalidade e fluxo por UF |
+| Sinais para análise | Só fatos calculados: variação de alíquota, MVA inferida, ST divergente, erros recorrentes, totais divergentes e não conferidos, falhas e duplicatas |
+| Cenários fiscais | Visão geral em tabela e detalhe por cenário (chave, valores, observados, exemplos) |
+| Ocorrências, falhas e duplicatas | Tabelas |
+| Dados estruturados | Bloco JSON com cenários e ocorrências para processamento automático |
+| Sugestões de perguntas | Pontos de partida para a análise (CFOP x CST, variações, cBenef, IBS/CBS, configuração TES/CFGTRIB) |
+
+**Anonimização (ligada por padrão):** emitentes viram `E1, E2…`, destinatários `D1, D2…` e documentos `Doc n`. Nomes, CNPJ/CPF, chaves de acesso e nomes de arquivo, que costumam conter a chave, não aparecem. UFs, CFOP, CST e valores são mantidos. Na tela, a caixa "Anonimizar" desliga a anonimização; no terminal, é a opção `--sem-anonimizar`.
+
+O formato é versionado (`formato_versao: 1`) para que uma skill ou um prompt de análise possa depender dele com segurança.
+
 ## Verificação
 
-- 55 testes passando (9 novos de lote), em UTC e no horário de Brasília.
+- 61 testes passando (15 novos de lote e relatório), em UTC e no horário de Brasília. Os testes do relatório conferem o YAML, a ordem das seções, o JSON válido, a ausência de vazamentos com anonimização, os sinais e o escape de tabela.
 - Testado no Chrome real abrindo o `index.html` direto do disco: o lote com os 5 XMLs de referência gerou 7 cenários, 20 regras e 1 falha, sem nenhum erro de JavaScript. O CSV baixou com BOM e a análise de nota única seguiu normal.
 
 ## Limitações conhecidas

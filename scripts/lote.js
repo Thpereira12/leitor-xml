@@ -2,11 +2,12 @@
 /*
  * Analise em lote pelo terminal.
  *
- *   node scripts/lote.js <pasta-com-xmls> [pasta-de-saida]
+ *   node scripts/lote.js <pasta-com-xmls> [pasta-de-saida] [--sem-anonimizar]
  *
  * Le todos os .xml da pasta (e subpastas), e grava na pasta de saida
  * (padrao: ./lote-saida) os mesmos CSVs da tela "Lote":
  *   cenarios-fiscais.csv, ocorrencias-por-regra.csv, documentos-do-lote.csv
+ * e o relatorio para IA relatorio-lote.md (anonimizado, salvo --sem-anonimizar).
  */
 const fs = require("node:fs");
 const path = require("node:path");
@@ -21,9 +22,11 @@ function listXml(dir) {
 }
 
 function main() {
-  const [input, output = "lote-saida"] = process.argv.slice(2);
+  const args = process.argv.slice(2);
+  const anonimizar = !args.includes("--sem-anonimizar");
+  const [input, output = "lote-saida"] = args.filter((arg) => !arg.startsWith("--"));
   if (!input || !fs.existsSync(input) || !fs.statSync(input).isDirectory()) {
-    console.error("Uso: node scripts/lote.js <pasta-com-xmls> [pasta-de-saida]");
+    console.error("Uso: node scripts/lote.js <pasta-com-xmls> [pasta-de-saida] [--sem-anonimizar]");
     process.exitCode = 1;
     return;
   }
@@ -38,10 +41,11 @@ function main() {
   fs.writeFileSync(path.join(output, "cenarios-fiscais.csv"), BatchAnalyzer.scenariosCsv(result));
   fs.writeFileSync(path.join(output, "ocorrencias-por-regra.csv"), BatchAnalyzer.occurrencesCsv(result));
   fs.writeFileSync(path.join(output, "documentos-do-lote.csv"), BatchAnalyzer.documentsCsv(result));
+  fs.writeFileSync(path.join(output, "relatorio-lote.md"), BatchAnalyzer.batchMarkdown(result, { anonimizar }));
   const r = result.resumo;
   console.log(`Arquivos: ${r.arquivos} | analisados: ${r.analisados} | falhas: ${r.falhas} | duplicatas: ${r.duplicatas}`);
   console.log(`Itens: ${r.itens} | cenarios: ${r.cenarios} (${r.cenariosComVariacao} com variacao de aliquota)`);
-  console.log(`CSVs gravados em ${path.resolve(output)}`);
+  console.log(`CSVs e relatorio-lote.md${anonimizar ? " (anonimizado)" : ""} gravados em ${path.resolve(output)}`);
 }
 
 main();
